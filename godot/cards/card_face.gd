@@ -3,5 +3,7 @@ extends Control
 
 @export var name_label: Label
 
-func _on_card_definition_changed(definition: CardDefinition) -> void:
-	name_label.set_and_fit_text(definition.Name)
+@export var card_definition: CardDefinition:
+	set(value):
+		if is_node_ready() and value != null:
+			name_label.set_and_fit_text(value.Name)

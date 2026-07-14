@@ -3,7 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="1_kikvd"]
 [ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card.gd" id="1_q5obu"]
 [ext_resource type="Texture2D" uid="uid://docvh2cym87h8" path="res://art/img/card-back.png" id="1_rjlel"]
+[ext_resource type="Script" uid="uid://cq3s585qf8t8p" path="res://cards/control_renderer.gd" id="3_nwj5s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="4_f61jr"]
+[ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="5_jsqqk"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sxj1o"]
 albedo_texture = ExtResource("1_rjlel")
@@ -83,14 +85,14 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wdp4a")
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_5pp4s"]
-viewport_path = NodePath("SubViewport")
+viewport_path = NodePath("ControlRenderer/FaceViewport")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6hli"]
 resource_local_to_scene = true
 albedo_texture = SubResource("ViewportTexture_5pp4s")
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_r7te8"]
-viewport_path = NodePath("BadgeViewport")
+viewport_path = NodePath("ControlRenderer/CostBadgeViewport")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r7te8"]
 size = Vector3(0.9, 0.005, 1.3)
@@ -120,18 +122,22 @@ texture = SubResource("ViewportTexture_r7te8")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interaction" unique_id=664587202]
 shape = SubResource("BoxShape3D_r7te8")
 
-[node name="SubViewport" type="SubViewport" parent="." unique_id=715174145]
+[node name="ControlRenderer" type="Node" parent="." unique_id=2092360315]
+script = ExtResource("3_nwj5s")
+
+[node name="FaceViewport" type="SubViewport" parent="ControlRenderer" unique_id=715174145]
 disable_3d = true
 size = Vector2i(900, 1300)
 render_target_update_mode = 4
 
-[node name="CardFace" parent="SubViewport" unique_id=37884673 instance=ExtResource("1_kikvd")]
+[node name="CardFace" parent="ControlRenderer/FaceViewport" unique_id=37884673 instance=ExtResource("1_kikvd")]
 
-[node name="BadgeViewport" type="SubViewport" parent="." unique_id=1412134409]
+[node name="CostBadgeViewport" type="SubViewport" parent="ControlRenderer" unique_id=1412134409]
 transparent_bg = true
 size = Vector2i(190, 200)
 
-[node name="CardBadge" parent="BadgeViewport" unique_id=1561733635 instance=ExtResource("4_f61jr")]
+[node name="CardBadge" parent="ControlRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("4_f61jr")]
+background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
+icon_texture = ExtResource("5_jsqqk")
 
-[connection signal="card_definition_changed" from="." to="SubViewport/CardFace" method="_on_card_definition_changed"]
-[connection signal="card_definition_changed" from="." to="BadgeViewport/CardBadge" method="_on_card_definition_changed"]
+[connection signal="card_definition_changed" from="." to="ControlRenderer" method="_on_card_definition_changed"]

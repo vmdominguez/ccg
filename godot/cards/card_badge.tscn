@@ -3,13 +3,20 @@
 [ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="1_gvcqt"]
 [ext_resource type="Script" uid="uid://cp47qm0qnso56" path="res://cards/card_badge.gd" id="1_hmm7c"]
 [ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="2_wcaqr"]
+[ext_resource type="Shader" uid="uid://c42rggqmrgrmk" path="res://shaders/drop_shadow.gdshader" id="3_rp014"]
 [ext_resource type="FontFile" uid="uid://diiydskj0vx8r" path="res://art/fonts/DropShade-Melt.ttf" id="3_wcaqr"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w3fpt"]
+shader = ExtResource("3_rp014")
+shader_parameter/shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+shader_parameter/shadow_offset = Vector2(0, 0)
+shader_parameter/shadow_softness = 10.0
 
 [sub_resource type="Theme" id="Theme_r7te8"]
 default_font = ExtResource("3_wcaqr")
 default_font_size = 96
 
-[node name="CardBadge" type="Control" unique_id=1561733635 node_paths=PackedStringArray("value_label")]
+[node name="CardBadge" type="Control" unique_id=1561733635]
 custom_minimum_size = Vector2(190, 200)
 clip_contents = true
 layout_mode = 3
@@ -17,10 +24,10 @@ anchors_preset = 0
 offset_right = 190.0
 offset_bottom = 200.0
 script = ExtResource("1_hmm7c")
-value_label = NodePath("Value")
+value = Object(Label,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":2,"auto_translate_mode":0,"editor_description":"","visible":true,"modulate":Color(1, 1, 1, 1),"self_modulate":Color(1, 1, 1, 1),"show_behind_parent":false,"top_level":false,"clip_children":0,"oversampling_with_scale":0,"light_mask":1,"visibility_layer":1,"z_index":0,"z_as_relative":true,"y_sort_enabled":false,"texture_filter":0,"texture_repeat":0,"material":null,"use_parent_material":false,"custom_minimum_size":Vector2(0, 0),"custom_maximum_size":Vector2(-1, -1),"propagate_maximum_size":false,"clip_contents":false,"layout_mode":1,"anchors_preset":15,"anchor_left":0.0,"anchor_top":0.0,"anchor_right":1.0,"anchor_bottom":1.0,"offset_left":0.0,"offset_top":0.0,"offset_right":0.0,"offset_bottom":0.0,"grow_horizontal":2,"grow_vertical":2,"rotation":0.0,"scale":Vector2(1, 1),"pivot_offset":Vector2(0, 0),"pivot_offset_ratio":Vector2(0, 0),"size_flags_horizontal":1,"size_flags_vertical":4,"size_flags_stretch_ratio":1.0,"offset_transform_enabled":false,"offset_transform_position":Vector2(0, 0),"offset_transform_position_ratio":Vector2(0, 0),"offset_transform_scale":Vector2(1, 1),"offset_transform_rotation":0.0,"offset_transform_pivot":Vector2(0, 0),"offset_transform_pivot_ratio":Vector2(0.5, 0.5),"offset_transform_visual_only":true,"localize_numeral_system":true,"layout_direction":0,"translation_context":&"","tooltip_text":"","tooltip_auto_translate_mode":0,"focus_neighbor_left":NodePath(""),"focus_neighbor_top":NodePath(""),"focus_neighbor_right":NodePath(""),"focus_neighbor_bottom":NodePath(""),"focus_next":NodePath(""),"focus_previous":NodePath(""),"focus_mode":0,"focus_behavior_recursive":0,"mouse_filter":2,"mouse_behavior_recursive":0,"mouse_force_pass_scroll_events":true,"mouse_default_cursor_shape":0,"shortcut_context":null,"accessibility_name":"","accessibility_description":"","accessibility_live":0,"accessibility_controls_nodes":Array[NodePath]([]),"accessibility_described_by_nodes":Array[NodePath]([]),"accessibility_labeled_by_nodes":Array[NodePath]([]),"accessibility_flow_to_nodes":Array[NodePath]([]),"theme":SubResource("Theme_r7te8"),"theme_type_variation":&"","theme_override_constants/outline_size":4,"text":"0","label_settings":null,"horizontal_alignment":1,"vertical_alignment":1,"autowrap_mode":0,"autowrap_trim_flags":192,"justification_flags":163,"paragraph_separator":"\\n","clip_text":false,"text_overrun_behavior":0,"ellipsis_char":"…","uppercase":false,"tab_stops":PackedFloat32Array(),"lines_skipped":0,"max_lines_visible":-1,"visible_characters":-1,"visible_characters_behavior":0,"visible_ratio":1.0,"text_direction":0,"language":"","structured_text_bidi_override":0,"structured_text_bidi_override_options":[],"script":null)
+
 
 [node name="BackgroundSpray" type="TextureRect" parent="." unique_id=2132448924]
-self_modulate = Color(0.67058825, 0.27450982, 0.9372549, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,7 +50,9 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="Icon" type="TextureRect" parent="MarginContainer" unique_id=732357768]
+[node name="Icon" type="TextureRect" parent="MarginContainer" unique_id=731118300]
+self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
+material = SubResource("ShaderMaterial_w3fpt")
 layout_mode = 2
 texture = ExtResource("2_wcaqr")
 expand_mode = 5

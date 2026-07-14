@@ -76,7 +76,7 @@ stretch_mode = 6
 
 [node name="NamePlate" type="NinePatchRect" parent="." unique_id=1445576588]
 self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
-custom_minimum_size = Vector2(2, 150)
+custom_minimum_size = Vector2(682, 150)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -110,7 +110,7 @@ theme_override_constants/margin_bottom = 20
 layout_mode = 2
 size_flags_vertical = 1
 theme = SubResource("Theme_r7te8")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 40
 text = "San Antonio no Bushi"
 horizontal_alignment = 1
 vertical_alignment = 1
