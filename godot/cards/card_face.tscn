@@ -116,5 +116,4 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("8_3134d")
 
-[connection signal="card_definition_changed" from="." to="NamePlate/MarginContainer/Name" method="_on_card_definition_changed"]
 [connection signal="minimum_size_changed" from="NamePlate/MarginContainer/Name" to="NamePlate" method="_on_name_minimum_size_changed"]

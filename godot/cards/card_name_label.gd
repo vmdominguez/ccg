@@ -22,5 +22,6 @@ func fit_text():
 		font_size -= 1
 
 
-func _on_card_definition_changed(definition: CardDefinition) -> void:
+func set_and_fit_text(value: String) -> void:
+	text = value
 	fit_text()
