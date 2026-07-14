@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3 uid="uid://cb5fcsixrqjmv"]
+
+[ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://CardDefinition.cs" id="1_q8o7o"]
+
+[resource]
+script = ExtResource("1_q8o7o")
+Name = "This Card Has A Really Long Name"
+BaseCost = 99
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"

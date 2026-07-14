@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3 uid="uid://dtg67ht045n4f"]
+
+[ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://CardDefinition.cs" id="1_ironm"]
+
+[resource]
+script = ExtResource("1_ironm")
+Name = "iFlowers"
+BaseCost = 2
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"

@@ -1,0 +1,120 @@
+[gd_scene format=3 uid="uid://cud6i7y0me1vh"]
+
+[ext_resource type="Texture2D" uid="uid://bx1r7yqj5up77" path="res://art/img/card-info-bg.png" id="1_5rdtk"]
+[ext_resource type="Script" uid="uid://iemipoftf2qg" path="res://cards/card_face.gd" id="1_furl3"]
+[ext_resource type="Texture2D" uid="uid://bfl0skr1tmn3b" path="res://art/img/whitewashed_brick_ao_4k.png" id="2_2uj8k"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card-art.jpg" id="3_32man"]
+[ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="4_furl3"]
+[ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="5_j2mdy"]
+[ext_resource type="Script" uid="uid://c5y6tek1p40f5" path="res://cards/card_name_plate.gd" id="6_j2mdy"]
+[ext_resource type="Script" uid="uid://bei08xax12mrt" path="res://cards/card_name_label.gd" id="8_3134d"]
+
+[sub_resource type="Theme" id="Theme_r7te8"]
+default_font = ExtResource("5_j2mdy")
+default_font_size = 40
+
+[node name="CardFace" type="Control" unique_id=37884673 node_paths=PackedStringArray("name_label")]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 900.0
+offset_bottom = 1300.0
+script = ExtResource("1_furl3")
+name_label = NodePath("NamePlate/MarginContainer/Name")
+
+[node name="Background" type="Control" parent="." unique_id=1769156295]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BaseColor" type="ColorRect" parent="Background" unique_id=1380403513]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.88235295, 0.3019608, 1)
+
+[node name="BackgroundSpray" type="TextureRect" parent="Background" unique_id=905014638]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("1_5rdtk")
+expand_mode = 5
+stretch_mode = 4
+
+[node name="BrickTexture" type="TextureRect" parent="Background" unique_id=1650930543]
+modulate = Color(1, 1, 1, 0.24705882)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_2uj8k")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="Art" type="TextureRect" parent="." unique_id=2058465664]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 720.0
+grow_horizontal = 2
+texture = ExtResource("3_32man")
+expand_mode = 3
+stretch_mode = 6
+
+[node name="NamePlate" type="NinePatchRect" parent="." unique_id=1445576588]
+self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
+custom_minimum_size = Vector2(2, 150)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.558
+anchor_right = 0.5
+anchor_bottom = 0.558
+offset_left = -150.0
+offset_right = 150.0
+offset_bottom = -0.4000244
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_furl3")
+patch_margin_left = 150
+patch_margin_right = 150
+axis_stretch_horizontal = 1
+script = ExtResource("6_j2mdy")
+
+[node name="MarginContainer" type="MarginContainer" parent="NamePlate" unique_id=176028984]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Name" type="Label" parent="NamePlate/MarginContainer" unique_id=1412840258]
+layout_mode = 2
+size_flags_vertical = 1
+theme = SubResource("Theme_r7te8")
+theme_override_font_sizes/font_size = 11
+text = "San Antonio no Bushi"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("8_3134d")
+
+[connection signal="card_definition_changed" from="." to="NamePlate/MarginContainer/Name" method="_on_card_definition_changed"]
+[connection signal="minimum_size_changed" from="NamePlate/MarginContainer/Name" to="NamePlate" method="_on_name_minimum_size_changed"]

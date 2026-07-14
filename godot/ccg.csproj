@@ -1,0 +1,10 @@
+<Project Sdk="Godot.NET.Sdk/4.7.0">
+  <ItemGroup>
+    <ProjectReference Include="..\lib\Core\Core.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>vmd.ccg</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+</Project>

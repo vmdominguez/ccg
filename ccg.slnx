@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/godot/">
+    <Project Path="godot/ccg.csproj">
+      <BuildType Project="Debug" />
+    </Project>
+  </Folder>
   <Folder Name="/lib/">
     <Project Path="lib/Core.Test/Core.Test.csproj" />
     <Project Path="lib/Core/Core.csproj" />
