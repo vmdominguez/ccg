@@ -13,14 +13,13 @@
 default_font = ExtResource("5_j2mdy")
 default_font_size = 40
 
-[node name="CardFace" type="Control" unique_id=37884673 node_paths=PackedStringArray("name_label")]
+[node name="CardFace" type="Control" unique_id=37884673]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 900.0
 offset_bottom = 1300.0
 script = ExtResource("1_furl3")
-name_label = NodePath("NamePlate/MarginContainer/Name")
 
 [node name="Background" type="Control" parent="." unique_id=1769156295]
 clip_contents = true
@@ -76,7 +75,7 @@ stretch_mode = 6
 
 [node name="NamePlate" type="NinePatchRect" parent="." unique_id=1445576588]
 self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
-custom_minimum_size = Vector2(682, 150)
+custom_minimum_size = Vector2(2, 150)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -110,7 +109,7 @@ theme_override_constants/margin_bottom = 20
 layout_mode = 2
 size_flags_vertical = 1
 theme = SubResource("Theme_r7te8")
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 11
 text = "San Antonio no Bushi"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -1,7 +1,7 @@
 @tool
 extends Control
 
-@export var name_label: Label
+@onready var name_label: Label = $NamePlate/MarginContainer/Name
 
 @export var card_definition: CardDefinition:
 	set(value):
