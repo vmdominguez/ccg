@@ -52,3 +52,6 @@ func _ready():
 		)
 
 		multimesh.set_instance_transform(i, Transform3D(transform_basis, origin))
+		
+func get_aabb() -> AABB:
+	return multimesh.mesh.get_aabb() * $MultiMeshInstance3D.transform

@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://cw6ywwvetyjfi"]
+
+[ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_preview.gd" id="1_0md65"]
+[ext_resource type="PackedScene" uid="uid://4oegw8e1pdyh" path="res://match/hand.tscn" id="1_trgsf"]
+[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card.tscn" id="2_bm0ew"]
+[ext_resource type="PackedScene" uid="uid://eoh5cfc4h6gr" path="res://cards/deck.tscn" id="2_v0340"]
+[ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="5_bm0ew"]
+
+[sub_resource type="Theme" id="Theme_v0340"]
+default_font_size = 32
+
+[node name="HandPreview" type="Node3D" unique_id=1296239792]
+script = ExtResource("1_0md65")
+card_scene = ExtResource("2_bm0ew")
+hand_scene = ExtResource("1_trgsf")
+
+[node name="Deck" parent="." unique_id=1048181644 instance=ExtResource("2_v0340")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.575926, -1.215855, 0.26062799)
+
+[node name="HandMarker" type="Marker3D" parent="." unique_id=325168525]
+transform = Transform3D(1, 0, 0, 0, 0.7071067, -0.7071067, 0, 0.7071067, 0.7071067, -0.4976983, 0, 1.942)
+gizmo_extents = 5.0
+
+[node name="Hand" parent="HandMarker" unique_id=1154520467 instance=ExtResource("1_trgsf")]
+max_width = 8.0
+preview_card_count = 4
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1205640560]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 10, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2058232472]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 1.4584131, 1.1484528)
+projection = 1
+size = 6.0
+far = 1000.0
+
+[node name="UI" type="MarginContainer" parent="." unique_id=462812467]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_v0340")
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI" unique_id=1125005300]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="AddCardButton" type="Button" parent="UI/VBoxContainer" unique_id=1518023803]
+layout_mode = 2
+text = "Add Card"
+
+[node name="ResetButton" type="Button" parent="UI/VBoxContainer" unique_id=1042610984]
+layout_mode = 2
+text = "Reset"
+
+[node name="Cards" type="Marker3D" parent="." unique_id=1661388978]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 3.751, 1.1601781, 1.3494095)
+
+[node name="DrawnCard" type="MeshInstance3D" parent="Cards" unique_id=2022395099]
+visible = false
+mesh = ExtResource("5_bm0ew")
+
+[connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="_on_add_card_button_pressed"]
+[connection signal="pressed" from="UI/VBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]
