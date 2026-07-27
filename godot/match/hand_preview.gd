@@ -44,10 +44,10 @@ func _on_add_card_button_pressed() -> void:
 		card_definition.Name = "Card %s" % (card_count + 1)
 		card_definition.BaseCost = card_count
 	card_count += 1
-	
-	var card := card_scene.instantiate() as Node3D
+
+	var card := card_scene.instantiate() as Card3D
 	card.definition = card_definition
-	
+
 	# start the card on the deck
 	var card_deck_offset = Vector3(0, deck.get_aabb().size.y, 0)
 	# card starts facing down on top of the deck
@@ -57,7 +57,7 @@ func _on_add_card_button_pressed() -> void:
 		.rotated(Vector3.RIGHT, PI)
 	)
 	cards.add_child(card)
-	
+
 	# then show the card as if it's been "drawn"
 	deck.card_count -= 1
 	var tween = create_tween()

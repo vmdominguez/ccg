@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_preview.gd" id="1_0md65"]
 [ext_resource type="PackedScene" uid="uid://4oegw8e1pdyh" path="res://match/hand.tscn" id="1_trgsf"]
-[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card.tscn" id="2_bm0ew"]
+[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_bm0ew"]
 [ext_resource type="PackedScene" uid="uid://eoh5cfc4h6gr" path="res://cards/deck.tscn" id="2_v0340"]
 [ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="5_bm0ew"]
 

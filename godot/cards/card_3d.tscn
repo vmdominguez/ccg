@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://cw04yo4og1tix"]
 
-[ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="1_kikvd"]
-[ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card.gd" id="1_q5obu"]
-[ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="2_nwj5s"]
-[ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="3_hel13"]
-[ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="4_f61jr"]
-[ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_hel13"]
-[ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="5_jsqqk"]
+[ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card_3d.gd" id="1_conr1"]
+[ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="2_py8kl"]
+[ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="3_4g28m"]
+[ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_0ybsx"]
+[ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="5_o6of8"]
+[ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="6_okrgc"]
+[ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="7_jgtm0"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_5pp4s"]
 viewport_path = NodePath("CardRenderer/FaceViewport")
@@ -30,18 +30,18 @@ albedo_texture = SubResource("ViewportTexture_auvip")
 size = Vector3(1.8, 0.010009999, 2.6)
 
 [sub_resource type="Resource" id="Resource_w3fpt"]
-script = ExtResource("4_hel13")
+script = ExtResource("4_0ybsx")
 badge = NodePath("CostBadgeViewport/CostBadge")
 property = "BaseCost"
 metadata/_custom_type_script = "uid://cmislj2wlppor"
 
-[node name="Card" type="Node3D" unique_id=1116877945]
-script = ExtResource("1_q5obu")
+[node name="Card3D" type="Node3D" unique_id=1116877945]
+script = ExtResource("1_conr1")
 
 [node name="Visuals" type="Node3D" parent="." unique_id=193294617]
 
 [node name="CardMesh" type="MeshInstance3D" parent="Visuals" unique_id=1513537674]
-mesh = ExtResource("2_nwj5s")
+mesh = ExtResource("2_py8kl")
 surface_material_override/0 = SubResource("StandardMaterial3D_f6hli")
 
 [node name="TopLeftAnchor" type="Marker3D" parent="Visuals" unique_id=828018740]
@@ -58,9 +58,9 @@ surface_material_override/0 = SubResource("StandardMaterial3D_nwj5s")
 shape = SubResource("BoxShape3D_r7te8")
 
 [node name="CardRenderer" type="Node" parent="." unique_id=2017318706 node_paths=PackedStringArray("face")]
-script = ExtResource("3_hel13")
+script = ExtResource("3_4g28m")
 face = NodePath("FaceViewport/CardFace")
-badge_bindings = Array[ExtResource("4_hel13")]([SubResource("Resource_w3fpt")])
+badge_bindings = Array[ExtResource("4_0ybsx")]([SubResource("Resource_w3fpt")])
 preview_enabled = false
 
 [node name="FaceViewport" type="SubViewport" parent="CardRenderer" unique_id=715174145]
@@ -68,7 +68,7 @@ disable_3d = true
 size = Vector2i(900, 1300)
 render_target_update_mode = 4
 
-[node name="CardFace" parent="CardRenderer/FaceViewport" unique_id=37884673 instance=ExtResource("1_kikvd")]
+[node name="CardFace" parent="CardRenderer/FaceViewport" unique_id=37884673 instance=ExtResource("5_o6of8")]
 
 [node name="CostBadgeViewport" type="SubViewport" parent="CardRenderer" unique_id=1412134409]
 disable_3d = true
@@ -76,9 +76,9 @@ transparent_bg = true
 size = Vector2i(190, 200)
 render_target_update_mode = 4
 
-[node name="CostBadge" parent="CardRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("4_f61jr")]
+[node name="CostBadge" parent="CardRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("6_okrgc")]
 background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
-icon_texture = ExtResource("5_jsqqk")
+icon_texture = ExtResource("7_jgtm0")
 value = ""
 
 [connection signal="mouse_entered" from="Interaction" to="." method="_on_interaction_mouse_entered"]

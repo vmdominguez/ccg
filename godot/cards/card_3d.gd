@@ -1,10 +1,11 @@
 @tool
+class_name Card3D
 extends Node3D
 
 @onready var card_renderer := $CardRenderer
 
-signal hovered(card: Node3D)
-signal unhovered(card: Node3D)
+signal hovered(card: Card3D)
+signal unhovered(card: Card3D)
 
 @export var definition: CardDefinition:
 	set(value):

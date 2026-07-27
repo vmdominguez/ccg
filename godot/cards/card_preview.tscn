@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://blhlnovk0jdsq"]
 
-[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card.tscn" id="2_agfma"]
+[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_agfma"]
 [ext_resource type="Resource" uid="uid://mxm6www3nxlg" path="res://testdata/samurai_no_bushi.tres" id="2_w3fpt"]
 
 [node name="CardPreview" type="Node" unique_id=654274956]
