@@ -1,18 +1,20 @@
 @tool
 extends Node3D
 
-signal card_definition_changed(definition: CardDefinition)
+@onready var card_renderer := $CardRenderer
+
 signal hovered(card: Node3D)
 signal unhovered(card: Node3D)
 
 @export var definition: CardDefinition:
 	set(value):
 		definition = value
-		if is_node_ready():
-			card_definition_changed.emit(definition)
+		if is_instance_valid(card_renderer):
+			card_renderer.card_definition = definition
 
 func _ready():
-	card_definition_changed.emit(definition)
+	if is_instance_valid(card_renderer):
+		card_renderer.card_definition = definition
 	# set the shape of the interaction shape based on the mesh
 	$Interaction/CollisionShape3D.shape.size = get_aabb().size
 

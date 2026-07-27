@@ -14,10 +14,10 @@ extends Control
 @export var icon_texture: Texture2D:
 	set(value):
 		icon_texture = value
-		if is_node_ready():
+		if icon_texture and is_node_ready():
 			icon.texture = icon_texture
 
-@export var value: String:
+@export var value := "0":
 	set(val):
 		value = val
 		if is_node_ready():

@@ -3,12 +3,13 @@
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="1_kikvd"]
 [ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card.gd" id="1_q5obu"]
 [ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="2_nwj5s"]
-[ext_resource type="Script" uid="uid://cq3s585qf8t8p" path="res://cards/control_renderer.gd" id="3_nwj5s"]
+[ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="3_hel13"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="4_f61jr"]
+[ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_hel13"]
 [ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="5_jsqqk"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_5pp4s"]
-viewport_path = NodePath("ControlRenderer/FaceViewport")
+viewport_path = NodePath("CardRenderer/FaceViewport")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6hli"]
 resource_local_to_scene = true
@@ -18,7 +19,7 @@ albedo_texture = SubResource("ViewportTexture_5pp4s")
 size = Vector2(0.38, 0.4)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_auvip"]
-viewport_path = NodePath("ControlRenderer/CostBadgeViewport")
+viewport_path = NodePath("CardRenderer/CostBadgeViewport")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nwj5s"]
 resource_local_to_scene = true
@@ -27,6 +28,12 @@ albedo_texture = SubResource("ViewportTexture_auvip")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r7te8"]
 size = Vector3(1.8, 0.010009999, 2.6)
+
+[sub_resource type="Resource" id="Resource_w3fpt"]
+script = ExtResource("4_hel13")
+badge = NodePath("CostBadgeViewport/CostBadge")
+property = "BaseCost"
+metadata/_custom_type_script = "uid://cmislj2wlppor"
 
 [node name="Card" type="Node3D" unique_id=1116877945]
 script = ExtResource("1_q5obu")
@@ -50,27 +57,29 @@ surface_material_override/0 = SubResource("StandardMaterial3D_nwj5s")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interaction" unique_id=664587202]
 shape = SubResource("BoxShape3D_r7te8")
 
-[node name="ControlRenderer" type="Node" parent="." unique_id=2092360315]
-script = ExtResource("3_nwj5s")
+[node name="CardRenderer" type="Node" parent="." unique_id=2017318706 node_paths=PackedStringArray("face")]
+script = ExtResource("3_hel13")
+face = NodePath("FaceViewport/CardFace")
+badge_bindings = Array[ExtResource("4_hel13")]([SubResource("Resource_w3fpt")])
+preview_enabled = false
 
-[node name="FaceViewport" type="SubViewport" parent="ControlRenderer" unique_id=715174145]
+[node name="FaceViewport" type="SubViewport" parent="CardRenderer" unique_id=715174145]
 disable_3d = true
 size = Vector2i(900, 1300)
 render_target_update_mode = 4
 
-[node name="CardFace" parent="ControlRenderer/FaceViewport" unique_id=37884673 instance=ExtResource("1_kikvd")]
+[node name="CardFace" parent="CardRenderer/FaceViewport" unique_id=37884673 instance=ExtResource("1_kikvd")]
 
-[node name="CostBadgeViewport" type="SubViewport" parent="ControlRenderer" unique_id=1412134409]
+[node name="CostBadgeViewport" type="SubViewport" parent="CardRenderer" unique_id=1412134409]
 disable_3d = true
 transparent_bg = true
 size = Vector2i(190, 200)
 render_target_update_mode = 4
 
-[node name="CardBadge" parent="ControlRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("4_f61jr")]
+[node name="CostBadge" parent="CardRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("4_f61jr")]
 background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
 icon_texture = ExtResource("5_jsqqk")
 value = ""
 
-[connection signal="card_definition_changed" from="." to="ControlRenderer" method="_on_card_definition_changed"]
 [connection signal="mouse_entered" from="Interaction" to="." method="_on_interaction_mouse_entered"]
 [connection signal="mouse_exited" from="Interaction" to="." method="_on_interaction_mouse_exited"]
