@@ -2,15 +2,16 @@
 extends Label
 
 @export var min_font_size := 10
+@export var root_control: Control
 
 func _ready():
 	fit_text()
 
 func fit_text():
-	if not is_inside_tree():
+	if not (is_inside_tree() and root_control):
 		return
 
-	var available_width = get_viewport_rect().size.x
+	var available_width = root_control.size.x
 	var font_size = theme.default_font_size
 	
 	while font_size > min_font_size:
