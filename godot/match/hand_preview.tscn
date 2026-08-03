@@ -22,7 +22,8 @@ transform = Transform3D(1, 0, 0, 0, 0.7071067, -0.7071067, 0, 0.7071067, 0.70710
 gizmo_extents = 5.0
 
 [node name="Hand" parent="HandMarker" unique_id=1154520467 instance=ExtResource("1_trgsf")]
-max_width = 8.0
+max_width = 7.0
+hover_height = 1.8
 preview_card_count = 4
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1205640560]

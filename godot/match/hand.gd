@@ -8,8 +8,9 @@ extends Node3D
 
 @export var gap := 0.1
 @export var reposition_duration := 0.3
-@export var hover_height := 0.5
-@export var hover_duration := 0.2
+@export var hover_height := 2.0
+@export var hover_scale := 2.0
+@export var hover_duration := 0.3
 
 # using Node3D instead of Card3D since the preview doesn't use real cards
 var _cards: Array[Node3D] = []
@@ -40,15 +41,17 @@ func _position_bounds():
 	if is_instance_valid($RightBounds):
 		$RightBounds.position.x = max_width / 2.0
 
-func _arrange_cards(duration: float, cards: Array[Node3D] = _cards):
+func _arrange_cards(duration: float, unhovered_card: Card3D = null, cards: Array[Node3D] = _cards):
 	if len(cards) == 0 or not is_inside_tree():
 		return
 
 	# determine the bounds of the cards widths + gaps
 	var cards_width := 0.0
+	var cards_height := 0.0
 	for card in cards:
 		var aabb = card.get_aabb()
 		cards_width += aabb.size.x
+		cards_height += aabb.size.y
 
 	var effective_gap := 0.0
 	if len(cards) > 1:
@@ -67,17 +70,34 @@ func _arrange_cards(duration: float, cards: Array[Node3D] = _cards):
 			y_index,
 			0,
 		)
+		var new_scale = Vector3.ONE
+		
 		if card == _hovered_card:
-			new_offset += Vector3.FORWARD * hover_height
+			new_scale = Vector3(hover_scale, hover_scale, hover_scale)
+			new_offset += (
+				Vector3.FORWARD * hover_height +
+				Vector3.UP * cards_height
+			)
 		var card_parent = card.get_parent()
 		var new_position = card_parent.to_local(to_global(new_offset))
 
-		var tween = create_tween()
+		# apply the scale transform immediately
+		card.scale = new_scale
+		if card == _hovered_card:
+			# if hovered, move the card immediately just before its destination
+			card.position = new_position - (Vector3.FORWARD * (hover_height * 0.2))
+		if card == unhovered_card:
+			# if the card was just unhovered, move it immediately just before its destination
+			card.position = new_position + (Vector3.FORWARD * (hover_height * 0.2))
+
+		var tween := (create_tween()
+			.set_trans(Tween.TRANS_CUBIC)
+			.set_ease(Tween.EASE_OUT))
 
 		tween.parallel().tween_property(card, "position", new_position, duration)
 		# ensure the card is facing UP relative to this node
-		var new_basis = card_parent.global_transform.basis.inverse() * global_basis
-		tween.parallel().tween_property(card, "basis", new_basis, duration)
+		var new_basis: Basis = card_parent.global_transform.basis.inverse() * global_basis
+		tween.parallel().tween_property(card, "rotation", new_basis.get_euler(), duration)
 
 		current_left_bounds_x += aabb.size.x + effective_gap
 		# if we're overlapping cards, the y-index needs to increase with each
@@ -91,7 +111,7 @@ func _on_card_hovered(card: Card3D):
 func _on_card_unhovered(card: Card3D):
 	if card == _hovered_card:
 		_hovered_card = null
-		_arrange_cards(hover_duration)
+		_arrange_cards(hover_duration, card)
 
 # Preview
 
@@ -139,4 +159,4 @@ func _update_preview() -> void:
 		var card = _preview_cards.pop_back()
 		card.queue_free()
 
-	_arrange_cards(reposition_duration, _preview_cards)
+	_arrange_cards(reposition_duration, null, _preview_cards)
