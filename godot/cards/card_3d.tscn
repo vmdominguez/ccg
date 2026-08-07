@@ -1,19 +1,12 @@
 [gd_scene format=3 uid="uid://cw04yo4og1tix"]
 
 [ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card_3d.gd" id="1_conr1"]
-[ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="2_py8kl"]
+[ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="2_4g28m"]
 [ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="3_4g28m"]
 [ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_0ybsx"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="5_o6of8"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="6_okrgc"]
 [ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="7_jgtm0"]
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_5pp4s"]
-viewport_path = NodePath("CardRenderer/FaceViewport")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6hli"]
-resource_local_to_scene = true
-albedo_texture = SubResource("ViewportTexture_5pp4s")
 
 [sub_resource type="QuadMesh" id="QuadMesh_r7te8"]
 size = Vector2(0.38, 0.4)
@@ -40,9 +33,7 @@ script = ExtResource("1_conr1")
 
 [node name="Visuals" type="Node3D" parent="." unique_id=193294617]
 
-[node name="CardMesh" type="MeshInstance3D" parent="Visuals" unique_id=1513537674]
-mesh = ExtResource("2_py8kl")
-surface_material_override/0 = SubResource("StandardMaterial3D_f6hli")
+[node name="CardGLB" parent="Visuals" unique_id=1118320153 instance=ExtResource("2_4g28m")]
 
 [node name="TopLeftAnchor" type="Marker3D" parent="Visuals" unique_id=828018740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.012, -1.2)

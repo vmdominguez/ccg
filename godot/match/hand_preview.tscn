@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://4oegw8e1pdyh" path="res://match/hand.tscn" id="1_trgsf"]
 [ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_bm0ew"]
 [ext_resource type="PackedScene" uid="uid://eoh5cfc4h6gr" path="res://cards/deck.tscn" id="2_v0340"]
-[ext_resource type="ArrayMesh" uid="uid://bpuw6hhbvvta0" path="res://cards/card_mesh.tres" id="5_bm0ew"]
+[ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="5_bm0ew"]
 
 [sub_resource type="Theme" id="Theme_v0340"]
 default_font_size = 32
@@ -63,9 +63,8 @@ text = "Reset"
 [node name="Cards" type="Marker3D" parent="." unique_id=1661388978]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 3.751, 1.1601781, 1.3494095)
 
-[node name="DrawnCard" type="MeshInstance3D" parent="Cards" unique_id=2022395099]
+[node name="DrawnCard" parent="Cards" unique_id=1118320153 instance=ExtResource("5_bm0ew")]
 visible = false
-mesh = ExtResource("5_bm0ew")
 
 [connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="_on_add_card_button_pressed"]
 [connection signal="pressed" from="UI/VBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]

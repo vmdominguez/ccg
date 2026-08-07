@@ -127,7 +127,7 @@ var preview_card_count := 5:
 		preview_card_count = value
 		_update_preview()
 
-var _preview_card_mesh: ArrayMesh = preload("res://cards/card_mesh.tres")
+var _preview_card_scene := preload("res://art/glb/card.glb")
 var _preview: Node3D
 var _preview_cards: Array[Node3D] = []
 
@@ -149,8 +149,7 @@ func _update_preview() -> void:
 
 	# grow
 	while len(_preview_cards) < preview_card_count:
-		var card = MeshInstance3D.new()
-		card.mesh = _preview_card_mesh
+		var card = _preview_card_scene.instantiate()
 		_preview.add_child(card)
 		_preview_cards.append(card)
 
