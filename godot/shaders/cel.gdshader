@@ -12,10 +12,22 @@ group_uniforms Material;
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0, 0.001);
 // base color (default white)
 uniform vec4 color : source_color = vec4(1.0);
-// optional 2D texture for color
-uniform sampler2D albedo_texture;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform float roughness : hint_range(0.0, 1.0) = 0.5;
+// optional PBR texture maps
+uniform sampler2D albedo_texture;
+uniform bool use_normal_texture = false;
+uniform sampler2D normal_texture : hint_normal;
+uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
+uniform bool use_roughness_texture = false;
+uniform sampler2D roughness_texture;
+uniform bool use_metallic_texture = false;
+uniform sampler2D metallic_texture;
+uniform bool use_ao_texture = false;
+uniform sampler2D ao_texture;
+// texture tiling
+uniform bool use_tiling = false;
+uniform vec2 tiling = vec2(1.0, 1.0);
 
 group_uniforms Lighting;
 // background light (default is low-intensity)
@@ -56,17 +68,52 @@ uniform float border_width : hint_range(0.0, 0.1) = 0.01;
 uniform bool use_half_lambert = false;
 
 void fragment() {
-  vec4 tx = texture(albedo_texture, UV);
+  // shared UV coordinate for all material textures:
+  // when tiling is disabled, this is the normal 0-1 UV;
+  // when enabled, the UV is multiplied by the tiling value
+  vec2 texture_uv = UV;
+  if (use_tiling) {
+    texture_uv *= tiling;
+  }
+
+  vec4 tx = texture(albedo_texture, texture_uv);
   ALBEDO = tx.rgb * color.rgb;
   ALPHA = tx.a * color.a;
   ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
+
+  if (use_normal_texture) {
+    vec3 normal_map = texture(normal_texture, UV).rgb;
+    normal_map.xy = (normal_map.xy * 2.0 - 1.0) * normal_strength;
+    normal_map.z = sqrt(
+      max(0.0, 1.0 - dot(normal_map.xy, normal_map.xy))
+    );
+    NORMAL_MAP = normal_map * 0.5 + 0.5;
+  }
+
+  // fallback values
+  float final_roughness = roughness;
+  float final_metallic = metallic;
+  float final_ao = 1.0;
+
+  if (use_roughness_texture) {
+    final_roughness *= texture(roughness_texture, UV).r;
+  }
+  if (use_metallic_texture) {
+    final_metallic *= texture(metallic_texture, UV).r;
+  }
+  if (use_ao_texture) {
+    final_ao *= texture(ao_texture, UV).r;
+  }
+
+  METALLIC = final_metallic;
+  ROUGHNESS = final_roughness;
+  AO = final_ao;
+
   if (use_ambient_light) {
-    EMISSION = ALBEDO.rgb * ambient_light;
+    EMISSION = ALBEDO.rgb * ambient_light * AO;
   } else {
     EMISSION = vec3(0.0);
   }
-  METALLIC = metallic;
-  ROUGHNESS = roughness;
 }
 
 void light() {
@@ -116,7 +163,8 @@ void light() {
 
   // normalized `LIGHT + VIEW` averages light and view directions
   vec3 halfway = normalize(LIGHT + VIEW);
-  float specular = pow(clamp(dot(NORMAL, halfway), 0.0, 1.0), shininess) * specular_intensity;
+  float specular_power = mix(shininess, 2.0, ROUGHNESS);
+  float specular = pow(clamp(dot(NORMAL, halfway), 0.0, 1.0), specular_power) * specular_intensity;
   float specular_cell = smoothstep(
     specular_threshold - specular_smoothness,
     specular_threshold + specular_smoothness,

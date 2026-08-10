@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bahsegcb8i5x4"]
+
+[ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match.cs" id="1_is1rr"]
+[ext_resource type="Shader" uid="uid://bdwvauff8fsbc" path="res://shaders/cel.gdshader" id="1_k8j4r"]
+[ext_resource type="Texture2D" uid="uid://dtrjfyxkdp6ib" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_base_color.jpg" id="2_is1rr"]
+[ext_resource type="Texture2D" uid="uid://cb4k1pe7tnmml" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_ao.jpg" id="3_fy4bm"]
+[ext_resource type="Texture2D" uid="uid://biw3ssg7fjysx" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_normal.png" id="4_o01mu"]
+[ext_resource type="Texture2D" uid="uid://e2b7sjfxt0jq" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_roughness.jpg" id="5_dpklt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r7te8"]
+size = Vector3(20, 0, 20)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k8j4r"]
+render_priority = 0
+shader = ExtResource("1_k8j4r")
+shader_parameter/alpha_scissor_threshold = 0.0
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/metallic = 0.0
+shader_parameter/roughness = 0.5
+shader_parameter/albedo_texture = ExtResource("2_is1rr")
+shader_parameter/use_normal_texture = true
+shader_parameter/normal_texture = ExtResource("4_o01mu")
+shader_parameter/normal_strength = 1.0
+shader_parameter/use_roughness_texture = true
+shader_parameter/roughness_texture = ExtResource("5_dpklt")
+shader_parameter/use_metallic_texture = false
+shader_parameter/use_ao_texture = true
+shader_parameter/ao_texture = ExtResource("3_fy4bm")
+shader_parameter/use_tiling = true
+shader_parameter/tiling = Vector2(2, 2)
+shader_parameter/ambient_light = Color(0.1, 0.1, 0.1, 1)
+shader_parameter/use_ambient_light = true
+shader_parameter/shininess = 32.0
+shader_parameter/specular_intensity = 1.0
+shader_parameter/rim_strength = 1.0
+shader_parameter/diffuse_threshold = 0.5
+shader_parameter/diffuse_smoothness = 0.5
+shader_parameter/specular_threshold = 0.5
+shader_parameter/specular_smoothness = 0.0
+shader_parameter/rim_threshold = 0.8
+shader_parameter/rim_smoothness = 0.0
+shader_parameter/directional_cuts = 3
+shader_parameter/non_directional_cuts = 3
+shader_parameter/wrap = 0.0
+shader_parameter/steepness = 1.0
+shader_parameter/use_ramp = false
+shader_parameter/use_borders = false
+shader_parameter/border_width = 0.01
+shader_parameter/use_half_lambert = false
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_45syu"]
+material = SubResource("ShaderMaterial_k8j4r")
+size = Vector2(30, 30)
+
+[node name="Match" type="Node3D" unique_id=1481305537]
+script = ExtResource("1_is1rr")
+HandOffset = 1.0
+
+[node name="Wall" type="StaticBody3D" parent="." unique_id=206072919]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall" unique_id=144293660]
+shape = SubResource("BoxShape3D_r7te8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Wall" unique_id=600507458]
+mesh = SubResource("PlaneMesh_45syu")
+
+[node name="Players" type="Marker3D" parent="." unique_id=1136133899]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1846465699]
+transform = Transform3D(1, 0, 0, 0, 0.4011785, 0.91599995, 0, -0.91599995, 0.4011785, 0, 10.74214, 7.565836)
+far = 1000.0
