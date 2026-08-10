@@ -27,7 +27,7 @@ hover_height = 1.8
 preview_card_count = 4
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1205640560]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 10, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 7.406107, -4.4213877)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=2058232472]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 1.4584131, 1.1484528)

@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bq5friyik5idm"]
+
+[ext_resource type="Shader" uid="uid://bdwvauff8fsbc" path="res://shaders/cel.gdshader" id="1_0vkjc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0vkjc")
+shader_parameter/alpha_scissor_threshold = 0.0
+shader_parameter/color = Color(1, 0.88235295, 0.3019608, 1)
+shader_parameter/metallic = 0.0
+shader_parameter/roughness = 0.5
+shader_parameter/ambient_light = Color(0.1, 0.1, 0.1, 1)
+shader_parameter/use_ambient_light = true
+shader_parameter/shininess = 32.0
+shader_parameter/specular_intensity = 1.0
+shader_parameter/rim_strength = 1.0
+shader_parameter/diffuse_threshold = 0.5
+shader_parameter/diffuse_smoothness = 0.5
+shader_parameter/specular_threshold = 0.5
+shader_parameter/specular_smoothness = 0.0
+shader_parameter/rim_threshold = 0.8
+shader_parameter/rim_smoothness = 0.0
+shader_parameter/directional_cuts = 3
+shader_parameter/non_directional_cuts = 3
+shader_parameter/wrap = 0.0
+shader_parameter/steepness = 1.0
+shader_parameter/use_ramp = false
+shader_parameter/use_borders = false
+shader_parameter/border_width = 0.01
+shader_parameter/use_half_lambert = false

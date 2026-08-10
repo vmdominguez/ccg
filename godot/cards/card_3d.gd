@@ -19,8 +19,9 @@ func _ready():
 		card_renderer.card_definition = definition
 	# since we're using a PackedScene based on the glb for the card body,
 	# we need to manually set the surface material override for the front
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = $CardRenderer/FaceViewport.get_texture()
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/cel.gdshader")
+	material.set_shader_parameter("albedo_texture", $CardRenderer/FaceViewport.get_texture())
 	card_glb.body.set_surface_override_material(0, material)
 	# set the shape of the interaction shape based on the mesh
 	$Interaction/CollisionShape3D.shape.size = get_aabb().size
