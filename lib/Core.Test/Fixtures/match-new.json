@@ -1,0 +1,29 @@
+{
+  "Version": 1,
+  "Match": {
+    "Players": [
+      {
+        "PlayerId": 1,
+        "Name": "Player 1",
+        "InitialHealth": 28,
+        "InitialCards": [
+          "dcdad906-910e-4fc8-8620-23c999b599e9",
+          "b8707f2e-13dd-4e6c-9b12-df3c2936a903",
+          "dcdad906-910e-4fc8-8620-23c999b599e9"
+        ]
+      },
+      {
+        "PlayerId": 2,
+        "Name": "Player 2",
+        "InitialHealth": 10,
+        "InitialCards": [
+          "dcdad906-910e-4fc8-8620-23c999b599e9",
+          "b8707f2e-13dd-4e6c-9b12-df3c2936a903",
+          "8b28cc4d-d912-4e0b-a64d-bcc329e093e0"
+        ]
+      }
+    ],
+    "MaxPaintTurns": 11
+  },
+  "CommandLog": []
+}

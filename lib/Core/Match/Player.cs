@@ -33,11 +33,12 @@ public class Player {
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>
-  protected internal Stack<ICardDefinition> Deck { get; init; }
+  protected internal Stack<ICardDefinition> deck;
+  public IReadOnlyList<ICardDefinition> Deck => [.. deck];
   /// <summary>
   /// The number of cards remaining in the player's deck.
   /// </summary>
-  public int DeckCount => Deck.Count;
+  public int DeckCount => deck.Count;
   protected readonly List<ICardDefinition> hand = [];
   /// <summary>
   /// The player's current hand.
@@ -65,7 +66,7 @@ public class Player {
     this.initialHealth = initialHealth;
     Health = initialHealth;
     initialCardIds = [.. cards.Select(c => c.Id)];
-    Deck = new(cards);
+    deck = new(cards);
     Dictionary<int, List<ICardInstance>> tmpWalls = [];
     for (int i = 0; i < numWalls; i++) {
       tmpWalls.Add(i, []);
@@ -80,10 +81,10 @@ public class Player {
   /// <exception cref="InvalidOperationException" />
 
   internal ICardDefinition Draw() {
-    if (Deck.Count == 0) {
+    if (deck.Count == 0) {
       throw new InvalidOperationException("Deck is empty");
     }
-    var card = Deck.Pop();
+    var card = deck.Pop();
     hand.Add(card);
     return card;
   }

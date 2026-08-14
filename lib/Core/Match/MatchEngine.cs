@@ -46,9 +46,11 @@ public class MatchEngine(Match match) {
     Match.Started = true;
 
     List<IAction> actions = [];
-    foreach (var (_, player) in Match.Players) {
+    for (var i = 0; i < Match.PlayerOrder.Count; i++) {
+      var playerId = Match.PlayerOrder[i];
+      var player = Match.Players[playerId];
       // first player draws 3 cards, other players draw 4
-      var numCards = player.Id.Value == 0 ? 3 : 4;
+      var numCards = i == 0 ? 3 : 4;
       actions.Add(new DrawCardsAction(player, numCards));
     }
     actions.Add(new StartTurnAction());
