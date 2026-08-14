@@ -8,15 +8,15 @@ extends Node3D
 signal hovered(card: Card3D)
 signal unhovered(card: Card3D)
 
-@export var definition: CardDefinition:
+@export var card_data: CardData:
 	set(value):
-		definition = value
+		card_data = value
 		if is_instance_valid(card_renderer):
-			card_renderer.card_definition = definition
+			card_renderer.card_data = card_data
 
 func _ready():
 	if is_instance_valid(card_renderer):
-		card_renderer.card_definition = definition
+		card_renderer.card_data = card_data
 	# since we're using a PackedScene based on the glb for the card body,
 	# we need to manually set the surface material override for the front
 	var material := ShaderMaterial.new()

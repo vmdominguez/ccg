@@ -6,6 +6,7 @@ using System.Linq;
 using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core;
 
 [Tool]
 public partial class Match : Node3D {
@@ -125,13 +126,13 @@ public partial class Match : Node3D {
   }
 
   #region Preview
+  private record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
+
   readonly Random rnd = new();
-  private List<CardInstance> GeneratePreviewCards() {
-    List<CardInstance> cards = [];
+  private List<TestCardDefinition> GeneratePreviewCards() {
+    List<TestCardDefinition> cards = [];
     for (int i = 0; i < 50; i++) {
-      var def = new CardDefinition { Name = $"Card {i}", BaseCost = rnd.Next(1, 4) };
-      var card = new CardInstance { Definition = def, CurrentCost = def.BaseCost };
-      cards.Add(card);
+      cards.Add(new TestCardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
     }
     return cards;
   }

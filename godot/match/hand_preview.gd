@@ -16,7 +16,7 @@ extends Node3D
 
 var card_count = 0
 
-var test_cards: Array[CardDefinition] = [
+var test_cards: Array[CardData] = [
 	preload("res://testdata/samurai_no_bushi.tres"),
 	preload("res://testdata/i_flowers.tres"),
 	preload("res://testdata/long_name_card.tres"),
@@ -36,17 +36,17 @@ func _reset():
 		spawn_point.add_child(hand)
 
 func _on_add_card_button_pressed() -> void:
-	var card_definition: CardDefinition
+	var card_data: CardData
 	if card_count < len(test_cards):
-		card_definition = test_cards[card_count]
+		card_data = test_cards[card_count]
 	else:
-		card_definition = CardDefinition.new()
-		card_definition.Name = "Card %s" % (card_count + 1)
-		card_definition.BaseCost = card_count
+		card_data = CardData.new()
+		card_data.Name = "Card %s" % (card_count + 1)
+		card_data.BaseCost = card_count
 	card_count += 1
 
 	var card := card_scene.instantiate() as Card3D
-	card.definition = card_definition
+	card.card_data = card_data
 
 	# start the card on the deck
 	var card_deck_offset = Vector3(0, deck.get_aabb().size.y, 0)

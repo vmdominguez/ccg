@@ -29,16 +29,16 @@ public class Player {
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>
-  protected Stack<ICardInstance> Deck { get; init; }
+  protected Stack<ICardDefinition> Deck { get; init; }
   /// <summary>
   /// The number of cards remaining in the player's deck.
   /// </summary>
   public int DeckCount => Deck.Count;
-  protected readonly List<ICardInstance> hand = [];
+  protected readonly List<ICardDefinition> hand = [];
   /// <summary>
   /// The player's current hand.
   /// </summary>
-  public IReadOnlyList<ICardInstance> Hand => hand;
+  public IReadOnlyList<ICardDefinition> Hand => hand;
   protected readonly ReadOnlyDictionary<int, List<ICardInstance>> walls;
   /// <summary>
   /// The player's cards in play, keyed by wall index (0-based).
@@ -52,7 +52,7 @@ public class Player {
   public Player(
     PlayerId id,
     string name,
-    IEnumerable<ICardInstance> cards,
+    IEnumerable<ICardDefinition> cards,
     int initialHealth = 30,
     int numWalls = 2
   ) {
@@ -73,7 +73,7 @@ public class Player {
   /// <returns>The drawn card.</returns>
   /// <exception cref="InvalidOperationException" />
 
-  internal ICardInstance Draw() {
+  internal ICardDefinition Draw() {
     if (Deck.Count == 0) {
       throw new InvalidOperationException("Deck is empty");
     }

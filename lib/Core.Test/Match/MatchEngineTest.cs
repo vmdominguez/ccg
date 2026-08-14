@@ -7,28 +7,15 @@ using vmd.ccg.Core.Match.Commands;
 using FluentAssertions;
 using vmd.ccg.Core.Match.Events;
 
-public record TestCard(string Name, int BaseCost) : ICardDefinition { }
-public record TestCardInstance : ICardInstance {
-  public Guid Id { get; }
-
-  public ICardDefinition Definition { get; }
-
-  public int CurrentCost { get; }
-
-  public TestCardInstance(Guid id, string name, int cost) {
-    Id = id;
-    Definition = new TestCard(name, cost);
-    CurrentCost = cost;
-  }
-}
+public record TestCard(Guid Id, string Name, int BaseCost) : ICardDefinition { }
 
 public class MatchEngineTest {
   readonly Random rnd = new();
 
-  List<TestCardInstance> GenerateTestCards(int count) {
-    List<TestCardInstance> cards = [];
+  List<TestCard> GenerateTestCards(int count) {
+    List<TestCard> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new TestCardInstance(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
+      cards.Add(new TestCard(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
     }
     return cards;
   }

@@ -5,6 +5,10 @@
 /// </summary>
 public interface ICardDefinition {
   /// <summary>
+  /// Unique identifier for this card.
+  /// </summary>
+  public Guid Id { get; }
+  /// <summary>
   /// The name of the card.
   /// </summary>
   public string Name { get; }
