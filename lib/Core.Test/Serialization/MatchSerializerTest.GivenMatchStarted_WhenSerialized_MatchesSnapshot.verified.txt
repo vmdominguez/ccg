@@ -1,0 +1,39 @@
+﻿{
+  Version: 1,
+  Match: {
+    Players: [
+      {
+        PlayerId: 0,
+        Name: player 1,
+        InitialCards: [
+          Guid_1,
+          Guid_2,
+          Guid_3,
+          Guid_4,
+          Guid_5
+        ],
+        InitialHealth: 30,
+        NumWalls: 2
+      },
+      {
+        PlayerId: 1,
+        Name: player 2,
+        InitialCards: [
+          Guid_6,
+          Guid_7,
+          Guid_8,
+          Guid_9,
+          Guid_10
+        ],
+        InitialHealth: 30,
+        NumWalls: 2
+      }
+    ],
+    MaxPaintTurns: 12
+  },
+  CommandLog: [
+    {
+      Type: vmd.ccg.Core.Match.Commands.StartMatchCommand
+    }
+  ]
+}

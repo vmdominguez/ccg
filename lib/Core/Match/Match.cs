@@ -9,6 +9,8 @@ namespace vmd.ccg.Core.Match;
 public class Match {
   protected readonly ReadOnlyDictionary<PlayerId, Player> players;
   public IReadOnlyDictionary<PlayerId, Player> Players => players;
+  protected readonly List<PlayerId> playerOrder;
+  public IReadOnlyList<PlayerId> PlayerOrder => playerOrder;
   protected PlayerId currentPlayerId;
   public Player CurrentPlayer => players[currentPlayerId];
   /// <summary>
@@ -26,13 +28,14 @@ public class Match {
 
   public Match(params Player[] players) {
     if (players.Length < 2) {
-      throw new ArgumentException($"{nameof(players)} have length >= 2", nameof(players));
+      throw new ArgumentException($"{nameof(players)} must have length >= 2", nameof(players));
     }
     if (players.Select(p => p.Id).Distinct().Count() != players.Length) {
       throw new ArgumentException($"Players in {nameof(players)} must all have unique Ids");
     }
 
     this.players = new(players.ToDictionary(p => p.Id));
+    playerOrder = [.. players.Select(p => p.Id)];
     currentPlayerId = players[0].Id;
   }
 }

@@ -13,3 +13,17 @@ csharp_new_line_before_open_brace = none
 # remove unused imports
 dotnet_diagnostic.CS8019.severity = warning
 dotnet_diagnostic.IDE0005.severity = warning
+
+# Verify settings
+[*.{received,verified}.{json,txt,xml}]
+charset = utf-8-bom
+end_of_line = lf
+indent_size = unset
+indent_style = unset
+insert_final_newline = false
+tab_width = unset
+trim_trailing_whitespace = false
+
+[*.{received,verified}.{json,xml,html,htm,yaml,svg}]
+indent_size = 2
+indent_style = space

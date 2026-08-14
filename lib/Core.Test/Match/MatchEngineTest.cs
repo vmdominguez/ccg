@@ -1,37 +1,14 @@
 ﻿namespace vmd.ccg.Core.Test.Match;
 
-using vmd.ccg.Core;
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
 using FluentAssertions;
 using vmd.ccg.Core.Match.Events;
 
-public record TestCard(Guid Id, string Name, int BaseCost) : ICardDefinition { }
-
 public class MatchEngineTest {
-  readonly Random rnd = new();
-
-  List<TestCard> GenerateTestCards(int count) {
-    List<TestCard> cards = [];
-    for (int i = 0; i < count; i++) {
-      cards.Add(new TestCard(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
-    }
-    return cards;
-  }
-
-  MatchEngine CreateMatchEngine(int cardCount = 10) {
-    return new MatchEngine(
-      new Match(
-        new Player(new PlayerId(0), "player 1", GenerateTestCards(cardCount)),
-        new Player(new PlayerId(1), "player 2", GenerateTestCards(cardCount))
-      )
-    );
-  }
-
   [Fact]
   public async Task GivenNewMatch_WhenStartMatchCommandIssued_ThenEngineWorks() {
-    var engine = CreateMatchEngine();
+    var engine = TestMatch.CreateMatchEngine();
     var entry = await engine.ExecuteCommand(new StartMatchCommand());
 
     entry.Events.Should().HaveCount(engine.Match.Players.Count);
@@ -47,7 +24,7 @@ public class MatchEngineTest {
 
   [Fact]
   public async Task GivenMatchStarted_WhenStartMatchCommandIssued_ThenThrowsInvalidOperationException() {
-    var engine = CreateMatchEngine();
+    var engine = TestMatch.CreateMatchEngine();
     await engine.ExecuteCommand(new StartMatchCommand());
 
     await Assert.ThrowsAsync<InvalidOperationException>(() => engine.ExecuteCommand(new StartMatchCommand()));
