@@ -9,8 +9,8 @@ namespace vmd.ccg.Core.Match;
 public class Match {
   protected readonly ReadOnlyDictionary<PlayerId, Player> players;
   public IReadOnlyDictionary<PlayerId, Player> Players => players;
-  protected readonly List<PlayerId> playerOrder;
-  public IReadOnlyList<PlayerId> PlayerOrder => playerOrder;
+  protected readonly ReadOnlyCollection<PlayerId> playerOrder;
+  public IReadOnlyCollection<PlayerId> PlayerOrder => playerOrder;
   protected PlayerId currentPlayerId;
   public Player CurrentPlayer => players[currentPlayerId];
   /// <summary>

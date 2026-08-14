@@ -1,4 +1,5 @@
 @tool
+class_name Hand
 extends Node3D
 
 @export var max_width := 10.0:
@@ -19,21 +20,32 @@ var _hovered_card: Card3D
 func _ready():
 	_position_bounds()
 
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() and preview_enabled:
 		_update_preview()
-
-func add_card(card: Card3D):
-	_cards.push_back(card)
+	else:
+		_arrange_cards(reposition_duration)
+		
+func set_cards(cards: Array[Node3D]) -> void:
+	while _cards.size() > 0:
+		remove_card(0, false)
+	for card in cards:
+		add_card(card, false)
 	_arrange_cards(reposition_duration)
+
+func add_card(card: Card3D, arrange = true):
+	_cards.push_back(card)
+	if arrange:
+		_arrange_cards(reposition_duration)
 	card.hovered.connect(_on_card_hovered)
 	card.unhovered.connect(_on_card_unhovered)
 
-func remove_card(card_index: int):
+func remove_card(card_index: int, arrange = true):
 	var card = _cards[card_index]
 	card.unhovered.disconnect(_on_card_unhovered)
 	card.hovered.disconnect(_on_card_hovered)
 	_cards.remove_at(card_index)
-	_arrange_cards(reposition_duration)
+	if arrange:
+		_arrange_cards(reposition_duration)
 
 func _position_bounds():
 	if is_instance_valid($LeftBounds):

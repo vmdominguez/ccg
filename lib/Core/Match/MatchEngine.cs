@@ -47,7 +47,7 @@ public class MatchEngine(Match match) {
 
     List<IAction> actions = [];
     for (var i = 0; i < Match.PlayerOrder.Count; i++) {
-      var playerId = Match.PlayerOrder[i];
+      var playerId = Match.PlayerOrder.ElementAt(i);
       var player = Match.Players[playerId];
       // first player draws 3 cards, other players draw 4
       var numCards = i == 0 ? 3 : 4;

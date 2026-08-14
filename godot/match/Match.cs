@@ -6,10 +6,15 @@ using System.Linq;
 using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
-using vmd.ccg.Core;
+using vmd.ccg.Cards;
+using System.Threading.Tasks;
+using vmd.ccg.Core.Serialization;
+using System.Threading;
 
 [Tool]
 public partial class Match : Node3D {
+  private readonly CancellationTokenSource _cts = new();
+
   private MatchEngine _matchEngine;
   public MatchEngine MatchEngine {
     get => _matchEngine;
@@ -21,11 +26,20 @@ public partial class Match : Node3D {
       LayoutMatch();
     }
   }
+  private PlayerId? _perspectivePlayerId;
   /// <summary>
   /// The id of the player whose perspective we should consider "first-person".
   /// In most cases this means the player representing the actual human player.
   /// </summary>
-  public PlayerId? PerspectivePlayerId { get; set; }
+  public PlayerId PerspectivePlayerId {
+    get {
+      return _perspectivePlayerId ?? MatchEngine.Match.PlayerOrder.First();
+    }
+    set {
+      _perspectivePlayerId = value;
+      LayoutMatch();
+    }
+  }
 
   private float _handOffset = 0f;
   [Export]
@@ -37,35 +51,31 @@ public partial class Match : Node3D {
     }
   }
 
-  private Dictionary<PlayerId, Node3D> _playerNodes = [];
+  private readonly Dictionary<PlayerId, Node3D> _playerNodes = [];
+  private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_3d.tscn");
   private readonly PackedScene _handScene = GD.Load<PackedScene>("res://match/hand.tscn");
 
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
-      MatchEngine = new MatchEngine(new Core.Match.Match(
-        new Player(new PlayerId(0), "player 1", GeneratePreviewCards()),
-        new Player(new PlayerId(1), "player 2", GeneratePreviewCards())
-      ));
-      await MatchEngine.ExecuteCommand(new StartMatchCommand());
+      MatchEngine = await LoadPreviewMatch();
+      if (!MatchEngine.Match.Started) {
+        await MatchEngine.ExecuteCommand(new StartMatchCommand());
+      }
     }
 
     if (MatchEngine == null) {
       throw new InvalidOperationException($"{Name} requires {nameof(MatchEngine)} to be assigned.");
     }
 
-    if (PerspectivePlayerId == null) {
-      PerspectivePlayerId = MatchEngine.Match.Players.First().Value.Id;
-    }
-
-    if (!MatchEngine.Match.Players.ContainsKey(PerspectivePlayerId.Value)) {
-      throw new InvalidOperationException($"{nameof(PerspectivePlayerId)} {PerspectivePlayerId.Value} is not in the match.");
+    if (!MatchEngine.Match.Players.ContainsKey(PerspectivePlayerId)) {
+      throw new InvalidOperationException($"{nameof(PerspectivePlayerId)} {PerspectivePlayerId} is not in the match.");
     }
 
     LayoutMatch();
   }
 
   private void LayoutMatch() {
-    if (!IsNodeReady()) {
+    if (!IsNodeReady() || MatchEngine == null) {
       return;
     }
 
@@ -76,17 +86,13 @@ public partial class Match : Node3D {
     var playerCount = MatchEngine.Match.Players.Count;
     // sort the players:
     // - perspective player first
-    // - otherwise sort by id value
-    var sortedPlayers = MatchEngine.Match.Players.ToList();
-    sortedPlayers.Sort((a, b) => {
-      if (a.Key == PerspectivePlayerId) {
-        return -1;
-      }
-      if (b.Key == PerspectivePlayerId) {
-        return 1;
-      }
-      return a.Key.Value - b.Key.Value;
-    });
+    // - follow order; wrap around
+    var playerIds = MatchEngine.Match.PlayerOrder.ToList();
+    var perspectivePlayerIdIndex = playerIds.IndexOf(PerspectivePlayerId);
+    var sortedPlayerIds = playerIds
+      .Skip(perspectivePlayerIdIndex)
+      .Concat(playerIds.Take(perspectivePlayerIdIndex))
+      .ToList();
 
     // we'll imagine an ellipse around the perimeter of the wall and place players along it
     // separated by an equal amount of radians
@@ -99,8 +105,8 @@ public partial class Match : Node3D {
       );
       var playerRotation = new Vector3(0, playerAngle - (MathF.PI / 2.0f), 0);
 
-      var player = sortedPlayers[i];
-      if (_playerNodes.TryGetValue(player.Key, out Node3D playerNode)) {
+      var playerId = sortedPlayerIds[i];
+      if (_playerNodes.TryGetValue(playerId, out Node3D playerNode)) {
         playerNode.Position = playerPosition;
         playerNode.Rotation = playerRotation;
 
@@ -110,31 +116,41 @@ public partial class Match : Node3D {
       else {
         playerNode = new Node3D {
           Owner = null,
-          Name = $"Player{player.Key.Value}",
+          Name = $"Player{playerId.Value}",
           Position = playerPosition,
           Rotation = playerRotation,
         };
-        _playerNodes[player.Key] = playerNode;
+        _playerNodes[playerId] = playerNode;
 
         var hand = _handScene.Instantiate<Node3D>();
         hand.Position = new Vector3(0, HandOffset, 0);
         hand.Name = "Hand";
+        hand.Set("preview_enabled", false);
+        List<Node3D> handCards = [];
+        var player = MatchEngine.Match.Players[playerId];
+        foreach (var cardDefinition in player.Hand) {
+          var card = _cardScene.Instantiate<Node3D>();
+          card.Set("card_data", CardData.From(cardDefinition));
+          GetNode("Cards").AddChild(card);
+          handCards.Add(card);
+        }
+        _ = hand.Call("set_cards", new Godot.Collections.Array<Node3D>(handCards.ToArray()));
         playerNode.AddChild(hand);
+
         GetNode("Players").AddChild(playerNode);
       }
     }
   }
 
-  #region Preview
-  private record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
+  public override void _ExitTree() {
+    _cts.Cancel();
+    _cts.Dispose();
+  }
 
-  readonly Random rnd = new();
-  private List<TestCardDefinition> GeneratePreviewCards() {
-    List<TestCardDefinition> cards = [];
-    for (int i = 0; i < 50; i++) {
-      cards.Add(new TestCardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
-    }
-    return cards;
+  #region Preview
+  private Task<MatchEngine> LoadPreviewMatch() {
+    var json = FileAccess.GetFileAsString("res://testdata/match-started.json");
+    return MatchDeserializer.FromJson(json, new TestCardRepository(), _cts.Token);
   }
   #endregion
 }

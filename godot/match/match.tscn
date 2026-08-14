@@ -66,6 +66,8 @@ mesh = SubResource("PlaneMesh_45syu")
 
 [node name="Players" type="Marker3D" parent="." unique_id=1136133899]
 
+[node name="Cards" type="Marker3D" parent="." unique_id=689525554]
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1846465699]
 transform = Transform3D(1, 0, 0, 0, 0.4011785, 0.91599995, 0, -0.91599995, 0.4011785, 0, 10.74214, 7.565836)
 far = 1000.0
