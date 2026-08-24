@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://cw6ywwvetyjfi"]
 
 [ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_preview.gd" id="1_0md65"]
-[ext_resource type="PackedScene" uid="uid://4oegw8e1pdyh" path="res://match/hand.tscn" id="1_trgsf"]
 [ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_bm0ew"]
-[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck.gd" id="4_bm0ew"]
 [ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="5_bm0ew"]
+[ext_resource type="Script" uid="uid://b60a5p3saifx7" path="res://match/hand.gd" id="5_nchax"]
 
 [sub_resource type="Theme" id="Theme_v0340"]
 default_font_size = 32
@@ -12,28 +11,32 @@ default_font_size = 32
 [node name="HandPreview" type="Node3D" unique_id=1296239792]
 script = ExtResource("1_0md65")
 card_scene = ExtResource("2_bm0ew")
-hand_scene = ExtResource("1_trgsf")
 
-[node name="Deck" type="Node3D" parent="." unique_id=90964070]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.576, -1.216, 0.261)
-script = ExtResource("4_bm0ew")
-metadata/_custom_type_script = "uid://dctbunro5wj8i"
+[node name="Cards" type="Marker3D" parent="." unique_id=1661388978]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 4.3125715, 0, -1.8661205)
 
-[node name="HandMarker" type="Marker3D" parent="." unique_id=325168525]
-transform = Transform3D(1, 0, 0, 0, 0.7071067, -0.7071067, 0, 0.7071067, 0.7071067, -0.4976983, 0, 1.942)
-gizmo_extents = 5.0
+[node name="DrawnCard" parent="Cards" unique_id=1118320153 instance=ExtResource("5_bm0ew")]
+visible = false
 
-[node name="Hand" parent="HandMarker" unique_id=1154520467 instance=ExtResource("1_trgsf")]
-max_width = 7.0
-hover_height = 1.8
-preview_card_count = 4
+[node name="Hand" type="Node3D" parent="." unique_id=1536539942 node_paths=PackedStringArray("left_bounds", "right_bounds")]
+transform = Transform3D(1, 0, 0, 0, 0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0)
+script = ExtResource("5_nchax")
+max_width = 8.0
+left_bounds = NodePath("HandBoundsLeft")
+right_bounds = NodePath("HandBoundsRight")
+metadata/_custom_type_script = "uid://b60a5p3saifx7"
+
+[node name="HandBoundsLeft" type="Marker3D" parent="Hand" unique_id=1949909849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="HandBoundsRight" type="Marker3D" parent="Hand" unique_id=2092791677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1205640560]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 7.406107, -4.4213877)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=2058232472]
-transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 1.4584131, 1.1484528)
-projection = 1
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 4, -2)
 size = 6.0
 far = 1000.0
 
@@ -61,12 +64,6 @@ text = "Add Card"
 [node name="ResetButton" type="Button" parent="UI/VBoxContainer" unique_id=1042610984]
 layout_mode = 2
 text = "Reset"
-
-[node name="Cards" type="Marker3D" parent="." unique_id=1661388978]
-transform = Transform3D(1, 0, 0, 0, 0.70710677, -0.70710677, 0, 0.70710677, 0.70710677, 3.751, 1.1601781, 1.3494095)
-
-[node name="DrawnCard" parent="Cards" unique_id=1118320153 instance=ExtResource("5_bm0ew")]
-visible = false
 
 [connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="_on_add_card_button_pressed"]
 [connection signal="pressed" from="UI/VBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]

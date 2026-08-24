@@ -13,21 +13,23 @@ extends Node3D
 @export var hover_scale := 2.0
 @export var hover_duration := 0.3
 
-# using Node3D instead of Card3D since the preview doesn't use real cards
-var _cards: Array[Node3D] = []
+@export_category("Bounds")
+@export var left_bounds: Marker3D ## Optional left-hand marker for help visualizing hand boundary
+@export var right_bounds: Marker3D ## Optional right-hand marker for help visualizing hand boundary
+
+var _cards: Array[Card3D] = []
 var _hovered_card: Card3D
+
+var cards: Array[Card3D]:
+	get:
+		return _cards
 
 func _ready():
 	_position_bounds()
-
-	if Engine.is_editor_hint() and preview_enabled:
-		_update_preview()
-	else:
-		_arrange_cards(reposition_duration)
+	_arrange_cards(reposition_duration)
 		
 func set_cards(cards: Array[Node3D]) -> void:
-	while _cards.size() > 0:
-		remove_card(0, false)
+	clear_cards(false)
 	for card in cards:
 		add_card(card, false)
 	_arrange_cards(reposition_duration)
@@ -47,20 +49,26 @@ func remove_card(card_index: int, arrange = true):
 	if arrange:
 		_arrange_cards(reposition_duration)
 
-func _position_bounds():
-	if is_instance_valid($LeftBounds):
-		$LeftBounds.position.x = -(max_width / 2.0)
-	if is_instance_valid($RightBounds):
-		$RightBounds.position.x = max_width / 2.0
+func clear_cards(arrange = true) -> void:
+	while _cards.size() > 0:
+		remove_card(0, false)
+	if arrange:
+		_arrange_cards(reposition_duration)
 
-func _arrange_cards(duration: float, unhovered_card: Card3D = null, cards: Array[Node3D] = _cards):
+func _position_bounds():
+	if is_instance_valid(left_bounds):
+		left_bounds.position.x = -(max_width / 2.0)
+	if is_instance_valid(right_bounds):
+		right_bounds.position.x = max_width / 2.0
+
+func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 	if len(cards) == 0 or not is_inside_tree():
 		return
 
 	# determine the bounds of the cards widths + gaps
 	var cards_width := 0.0
 	var cards_height := 0.0
-	for card in cards:
+	for card in _cards:
 		var aabb = card.get_aabb()
 		cards_width += aabb.size.x
 		cards_height += aabb.size.y
@@ -74,7 +82,7 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null, cards: Array
 	var current_left_bounds_x := -(total_width / 2.0)
 	var y_index := 0.0
 
-	for card in cards:
+	for card in _cards:
 		var aabb = card.get_aabb()
 
 		var new_offset = Vector3(
@@ -124,50 +132,3 @@ func _on_card_unhovered(card: Card3D):
 	if card == _hovered_card:
 		_hovered_card = null
 		_arrange_cards(hover_duration, card)
-
-# Preview
-
-@export_group("Preview")
-@export var preview_enabled := true:
-	set(value):
-		preview_enabled = value
-		_update_preview()
-
-@export_range(0, 20)
-var preview_card_count := 5:
-	set(value):
-		preview_card_count = value
-		_update_preview()
-
-var _preview_card_scene := preload("res://art/glb/card.glb")
-var _preview: Node3D
-var _preview_cards: Array[Node3D] = []
-
-func _update_preview() -> void:
-	if not Engine.is_editor_hint():
-		return
-
-	if not preview_enabled:
-		if _preview:
-			_preview.queue_free()
-		_preview = null
-		_preview_cards = []
-		return
-
-	if not _preview:
-		_preview = Node3D.new()
-		_preview.owner = null
-		add_child(_preview, false, Node.INTERNAL_MODE_FRONT)
-
-	# grow
-	while len(_preview_cards) < preview_card_count:
-		var card = _preview_card_scene.instantiate()
-		_preview.add_child(card)
-		_preview_cards.append(card)
-
-	# shrink
-	while len(_preview_cards) > preview_card_count:
-		var card = _preview_cards.pop_back()
-		card.queue_free()
-
-	_arrange_cards(reposition_duration, null, _preview_cards)

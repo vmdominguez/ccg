@@ -1,4 +1,4 @@
-namespace vmd.ccg;
+namespace vmd.ccg.Match;
 
 using System;
 using System.Collections.Generic;
@@ -7,9 +7,9 @@ using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Cards;
-using System.Threading.Tasks;
-using vmd.ccg.Core.Serialization;
 using System.Threading;
+using vmd.ccg.Core.Serialization;
+using System.Threading.Tasks;
 
 [Tool]
 public partial class Match : Node3D {
@@ -41,19 +41,7 @@ public partial class Match : Node3D {
     }
   }
 
-  private float _handOffset = 0f;
-  [Export]
-  public float HandOffset {
-    get => _handOffset;
-    set {
-      _handOffset = value;
-      LayoutMatch();
-    }
-  }
-
   private readonly Dictionary<PlayerId, Node3D> _playerNodes = [];
-  private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_3d.tscn");
-  private readonly PackedScene _handScene = GD.Load<PackedScene>("res://match/hand.tscn");
 
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
@@ -109,9 +97,6 @@ public partial class Match : Node3D {
       if (_playerNodes.TryGetValue(playerId, out Node3D playerNode)) {
         playerNode.Position = playerPosition;
         playerNode.Rotation = playerRotation;
-
-        var hand = playerNode.GetNode<Node3D>("Hand");
-        hand.Position = new Vector3(0, HandOffset, 0);
       }
       else {
         playerNode = new Node3D {
@@ -121,21 +106,6 @@ public partial class Match : Node3D {
           Rotation = playerRotation,
         };
         _playerNodes[playerId] = playerNode;
-
-        var hand = _handScene.Instantiate<Node3D>();
-        hand.Position = new Vector3(0, HandOffset, 0);
-        hand.Name = "Hand";
-        hand.Set("preview_enabled", false);
-        List<Node3D> handCards = [];
-        var player = MatchEngine.Match.Players[playerId];
-        foreach (var cardDefinition in player.Hand) {
-          var card = _cardScene.Instantiate<Node3D>();
-          card.Set("card_data", CardData.From(cardDefinition));
-          GetNode("Cards").AddChild(card);
-          handCards.Add(card);
-        }
-        _ = hand.Call("set_cards", new Godot.Collections.Array<Node3D>(handCards.ToArray()));
-        playerNode.AddChild(hand);
 
         GetNode("Players").AddChild(playerNode);
       }
