@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_preview.gd" id="1_0md65"]
 [ext_resource type="PackedScene" uid="uid://4oegw8e1pdyh" path="res://match/hand.tscn" id="1_trgsf"]
 [ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_bm0ew"]
-[ext_resource type="PackedScene" uid="uid://eoh5cfc4h6gr" path="res://cards/deck.tscn" id="2_v0340"]
+[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck.gd" id="4_bm0ew"]
 [ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="5_bm0ew"]
 
 [sub_resource type="Theme" id="Theme_v0340"]
@@ -14,8 +14,10 @@ script = ExtResource("1_0md65")
 card_scene = ExtResource("2_bm0ew")
 hand_scene = ExtResource("1_trgsf")
 
-[node name="Deck" parent="." unique_id=1048181644 instance=ExtResource("2_v0340")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.575926, -1.215855, 0.26062799)
+[node name="Deck" type="Node3D" parent="." unique_id=90964070]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.576, -1.216, 0.261)
+script = ExtResource("4_bm0ew")
+metadata/_custom_type_script = "uid://dctbunro5wj8i"
 
 [node name="HandMarker" type="Marker3D" parent="." unique_id=325168525]
 transform = Transform3D(1, 0, 0, 0, 0.7071067, -0.7071067, 0, 0.7071067, 0.7071067, -0.4976983, 0, 1.942)

@@ -1,13 +1,27 @@
-@tool
 extends Node3D
 
+@export var max_card_count_value: Label
+@export var max_card_count_slider: HSlider
 @export var card_count_value: Label
-@export var slider: HSlider
-@export var deck_scene: PackedScene
-@onready var deck_spawn_point: Marker3D = $DeckSpawnPoint
+@export var card_count_slider: HSlider
 
-var instance: Node
+@onready var instance: Deck = $Deck
 
+var max_card_count := 50:
+	set(value):
+		max_card_count = value
+		if instance:
+			instance.max_card_count = value
+		if is_instance_valid(max_card_count_value):
+			max_card_count_value.text = str(value)
+		if is_instance_valid(max_card_count_slider) and int(max_card_count_slider.value) != value:
+			max_card_count_slider.value = value
+
+		if max_card_count < card_count:
+			card_count = max_card_count
+		if is_instance_valid(card_count_slider):
+			card_count_slider.max_value = value
+		
 var card_count := 50:
 	set(value):
 		card_count = value
@@ -15,25 +29,19 @@ var card_count := 50:
 			instance.card_count = value
 		if is_instance_valid(card_count_value):
 			card_count_value.text = str(value)
-		if is_instance_valid(slider) and int(slider.value) != value:
-			slider.value = value
+		if is_instance_valid(card_count_slider) and int(card_count_slider.value) != value:
+			card_count_slider.value = value
 
 func _ready():
-	_reset()
-
-func _reset():
-	card_count = 50
-	if instance:
-		instance.queue_free()
-	if deck_scene:
-		instance = deck_scene.instantiate()
-		instance.card_count = card_count
-		instance.global_transform = deck_spawn_point.global_transform
-		deck_spawn_point.add_child(instance)
+	instance.max_card_count = max_card_count
+	instance.card_count = card_count
 
 func _on_card_count_slider_value_changed(value: float) -> void:
 	card_count = int(value)
 
+func _on_max_card_count_slider_value_changed(value: float) -> void:
+	max_card_count = int(value)
 
 func _on_reset_button_pressed() -> void:
-	_reset()
+	max_card_count = 50
+	card_count = 50
