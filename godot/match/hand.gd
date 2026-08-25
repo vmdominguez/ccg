@@ -27,33 +27,40 @@ var cards: Array[Card3D]:
 func _ready():
 	_position_bounds()
 	_arrange_cards(reposition_duration)
-		
-func set_cards(cards: Array[Node3D]) -> void:
-	clear_cards(false)
-	for card in cards:
+
+func set_cards(c: Array[Node3D]) -> Array[Card3D]:
+	var cleared := clear_cards(false)
+	for card in c:
 		add_card(card, false)
 	_arrange_cards(reposition_duration)
+	return cleared
 
 func add_card(card: Card3D, arrange = true):
-	_cards.push_back(card)
+	cards.push_back(card)
 	if arrange:
 		_arrange_cards(reposition_duration)
 	card.hovered.connect(_on_card_hovered)
 	card.unhovered.connect(_on_card_unhovered)
 
-func remove_card(card_index: int, arrange = true):
-	var card = _cards[card_index]
+func remove_card(card_index: int, arrange = true) -> Card3D:
+	var card = cards[card_index]
 	card.unhovered.disconnect(_on_card_unhovered)
 	card.hovered.disconnect(_on_card_hovered)
-	_cards.remove_at(card_index)
+	cards.remove_at(card_index)
 	if arrange:
 		_arrange_cards(reposition_duration)
+	return card
 
-func clear_cards(arrange = true) -> void:
-	while _cards.size() > 0:
-		remove_card(0, false)
+func clear_cards(arrange = true) -> Array[Card3D]:
+	var cleared: Array[Card3D] = []
+	while cards.size() > 0:
+		cleared.push_back(remove_card(0, false))
 	if arrange:
 		_arrange_cards(reposition_duration)
+	return cleared
+
+func arrange_cards() -> void:
+	_arrange_cards(reposition_duration)
 
 func _position_bounds():
 	if is_instance_valid(left_bounds):
@@ -65,10 +72,16 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 	if len(cards) == 0 or not is_inside_tree():
 		return
 
+	# ensure all cards are ready
+	for card in cards:
+		if not is_instance_valid(card) or not card.is_node_ready():
+			call_deferred("_arrange_cards", duration, unhovered_card)
+			return
+
 	# determine the bounds of the cards widths + gaps
 	var cards_width := 0.0
 	var cards_height := 0.0
-	for card in _cards:
+	for card in cards:
 		var aabb = card.get_aabb()
 		cards_width += aabb.size.x
 		cards_height += aabb.size.y
@@ -82,7 +95,7 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 	var current_left_bounds_x := -(total_width / 2.0)
 	var y_index := 0.0
 
-	for card in _cards:
+	for card in cards:
 		var aabb = card.get_aabb()
 
 		var new_offset = Vector3(
@@ -91,7 +104,7 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 			0,
 		)
 		var new_scale = Vector3.ONE
-		
+
 		if card == _hovered_card:
 			new_scale = Vector3(hover_scale, hover_scale, hover_scale)
 			new_offset += (

@@ -8,8 +8,6 @@ using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Cards;
 using System.Threading;
-using vmd.ccg.Core.Serialization;
-using System.Threading.Tasks;
 
 [Tool]
 public partial class Match : Node3D {
@@ -41,11 +39,36 @@ public partial class Match : Node3D {
     }
   }
 
-  private readonly Dictionary<PlayerId, Node3D> _playerNodes = [];
+  private readonly PackedScene _playerScene = GD.Load<PackedScene>("res://match/player.tscn");
+  private readonly Dictionary<PlayerId, Player> _playerNodes = [];
+
+  [ExportCategory("Layout")]
+  private Vector3 _deckPosition = Vector3.Zero;
+  [Export]
+  public Vector3 DeckPosition {
+    get => _deckPosition;
+    set {
+      _deckPosition = value;
+      SetAll("DeckPosition", value);
+    }
+  }
+  private Vector3 _handPosition = Vector3.Zero;
+  [Export]
+  public Vector3 HandPosition {
+    get => _handPosition;
+    set {
+      _handPosition = value;
+      SetAll("HandPosition", value);
+    }
+  }
+
+  [ExportCategory("Debug")]
+  [Export]
+  public bool Debug { get; set; } = false;
 
   public override async void _Ready() {
-    if (Engine.IsEditorHint()) {
-      MatchEngine = await LoadPreviewMatch();
+    if (Engine.IsEditorHint() || Debug) {
+      MatchEngine = await TestCardRepository.LoadPreviewMatch();
       if (!MatchEngine.Match.Started) {
         await MatchEngine.ExecuteCommand(new StartMatchCommand());
       }
@@ -94,17 +117,22 @@ public partial class Match : Node3D {
       var playerRotation = new Vector3(0, playerAngle - (MathF.PI / 2.0f), 0);
 
       var playerId = sortedPlayerIds[i];
-      if (_playerNodes.TryGetValue(playerId, out Node3D playerNode)) {
+      if (_playerNodes.TryGetValue(playerId, out Player playerNode)) {
         playerNode.Position = playerPosition;
         playerNode.Rotation = playerRotation;
+        playerNode.Set("DeckPosition", DeckPosition);
+        playerNode.Set("HandPosition", HandPosition);
+        playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
       }
       else {
-        playerNode = new Node3D {
-          Owner = null,
-          Name = $"Player{playerId.Value}",
-          Position = playerPosition,
-          Rotation = playerRotation,
-        };
+        playerNode = _playerScene.Instantiate<Player>();
+        playerNode.Owner = null;
+        playerNode.Name = $"Player{playerId.Value}";
+        playerNode.Position = playerPosition;
+        playerNode.Rotation = playerRotation;
+        playerNode.Set("DeckPosition", DeckPosition);
+        playerNode.Set("HandPosition", HandPosition);
+        playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
         _playerNodes[playerId] = playerNode;
 
         GetNode("Players").AddChild(playerNode);
@@ -112,15 +140,9 @@ public partial class Match : Node3D {
     }
   }
 
-  public override void _ExitTree() {
-    _cts.Cancel();
-    _cts.Dispose();
+  private void SetAll(string property, Variant val) {
+    foreach (var playerNode in _playerNodes.Values) {
+      playerNode.Set(property, val);
+    }
   }
-
-  #region Preview
-  private Task<MatchEngine> LoadPreviewMatch() {
-    var json = FileAccess.GetFileAsString("res://testdata/match-started.json");
-    return MatchDeserializer.FromJson(json, new TestCardRepository(), _cts.Token);
-  }
-  #endregion
 }
