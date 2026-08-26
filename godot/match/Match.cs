@@ -117,24 +117,22 @@ public partial class Match : Node3D {
       var playerRotation = new Vector3(0, playerAngle - (MathF.PI / 2.0f), 0);
 
       var playerId = sortedPlayerIds[i];
-      if (_playerNodes.TryGetValue(playerId, out Player playerNode)) {
-        playerNode.Position = playerPosition;
-        playerNode.Rotation = playerRotation;
-        playerNode.Set("DeckPosition", DeckPosition);
-        playerNode.Set("HandPosition", HandPosition);
-        playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
-      }
-      else {
+      bool add;
+      if (!(add = _playerNodes.TryGetValue(playerId, out Player playerNode))) {
         playerNode = _playerScene.Instantiate<Player>();
         playerNode.Owner = null;
         playerNode.Name = $"Player{playerId.Value}";
-        playerNode.Position = playerPosition;
-        playerNode.Rotation = playerRotation;
-        playerNode.Set("DeckPosition", DeckPosition);
-        playerNode.Set("HandPosition", HandPosition);
-        playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
         _playerNodes[playerId] = playerNode;
+      }
 
+      playerNode.Position = playerPosition;
+      playerNode.Rotation = playerRotation;
+      playerNode.DeckPosition = DeckPosition;
+      playerNode.HandPosition = HandPosition;
+      playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
+      playerNode.Interactive = playerId == PerspectivePlayerId;
+
+      if (add) {
         GetNode("Players").AddChild(playerNode);
       }
     }

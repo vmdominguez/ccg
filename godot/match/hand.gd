@@ -13,6 +13,21 @@ extends Node3D
 @export var hover_scale := 2.0
 @export var hover_duration := 0.3
 
+@export var interactive := true:
+	set(value):
+		interactive = value
+		for card in cards:
+			if value:
+				if not card.hovered.is_connected(_on_card_hovered):
+					card.hovered.connect(_on_card_hovered)
+				if not card.unhovered.is_connected(_on_card_unhovered):
+					card.unhovered.connect(_on_card_unhovered)
+			else:
+				if card.unhovered.is_connected(_on_card_unhovered):
+					card.unhovered.disconnect(_on_card_unhovered)
+				if card.hovered.is_connected(_on_card_hovered):
+					card.hovered.disconnect(_on_card_hovered)
+
 @export_category("Bounds")
 @export var left_bounds: Marker3D ## Optional left-hand marker for help visualizing hand boundary
 @export var right_bounds: Marker3D ## Optional right-hand marker for help visualizing hand boundary
@@ -39,13 +54,16 @@ func add_card(card: Card3D, arrange = true):
 	cards.push_back(card)
 	if arrange:
 		_arrange_cards(reposition_duration)
-	card.hovered.connect(_on_card_hovered)
-	card.unhovered.connect(_on_card_unhovered)
+	if interactive:
+		card.hovered.connect(_on_card_hovered)
+		card.unhovered.connect(_on_card_unhovered)
 
 func remove_card(card_index: int, arrange = true) -> Card3D:
 	var card = cards[card_index]
-	card.unhovered.disconnect(_on_card_unhovered)
-	card.hovered.disconnect(_on_card_hovered)
+	if card.unhovered.is_connected(_on_card_unhovered):
+		card.unhovered.disconnect(_on_card_unhovered)
+	if card.hovered.is_connected(_on_card_hovered):
+		card.hovered.disconnect(_on_card_hovered)
 	cards.remove_at(card_index)
 	if arrange:
 		_arrange_cards(reposition_duration)
@@ -111,8 +129,8 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 				Vector3.FORWARD * hover_height +
 				Vector3.UP * cards_height
 			)
-		var card_parent = card.get_parent()
-		var new_position = card_parent.to_local(to_global(new_offset))
+		var card_parent := card.get_parent_node_3d()
+		var new_position := card_parent.to_local(to_global(new_offset))
 
 		# apply the scale transform immediately
 		card.scale = new_scale

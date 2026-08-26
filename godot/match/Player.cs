@@ -18,6 +18,17 @@ public partial class Player : Node3D {
     }
   }
 
+  private bool _interactive = true;
+  [Export]
+  public bool Interactive {
+    get => _interactive;
+    set {
+      _interactive = value;
+      Hand.Rotation = value ? Vector3.Zero : new Vector3(Mathf.Pi, 0, 0);
+      Hand.Set("interactive", value);
+    }
+  }
+
   [ExportCategory("Layout")]
   private Vector3 _deckPosition = Vector3.Zero;
   [Export]
