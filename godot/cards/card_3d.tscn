@@ -6,8 +6,7 @@
 [ext_resource type="Shader" uid="uid://bdwvauff8fsbc" path="res://shaders/cel.gdshader" id="3_py8kl"]
 [ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_0ybsx"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="5_o6of8"]
-[ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="6_okrgc"]
-[ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="7_jgtm0"]
+[ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="7_conr1"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_r7te8"]
 size = Vector2(0.38, 0.4)
@@ -21,9 +20,16 @@ render_priority = 0
 shader = ExtResource("3_py8kl")
 shader_parameter/alpha_scissor_threshold = 0.50000002375
 shader_parameter/color = Color(1, 1, 1, 1)
-shader_parameter/albedo_texture = SubResource("ViewportTexture_4g28m")
 shader_parameter/metallic = 0.0
 shader_parameter/roughness = 0.5
+shader_parameter/albedo_texture = SubResource("ViewportTexture_4g28m")
+shader_parameter/use_normal_texture = false
+shader_parameter/normal_strength = 1.0
+shader_parameter/use_roughness_texture = false
+shader_parameter/use_metallic_texture = false
+shader_parameter/use_ao_texture = false
+shader_parameter/use_tiling = false
+shader_parameter/tiling = Vector2(1, 1)
 shader_parameter/ambient_light = Color(0.1, 0.1, 0.1, 1)
 shader_parameter/use_ambient_light = true
 shader_parameter/shininess = 32.0
@@ -49,7 +55,7 @@ size = Vector3(1.8, 0.010009999, 2.6)
 
 [sub_resource type="Resource" id="Resource_w3fpt"]
 script = ExtResource("4_0ybsx")
-badge = NodePath("CostBadgeViewport/CostBadge")
+badge = NodePath("CostBadgeViewport/CardBadge")
 property = "BaseCost"
 metadata/_custom_type_script = "uid://cmislj2wlppor"
 
@@ -92,10 +98,9 @@ transparent_bg = true
 size = Vector2i(190, 200)
 render_target_update_mode = 4
 
-[node name="CostBadge" parent="CardRenderer/CostBadgeViewport" unique_id=1561733635 instance=ExtResource("6_okrgc")]
-background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
-icon_texture = ExtResource("7_jgtm0")
-value = ""
+[node name="CardBadge" parent="CardRenderer/CostBadgeViewport" unique_id=1990055612 instance=ExtResource("7_conr1")]
+offset_right = 0.0
+offset_bottom = 0.0
 
 [connection signal="mouse_entered" from="Interaction" to="." method="_on_interaction_mouse_entered"]
 [connection signal="mouse_exited" from="Interaction" to="." method="_on_interaction_mouse_exited"]

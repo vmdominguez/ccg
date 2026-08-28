@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://cqmi8nny4rf4x"]
+
+[ext_resource type="Script" uid="uid://lhnql4ijrbxv" path="res://badge.gd" id="1_74ybd"]
+[ext_resource type="FontFile" uid="uid://diiydskj0vx8r" path="res://art/fonts/DropShade-Melt.ttf" id="3_mm4d3"]
+
+[sub_resource type="Theme" id="Theme_mhmuf"]
+default_font = ExtResource("3_mm4d3")
+default_font_size = 96
+
+[node name="Badge" type="Control" unique_id=1990055612]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_74ybd")
+
+[node name="BackgroundSpray" type="TextureRect" parent="." unique_id=223251003]
+self_modulate = Color(0, 0, 0, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2045347606]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="MarginContainer" unique_id=1282573235]
+self_modulate = Color(0, 0, 0, 1)
+layout_mode = 2
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="." unique_id=146656704]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_mhmuf")
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1

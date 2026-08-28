@@ -7,7 +7,6 @@
 
 [sub_resource type="Resource" id="Resource_8c2np"]
 script = ExtResource("2_8c2np")
-badge = NodePath("CostBadge")
 property = "BaseCost"
 metadata/_custom_type_script = "uid://cmislj2wlppor"
 
@@ -40,10 +39,12 @@ theme_override_constants/margin_bottom = 50
 [node name="CardFace" parent="MarginContainer" unique_id=37884673 instance=ExtResource("2_lviyt")]
 layout_mode = 2
 
-[node name="CostBadge" parent="." unique_id=1561733635 instance=ExtResource("3_lviyt")]
+[node name="CardBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
 layout_mode = 1
-size_flags_horizontal = 0
-size_flags_vertical = 0
-offset_transform_enabled = true
-background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
-value = "2"
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 190.0
+offset_bottom = 200.0
+grow_horizontal = 1
+grow_vertical = 1

@@ -1,0 +1,99 @@
+@tool
+class_name Badge
+extends Control
+
+@onready var background_spray: TextureRect = $BackgroundSpray
+@onready var icon: TextureRect = $MarginContainer/Icon
+@onready var value_label: Label = $Value
+
+@export_category("Background Spray")
+
+@export var background_spray_texture: Texture2D:
+	set(value):
+		background_spray_texture = value
+		if is_node_ready():
+			background_spray.texture = value
+
+@export var background_spray_color: Color:
+	set(value):
+		background_spray_color = value
+		if is_node_ready():
+			background_spray.self_modulate = value
+
+@export_category("Icon")
+
+@export var icon_texture: Texture2D:
+	set(value):
+		icon_texture = value
+		if is_node_ready():
+			icon.texture = value
+
+@export var icon_color: Color:
+	set(value):
+		icon_color = value
+		if is_node_ready():
+			icon.self_modulate = value
+
+@export var icon_drop_shadow := false:
+	set(value):
+		icon_drop_shadow = value
+		if is_node_ready():
+			_update_icon_drop_shadow()
+
+@export var icon_drop_shadow_color: Color:
+	set(value):
+		icon_drop_shadow_color = value
+		if is_node_ready():
+			_update_icon_drop_shadow()
+
+@export_category("Value")
+
+@export var value: int = 0:
+	set(val):
+		value = val
+		if is_node_ready():
+			value_label.text = str(val)
+		
+@export_category("Appearance")
+
+@export var margin: int = 0:
+	set(value):
+		margin = value
+		if is_node_ready():
+			_update_margin()
+
+@export var default_font_size: int = 96:
+	set(value):
+		default_font_size = value
+		if is_node_ready():
+			value_label.theme.default_font_size = value
+
+func _ready() -> void:
+	background_spray_texture = background_spray_texture
+	background_spray.self_modulate = background_spray_color
+	icon.texture = icon_texture
+	icon.self_modulate = icon_color
+	_update_icon_drop_shadow()
+	value_label.text = str(value)
+	_update_margin()
+	
+func _update_margin() -> void:
+	var margin_container: MarginContainer = $MarginContainer
+	for dir in ["left", "top", "right", "bottom"]:
+		var prop := "margin_%s" % dir
+		if margin == 0:
+			if margin_container.has_theme_constant_override(prop):
+				margin_container.remove_theme_constant_override(prop)
+		else:
+			margin_container.add_theme_constant_override(prop, margin)
+
+func _update_icon_drop_shadow() -> void:
+	if icon_drop_shadow:
+		if icon.material is not ShaderMaterial:
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://shaders/drop_shadow.gdshader")
+			icon.material = mat
+		var shader_material := icon.material as ShaderMaterial
+		shader_material.set_shader_parameter("shadow_color", icon_drop_shadow_color)
+	else:
+		icon.material = null
