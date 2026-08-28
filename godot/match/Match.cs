@@ -7,12 +7,9 @@ using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Cards;
-using System.Threading;
 
 [Tool]
 public partial class Match : Node3D {
-  private readonly CancellationTokenSource _cts = new();
-
   private MatchEngine _matchEngine;
   public MatchEngine MatchEngine {
     get => _matchEngine;
@@ -21,7 +18,9 @@ public partial class Match : Node3D {
       foreach (var playerNode in _playerNodes) {
         playerNode.Value.QueueFree();
       }
-      LayoutMatch();
+      if (IsNodeReady()) {
+        LayoutMatch();
+      }
     }
   }
   private PlayerId? _perspectivePlayerId;
@@ -35,7 +34,9 @@ public partial class Match : Node3D {
     }
     set {
       _perspectivePlayerId = value;
-      LayoutMatch();
+      if (IsNodeReady()) {
+        LayoutMatch();
+      }
     }
   }
 
@@ -43,6 +44,26 @@ public partial class Match : Node3D {
   private readonly Dictionary<PlayerId, Player> _playerNodes = [];
 
   [ExportCategory("Layout")]
+  private float _playerInset = 0.0f;
+  [Export(PropertyHint.Range, "0,1,0.01")]
+  public float PlayerInset {
+    get => _playerInset;
+    set {
+      _playerInset = value;
+      if (IsNodeReady()) {
+        LayoutMatch();
+      }
+    }
+  }
+  private Vector3 _badgePosition = Vector3.Zero;
+  [Export]
+  public Vector3 BadgePosition {
+    get => _badgePosition;
+    set {
+      _badgePosition = value;
+      SetAll("BadgePosition", value);
+    }
+  }
   private Vector3 _deckPosition = Vector3.Zero;
   [Export]
   public Vector3 DeckPosition {
@@ -107,18 +128,20 @@ public partial class Match : Node3D {
 
     // we'll imagine an ellipse around the perimeter of the wall and place players along it
     // separated by an equal amount of radians
+    var radiusX = wallPhysics.Size.X * (1.0f - PlayerInset);
+    var radiusZ = wallPhysics.Size.Z * (1.0f - PlayerInset);
     for (int i = 0; i < playerCount; i++) {
       float playerAngle = 2.0f * MathF.PI * i / playerCount + (MathF.PI / 2.0f);
       var playerPosition = wall.Position + new Vector3(
-        wallPhysics.Size.X / 2.0f * MathF.Cos(playerAngle),
+        radiusX * MathF.Cos(playerAngle),
         wall.Position.Y,
-        wallPhysics.Size.X / 2.0f * MathF.Sin(playerAngle)
+        radiusZ * MathF.Sin(playerAngle)
       );
       var playerRotation = new Vector3(0, playerAngle - (MathF.PI / 2.0f), 0);
 
       var playerId = sortedPlayerIds[i];
-      bool add;
-      if (!(add = _playerNodes.TryGetValue(playerId, out Player playerNode))) {
+      bool exists;
+      if (!(exists = _playerNodes.TryGetValue(playerId, out Player playerNode))) {
         playerNode = _playerScene.Instantiate<Player>();
         playerNode.Owner = null;
         playerNode.Name = $"Player{playerId.Value}";
@@ -127,12 +150,13 @@ public partial class Match : Node3D {
 
       playerNode.Position = playerPosition;
       playerNode.Rotation = playerRotation;
+      playerNode.BadgePosition = BadgePosition;
       playerNode.DeckPosition = DeckPosition;
       playerNode.HandPosition = HandPosition;
       playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
       playerNode.Interactive = playerId == PerspectivePlayerId;
 
-      if (add) {
+      if (!exists) {
         GetNode("Players").AddChild(playerNode);
       }
     }

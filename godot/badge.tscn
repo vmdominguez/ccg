@@ -5,7 +5,6 @@
 
 [sub_resource type="Theme" id="Theme_mhmuf"]
 default_font = ExtResource("3_mm4d3")
-default_font_size = 96
 
 [node name="Badge" type="Control" unique_id=1990055612]
 layout_mode = 3
@@ -24,6 +23,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+expand_mode = 5
 stretch_mode = 5
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=2045347606]
@@ -48,6 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_mhmuf")
+theme_override_font_sizes/font_size = 96
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -62,11 +62,11 @@ extends Control
 		if is_node_ready():
 			_update_margin()
 
-@export var default_font_size: int = 96:
+@export var font_size: int = 96:
 	set(value):
-		default_font_size = value
+		font_size = value
 		if is_node_ready():
-			value_label.theme.default_font_size = value
+			value_label.add_theme_font_size_override("font_size", value)
 
 func _ready() -> void:
 	background_spray_texture = background_spray_texture
@@ -75,6 +75,7 @@ func _ready() -> void:
 	icon.self_modulate = icon_color
 	_update_icon_drop_shadow()
 	value_label.text = str(value)
+	value_label.add_theme_font_size_override("font_size", font_size)
 	_update_margin()
 	
 func _update_margin() -> void:

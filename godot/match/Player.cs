@@ -14,7 +14,9 @@ public partial class Player : Node3D {
     get => _player;
     set {
       _player = value;
-      Update();
+      if (IsNodeReady()) {
+        Update();
+      }
     }
   }
 
@@ -24,12 +26,22 @@ public partial class Player : Node3D {
     get => _interactive;
     set {
       _interactive = value;
-      Hand.Rotation = value ? Vector3.Zero : new Vector3(Mathf.Pi, 0, 0);
+      GetNode<Marker3D>("Layout/BadgeMarker").Rotation = value ? Vector3.Zero : new Vector3(Mathf.Pi, 0, Mathf.Pi);
+      GetNode<Marker3D>("Layout/HandMarker").Rotation = value ? Vector3.Zero : new Vector3(Mathf.Pi, 0, 0);
       Hand.Set("interactive", value);
     }
   }
 
   [ExportCategory("Layout")]
+  private Vector3 _badgePosition = Vector3.Zero;
+  [Export]
+  public Vector3 BadgePosition {
+    get => _badgePosition;
+    set {
+      _badgePosition = value;
+      GetNode<Marker3D>("Layout/BadgeMarker").Position = _badgePosition;
+    }
+  }
   private Vector3 _deckPosition = Vector3.Zero;
   [Export]
   public Vector3 DeckPosition {
@@ -51,14 +63,21 @@ public partial class Player : Node3D {
     }
   }
 
+  private Control Badge => GetNode<Control>("UI/BadgeViewport/Badge");
   private Node3D Deck => GetNode<Node3D>("Layout/DeckMarker/Deck");
   private Node3D Hand => GetNode<Node3D>("Layout/HandMarker/Hand");
   private Node3D Cards => GetNode<Node3D>("Layout/DeckMarker/Cards");
+
+  public override void _Ready() {
+    Update();
+  }
 
   private void Update() {
     if (_player == null) {
       return;
     }
+
+    UpdateBadgeDecal();
 
     Deck.Set("max_card_count", _player.DeckCount * 2);
     Deck.Set("card_count", _player.DeckCount);
@@ -76,5 +95,23 @@ public partial class Player : Node3D {
     foreach (var cleared in clearedCardNodes) {
       cleared.QueueFree();
     }
+  }
+
+  private async void UpdateBadgeDecal() {
+    if (_player == null) {
+      return;
+    }
+
+    Badge.Set("value", _player.Health);
+
+    await ToSignal(
+      RenderingServer.Singleton,
+      RenderingServer.SignalName.FramePostDraw
+    );
+
+    var badgeDecal = GetNode<Decal>("Layout/BadgeMarker/BadgeDecal");
+    var badgeViewport = GetNode<SubViewport>("UI/BadgeViewport");
+    var image = badgeViewport.GetTexture().GetImage();
+    badgeDecal.TextureAlbedo = ImageTexture.CreateFromImage(image);
   }
 }

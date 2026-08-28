@@ -27,7 +27,7 @@ shader_parameter/use_metallic_texture = false
 shader_parameter/use_ao_texture = true
 shader_parameter/ao_texture = ExtResource("3_fy4bm")
 shader_parameter/use_tiling = true
-shader_parameter/tiling = Vector2(2, 2)
+shader_parameter/tiling = Vector2(3, 2)
 shader_parameter/ambient_light = Color(0.1, 0.1, 0.1, 1)
 shader_parameter/use_ambient_light = true
 shader_parameter/shininess = 32.0
@@ -50,11 +50,13 @@ shader_parameter/use_half_lambert = false
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_45syu"]
 material = SubResource("ShaderMaterial_k8j4r")
-size = Vector2(30, 30)
+size = Vector2(30, 20)
 
 [node name="Match" type="Node3D" unique_id=1481305537]
 script = ExtResource("1_is1rr")
-DeckPosition = Vector3(13, 0.01, -5)
+PlayerInset = 0.55
+BadgePosition = Vector3(0, 0, -3)
+DeckPosition = Vector3(13, 0.01, -3)
 HandPosition = Vector3(0, 1, 0)
 Debug = true
 
@@ -64,13 +66,15 @@ Debug = true
 shape = SubResource("BoxShape3D_r7te8")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Wall" unique_id=600507458]
+cast_shadow = 0
 mesh = SubResource("PlaneMesh_45syu")
 
 [node name="Players" type="Marker3D" parent="." unique_id=1136133899]
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1846465699]
-transform = Transform3D(1, 0, 0, 0, 0.4011785, 0.91599995, 0, -0.91599995, 0.4011785, 0, 10.74214, 7.565836)
+transform = Transform3D(1, 0, 0, 0, 0.122020274, 0.99252766, 0, -0.99252766, 0.122020274, 0, 12.0648, 2.5206947)
 far = 1000.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=928418656]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 8.184122, 0)
+shadow_enabled = true
