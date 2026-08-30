@@ -1,9 +1,29 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using vmd.ccg.Core.Match;
 
-namespace vmd.ccg.Core.Serialization;
+namespace vmd.ccg.Core.Serialization.Json;
 
 public class CommandDtoConverter : JsonConverter<CommandDto> {
+  private static readonly Assembly CoreAssembly = typeof(MatchEngine).Assembly;
+
+  private static Type ResolveCommandType(string typeName) {
+    var type = CoreAssembly.GetType(typeName, throwOnError: false);
+    if (type is not null) {
+      return type;
+    }
+
+    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+      type = assembly.GetType(typeName, throwOnError: false);
+      if (type is not null) {
+        return type;
+      }
+    }
+
+    throw new JsonException($"Could not find command Type {typeName} in the Core assembly");
+  }
+
   public override CommandDto? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {
     if (reader.TokenType != JsonTokenType.StartObject) {
       throw new JsonException("Expected start of object");
@@ -33,7 +53,7 @@ public class CommandDtoConverter : JsonConverter<CommandDto> {
       throw new JsonException("CommandDto missing Type or Data");
     }
 
-    Type commandType = Type.GetType(type) ?? throw new JsonException($"Could not find command Type {type}");
+    Type commandType = ResolveCommandType(type);
 
     object deserializedData = JsonSerializer.Deserialize(
       dataElement.Value.GetRawText(),

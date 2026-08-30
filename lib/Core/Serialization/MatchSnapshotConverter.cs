@@ -1,20 +1,34 @@
-using System.Text.Json;
-using vmd.ccg.Core.Match;
-
 namespace vmd.ccg.Core.Serialization;
 
-public static class MatchDeserializer {
-  private static readonly JsonSerializerOptions options = new() { Converters = { new CommandDtoConverter() } };
+using vmd.ccg.Core.Match;
 
+/// <summary>
+/// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
+/// </summary>
+public static class MatchSnapshotConverter {
+  public static MatchSnapshot ToDto(MatchEngine matchEngine) => new(
+    1,
+    ToDto(matchEngine.Match),
+    [.. matchEngine.Log.Select(ToDto)]
+  );
 
-  /// <exception cref="InvalidOperationException">
-  /// Thrown when <paramref name="json"/> represents a null JSON value.
-  /// </exception>
-  public static Task<MatchEngine> FromJson(string json, IReadOnlyCardRepository repo, CancellationToken ct = default) {
-    var snapshot = JsonSerializer.Deserialize<MatchSnapshot>(json, options)
-      ?? throw new InvalidOperationException("JSON deserialized as null value");
-    return FromDto(snapshot, repo, ct);
-  }
+  public static MatchDto ToDto(Match match) => new(
+      match.PlayerOrder.Select(playerId => ToDto(match.Players[playerId])),
+      match.MaxPaintTurns
+    );
+
+  public static PlayerDto ToDto(Player player) => new(
+      player.Id.Value,
+      player.Name,
+      player.InitialCards,
+      player.InitialHealth,
+      player.Walls.Count
+    );
+
+  public static CommandDto ToDto(MatchLogEntry entry) => new(
+    entry.Command.GetType().FullName ?? entry.Command.GetType().Name,
+    entry.Command
+  );
 
   public static async Task<MatchEngine> FromDto(MatchSnapshot matchSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) {
     var match = await FromDto(matchSnapshot.Match, repo, ct);
@@ -28,7 +42,7 @@ public static class MatchDeserializer {
     return matchEngine;
   }
 
-  public static async Task<Match.Match> FromDto(MatchDto matchDto, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
+  public static async Task<Match> FromDto(MatchDto matchDto, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
     await Task.WhenAll(matchDto.Players.Select(p => FromDto(p, repo, ct)))
   ) { MaxPaintTurns = matchDto.MaxPaintTurns };
 

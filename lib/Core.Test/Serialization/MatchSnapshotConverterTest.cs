@@ -4,30 +4,30 @@ using vmd.ccg.Core.Serialization;
 
 namespace vmd.ccg.Core.Test.Serialization;
 
-public class MatchSerializerTest {
+public class MatchSnapshotConverterTest {
   [Fact]
-  public Task GivenNewMatch_WhenSerialized_MatchesSnapshot() {
+  public Task GivenNewMatch_ToDto_MatchesSnapshot() {
     var card1 = new TestCard(Guid.NewGuid(), "Card 1", 1);
     var card2 = new TestCard(Guid.NewGuid(), "Card 2", 2);
     var card3 = new TestCard(Guid.NewGuid(), "Card 3", 3);
 
-    var json = MatchSerializer.ToJson(new MatchEngine(
+    var dto = MatchSnapshotConverter.ToDto(new MatchEngine(
       new Core.Match.Match(
         new Player(new PlayerId(1), "Player 1", [card1, card2, card1]),
         new Player(new PlayerId(2), "Player 2", [card3, card2, card1])
       )
     ));
 
-    return VerifyJson(json);
+    return Verify(dto);
   }
 
   [Fact]
-  public async Task GivenMatchStarted_WhenSerialized_MatchesSnapshot() {
+  public async Task GivenMatchStarted_ToDto_MatchesSnapshot() {
     var matchEngine = TestMatch.CreateMatchEngine(5);
     await matchEngine.ExecuteCommand(new StartMatchCommand());
 
-    var json = MatchSerializer.ToJson(matchEngine);
+    var dto = MatchSnapshotConverter.ToDto(matchEngine);
 
-    await VerifyJson(json);
+    await Verify(dto);
   }
 }

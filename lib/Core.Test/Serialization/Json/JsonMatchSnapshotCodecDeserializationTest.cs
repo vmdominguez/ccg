@@ -1,6 +1,7 @@
 using vmd.ccg.Core.Serialization;
+using vmd.ccg.Core.Serialization.Json;
 
-namespace vmd.ccg.Core.Test.Serialization;
+namespace vmd.ccg.Core.Test.Serialization.Json;
 
 public class TestCardRepository(IEnumerable<string> guids) :
   Dictionary<Guid, ICardDefinition>(
@@ -14,7 +15,9 @@ public class TestCardRepository(IEnumerable<string> guids) :
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
 }
 
-public class MatchDeserializerTest {
+public class JsonMatchSnapshotCodecDeserializationTest {
+  private readonly JsonMatchSnapshotCodec codec = new();
+
   [Theory]
   [InlineData(
     "match-new.json",
@@ -46,9 +49,10 @@ public class MatchDeserializerTest {
       fixtureFileName
     );
     var json = File.ReadAllText(path);
+    var matchSnapshot = codec.Deserialize(codec.Encoding.GetBytes(json));
     var repo = new TestCardRepository(cardGuids);
 
-    var matchEngine = await MatchDeserializer.FromJson(json, repo, TestContext.Current.CancellationToken);
+    var matchEngine = await MatchSnapshotConverter.FromDto(matchSnapshot, repo, TestContext.Current.CancellationToken);
 
     var settings = new VerifySettings();
 #pragma warning disable UseParametersAppender // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.
