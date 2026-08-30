@@ -2,16 +2,23 @@
 
 [ext_resource type="Script" uid="uid://dsv4mybybtl0l" path="res://cards/card_3d.gd" id="1_conr1"]
 [ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="2_4g28m"]
+[ext_resource type="Script" uid="uid://ko77lgdcgyql" path="res://badge_binding_3d.gd" id="2_conr1"]
 [ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="3_4g28m"]
 [ext_resource type="Shader" uid="uid://bdwvauff8fsbc" path="res://shaders/cel.gdshader" id="3_py8kl"]
-[ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="4_0ybsx"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="5_o6of8"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="7_conr1"]
+
+[sub_resource type="Resource" id="Resource_conr1"]
+script = ExtResource("2_conr1")
+badge_mesh = NodePath("Visuals/TopLeftAnchor/CostBadge")
+badge_ui = NodePath("CardRenderer/CostBadgeViewport/CardBadge")
+property = "BaseCost"
+metadata/_custom_type_script = "uid://ko77lgdcgyql"
 
 [sub_resource type="QuadMesh" id="QuadMesh_r7te8"]
 size = Vector2(0.38, 0.4)
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_4g28m"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_conr1"]
 viewport_path = NodePath("CardRenderer/CostBadgeViewport")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_py8kl"]
@@ -22,7 +29,7 @@ shader_parameter/alpha_scissor_threshold = 0.50000002375
 shader_parameter/color = Color(1, 1, 1, 1)
 shader_parameter/metallic = 0.0
 shader_parameter/roughness = 0.5
-shader_parameter/albedo_texture = SubResource("ViewportTexture_4g28m")
+shader_parameter/albedo_texture = SubResource("ViewportTexture_conr1")
 shader_parameter/use_normal_texture = false
 shader_parameter/normal_strength = 1.0
 shader_parameter/use_roughness_texture = false
@@ -53,14 +60,9 @@ shader_parameter/use_half_lambert = false
 [sub_resource type="BoxShape3D" id="BoxShape3D_r7te8"]
 size = Vector3(1.8, 0.010009999, 2.6)
 
-[sub_resource type="Resource" id="Resource_w3fpt"]
-script = ExtResource("4_0ybsx")
-badge = NodePath("CostBadgeViewport/CardBadge")
-property = "BaseCost"
-metadata/_custom_type_script = "uid://cmislj2wlppor"
-
 [node name="Card3D" type="Node3D" unique_id=1116877945]
 script = ExtResource("1_conr1")
+badge_bindings = Array[ExtResource("2_conr1")]([SubResource("Resource_conr1")])
 
 [node name="Visuals" type="Node3D" parent="." unique_id=193294617]
 
@@ -82,8 +84,7 @@ shape = SubResource("BoxShape3D_r7te8")
 [node name="CardRenderer" type="Node" parent="." unique_id=2017318706 node_paths=PackedStringArray("face")]
 script = ExtResource("3_4g28m")
 face = NodePath("FaceViewport/CardFace")
-badge_bindings = Array[ExtResource("4_0ybsx")]([SubResource("Resource_w3fpt")])
-preview_enabled = false
+badge_bindings = Array[ExtResource("2_conr1")]([SubResource("Resource_conr1")])
 
 [node name="FaceViewport" type="SubViewport" parent="CardRenderer" unique_id=715174145]
 disable_3d = true

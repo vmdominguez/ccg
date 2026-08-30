@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="Resource_8c2np"]
 script = ExtResource("2_8c2np")
+badge_ui = NodePath("CardBadge")
 property = "BaseCost"
 metadata/_custom_type_script = "uid://cmislj2wlppor"
 
@@ -22,7 +23,6 @@ grow_vertical = 2
 script = ExtResource("1_l0qdg")
 face = NodePath("MarginContainer/CardFace")
 badge_bindings = Array[ExtResource("2_8c2np")]([SubResource("Resource_8c2np")])
-preview_enabled = false
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=58948140]
 layout_mode = 1
