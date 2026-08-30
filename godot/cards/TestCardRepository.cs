@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Serialization.Json;
+using vmd.ccg.Core.Serialization.MessagePack;
 
 namespace vmd.ccg.Cards;
 
@@ -15,7 +15,6 @@ namespace vmd.ccg.Cards;
 [GlobalClass]
 public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
   private readonly Random rnd = new();
-  private static readonly JsonMatchEngineSerializer serializer = new();
 
   public record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
 
@@ -41,7 +40,7 @@ public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
   }
 
   public static Task<MatchEngine> LoadPreviewMatch(CancellationToken token = default) {
-    var json = FileAccess.GetFileAsString("res://testdata/match-started.json");
-    return serializer.FromJson(json, new TestCardRepository(), token);
+    var bytes = FileAccess.GetFileAsBytes("res://testdata/match-started.msgpack");
+    return MessagePackMatchEngineSerializer.Deserialize(bytes, new TestCardRepository(), token);
   }
 }

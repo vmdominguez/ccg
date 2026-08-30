@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using vmd.ccg.Core.Match.Commands;
 
 namespace vmd.ccg.Core.Serialization.Commands;
@@ -19,6 +20,6 @@ public interface ICommandCodecRegistry {
   /// <param name="commandId"></param>
   /// <param name="value"></param>
   /// <returns>The <see cref="ICommandCodec"/> supporting the latest version available for <paramref name="commandId"/>.</returns>
-  bool TryGetValue(string commandId, out ICommandCodec value);
-  bool TryGetValue(string commandId, int version, out ICommandCodec value);
+  bool TryGetValue(string commandId, [MaybeNullWhen(false)] out ICommandCodec value);
+  bool TryGetValue(string commandId, int version, [MaybeNullWhen(false)] out ICommandCodec value);
 }

@@ -1,0 +1,39 @@
+using MessagePack;
+using MessagePack.Formatters;
+
+namespace vmd.ccg.Core.Serialization.MessagePack;
+
+public sealed class MatchSnapshotFormatter : IMessagePackFormatter<MatchSnapshot?> {
+  public static MatchSnapshot Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) {
+    var count = reader.ReadArrayHeader();
+    if (count != 3) {
+      throw new InvalidOperationException($"Expected 3 elements for MatchSnapshot but found {count}.");
+    }
+
+    var version = reader.ReadInt32();
+    var match = MessagePackSerializer.Deserialize<MatchDto>(ref reader, options)
+      ?? throw new InvalidOperationException("Match snapshot match data was null.");
+    var commandLog = MessagePackSerializer.Deserialize<List<CommandDto>>(ref reader, options)
+      ?? throw new InvalidOperationException("Match snapshot command log was null.");
+
+    return new MatchSnapshot(version, match, commandLog);
+  }
+
+  MatchSnapshot? IMessagePackFormatter<MatchSnapshot?>.Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) => Deserialize(ref reader, options);
+
+  public static void Serialize(ref MessagePackWriter writer, MatchSnapshot value, MessagePackSerializerOptions options) {
+    writer.WriteArrayHeader(3);
+    writer.Write(value.Version);
+    MessagePackSerializer.Serialize(ref writer, value.Match, options);
+    MessagePackSerializer.Serialize(ref writer, value.CommandLog.ToList(), options);
+  }
+
+  void IMessagePackFormatter<MatchSnapshot?>.Serialize(ref MessagePackWriter writer, MatchSnapshot? value, MessagePackSerializerOptions options) {
+    if (value is null) {
+      writer.WriteNil();
+      return;
+    }
+
+    Serialize(ref writer, value, options);
+  }
+}

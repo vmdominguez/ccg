@@ -1,7 +1,7 @@
 <Project Sdk="Godot.NET.Sdk/4.7.0">
   <ItemGroup>
     <ProjectReference Include="..\lib\Core\Core.csproj" />
-    <ProjectReference Include="..\lib\Core.Serialization.Json\Core.Serialization.Json.csproj" />
+    <ProjectReference Include="..\lib\Core.Serialization.MessagePack\Core.Serialization.MessagePack.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

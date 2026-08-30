@@ -5,18 +5,6 @@ namespace vmd.ccg.Core.Test.Serialization.Json;
 public class JsonMatchEngineSerializerFromJsonTest {
   private static JsonMatchEngineSerializer Serializer => new();
 
-  private class TestCardRepository(IEnumerable<string> guids) :
-  Dictionary<Guid, ICardDefinition>(
-    guids
-      .Select((guid, i) => new TestCard(Guid.Parse(guid), $"Card {i + 1}", i + 1))
-      .ToDictionary(c => c.Id, c => (ICardDefinition)c)
-    ),
-  IReadOnlyCardRepository {
-    public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
-
-    public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
-  }
-
   [Theory]
   [InlineData(
     "match-new.json",

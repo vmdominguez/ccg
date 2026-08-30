@@ -24,3 +24,15 @@ public static class TestMatch {
     );
   }
 }
+
+public class TestCardRepository(IEnumerable<string> guids) :
+  Dictionary<Guid, ICardDefinition>(
+    guids
+      .Select((guid, i) => new TestCard(Guid.Parse(guid), $"Card {i + 1}", i + 1))
+      .ToDictionary(c => c.Id, c => (ICardDefinition)c)
+    ),
+  IReadOnlyCardRepository {
+  public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
+
+  public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
+}

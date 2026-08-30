@@ -24,10 +24,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\Core.Serialization.Json\Core.Serialization.Json.csproj" />
+    <ProjectReference Include="..\Core.Serialization.MessagePack\Core.Serialization.MessagePack.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Fixtures\**\*.json">
+    <None Update="Fixtures\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
