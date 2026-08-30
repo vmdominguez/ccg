@@ -4,10 +4,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Core;
-using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Serialization.MessagePack;
 
 namespace vmd.ccg.Cards;
+
+
+public record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
 
 /// <summary>
 /// A <see cref="IReadOnlyCardRepository"/> implementation that generates cards.
@@ -15,8 +16,6 @@ namespace vmd.ccg.Cards;
 [GlobalClass]
 public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
   private readonly Random rnd = new();
-
-  public record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
 
   protected internal readonly Dictionary<Guid, ICardDefinition> cards = [];
 
@@ -37,10 +36,5 @@ public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
 
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) {
     return ValueTask.FromResult(true);
-  }
-
-  public static Task<MatchEngine> LoadPreviewMatch(CancellationToken token = default) {
-    var bytes = FileAccess.GetFileAsBytes("res://testdata/match-started.msgpack");
-    return MessagePackMatchEngineSerializer.Deserialize(bytes, new TestCardRepository(), token);
   }
 }

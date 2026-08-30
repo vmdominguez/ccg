@@ -14,6 +14,7 @@ public class MatchEngine(Match match) {
   public Match Match => match;
   protected readonly List<MatchLogEntry> log = [];
   public IReadOnlyList<MatchLogEntry> Log => log;
+  public event EventHandler<MatchLogEntry>? CommandExecuted;
   private protected readonly ActionEngine actionEngine = new();
 
   /// <summary>
@@ -35,6 +36,7 @@ public class MatchEngine(Match match) {
     };
 
     log.Add(entry);
+    CommandExecuted?.Invoke(this, entry);
     return entry;
   }
 

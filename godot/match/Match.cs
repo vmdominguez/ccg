@@ -6,7 +6,6 @@ using System.Linq;
 using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
-using vmd.ccg.Cards;
 
 [Tool]
 public partial class Match : Node3D {
@@ -14,7 +13,11 @@ public partial class Match : Node3D {
   public MatchEngine MatchEngine {
     get => _matchEngine;
     set {
+      _matchEngine?.CommandExecuted -= OnCommandExecuted;
+
       _matchEngine = value;
+      value.CommandExecuted += OnCommandExecuted;
+
       foreach (var playerNode in _playerNodes) {
         playerNode.Value.QueueFree();
       }
@@ -88,15 +91,20 @@ public partial class Match : Node3D {
   public bool Debug { get; set; } = false;
 
   public override async void _Ready() {
-    if (Engine.IsEditorHint() || Debug) {
-      MatchEngine = await TestCardRepository.LoadPreviewMatch();
+    if (Engine.IsEditorHint()) {
+      MatchEngine = await MatchDebug.LoadPreviewMatch();
       if (!MatchEngine.Match.Started) {
         await MatchEngine.ExecuteCommand(new StartMatchCommand());
       }
     }
 
     if (MatchEngine == null) {
-      throw new InvalidOperationException($"{Name} requires {nameof(MatchEngine)} to be assigned.");
+      if (Debug) {
+        MatchEngine = MatchDebug.CreateMatchEngine();
+      }
+      else {
+        throw new InvalidOperationException($"{Name} requires {nameof(MatchEngine)} to be assigned.");
+      }
     }
 
     if (!MatchEngine.Match.Players.ContainsKey(PerspectivePlayerId)) {
@@ -104,6 +112,15 @@ public partial class Match : Node3D {
     }
 
     LayoutMatch();
+
+    if (!MatchEngine.Match.Started) {
+      await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+      await MatchEngine.ExecuteCommand(new StartMatchCommand());
+    }
+  }
+
+  public override void _ExitTree() {
+    _matchEngine?.CommandExecuted -= OnCommandExecuted;
   }
 
   private void LayoutMatch() {
@@ -165,6 +182,13 @@ public partial class Match : Node3D {
   private void SetAll(string property, Variant val) {
     foreach (var playerNode in _playerNodes.Values) {
       playerNode.Set(property, val);
+    }
+  }
+
+  private void OnCommandExecuted(object _, MatchLogEntry entry) {
+    GD.Print($"{entry.Command.Id}{(!entry.Events.Any() ? "" : ":")}");
+    foreach (var evt in entry.Events) {
+      GD.Print($"- {evt.Description}");
     }
   }
 }
