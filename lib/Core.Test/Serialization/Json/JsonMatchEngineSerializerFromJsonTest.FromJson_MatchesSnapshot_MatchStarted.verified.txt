@@ -132,6 +132,9 @@
       },
       Events: [
         {
+          Description: Match started
+        },
+        {
           CardInstanceIds: [
             Guid_3,
             Guid_4,
@@ -150,6 +153,9 @@
             Guid_10
           ],
           Description: Player 1 drew 4 cards
+        },
+        {
+          Description: Player 0 started their turn.
         }
       ]
     }

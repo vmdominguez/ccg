@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://cb4k1pe7tnmml" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_ao.jpg" id="3_fy4bm"]
 [ext_resource type="Texture2D" uid="uid://biw3ssg7fjysx" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_normal.png" id="4_o01mu"]
 [ext_resource type="Texture2D" uid="uid://e2b7sjfxt0jq" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_roughness.jpg" id="5_dpklt"]
+[ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="7_fy4bm"]
+[ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="8_o01mu"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_r7te8"]
 size = Vector3(20, 0, 20)
@@ -52,6 +54,9 @@ shader_parameter/use_half_lambert = false
 material = SubResource("ShaderMaterial_k8j4r")
 size = Vector2(30, 20)
 
+[sub_resource type="Theme" id="Theme_is1rr"]
+default_font = ExtResource("7_fy4bm")
+
 [node name="Match" type="Node3D" unique_id=1481305537]
 script = ExtResource("1_is1rr")
 PlayerInset = 0.55
@@ -78,3 +83,26 @@ far = 1000.0
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=928418656]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 8.184122, 0)
 shadow_enabled = true
+
+[node name="UI" type="Node" parent="." unique_id=1330824372]
+
+[node name="CenterMessage" type="Label" parent="UI" unique_id=1084369138]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_is1rr")
+theme_override_font_sizes/font_size = 64
+text = "Your Turn"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("8_o01mu")
+
+[connection signal="TurnStarted" from="." to="UI/CenterMessage" method="_on_turn_started"]

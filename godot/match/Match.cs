@@ -184,11 +184,4 @@ public partial class Match : Node3D {
       playerNode.Set(property, val);
     }
   }
-
-  private void OnCommandExecuted(object _, MatchLogEntry entry) {
-    GD.Print($"{entry.Command.Id}{(!entry.Events.Any() ? "" : ":")}");
-    foreach (var evt in entry.Events) {
-      GD.Print($"- {evt.Description}");
-    }
-  }
 }
