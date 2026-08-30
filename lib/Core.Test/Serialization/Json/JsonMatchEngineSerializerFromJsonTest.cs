@@ -1,22 +1,21 @@
-using vmd.ccg.Core.Serialization;
 using vmd.ccg.Core.Serialization.Json;
 
 namespace vmd.ccg.Core.Test.Serialization.Json;
 
-public class TestCardRepository(IEnumerable<string> guids) :
+public class JsonMatchEngineSerializerFromJsonTest {
+  private static JsonMatchEngineSerializer Serializer => new();
+
+  private class TestCardRepository(IEnumerable<string> guids) :
   Dictionary<Guid, ICardDefinition>(
     guids
       .Select((guid, i) => new TestCard(Guid.Parse(guid), $"Card {i + 1}", i + 1))
       .ToDictionary(c => c.Id, c => (ICardDefinition)c)
     ),
   IReadOnlyCardRepository {
-  public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
+    public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
 
-  public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
-}
-
-public class JsonMatchSnapshotCodecDeserializationTest {
-  private readonly JsonMatchSnapshotCodec codec = new();
+    public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
+  }
 
   [Theory]
   [InlineData(
@@ -42,17 +41,16 @@ public class JsonMatchSnapshotCodecDeserializationTest {
       "75df874c-656f-4b7a-ba3f-852ffa162f87"
     }
   )]
-  public async Task WhenDeserialized_MatchesSnapshot(string fixtureFileName, string[] cardGuids) {
+  public async Task FromJson_MatchesSnapshot(string fixtureFileName, string[] cardGuids) {
     var path = Path.Combine(
       AppContext.BaseDirectory,
       "Fixtures",
       fixtureFileName
     );
     var json = File.ReadAllText(path);
-    var matchSnapshot = codec.Deserialize(codec.Encoding.GetBytes(json));
     var repo = new TestCardRepository(cardGuids);
 
-    var matchEngine = await MatchSnapshotConverter.FromDto(matchSnapshot, repo, TestContext.Current.CancellationToken);
+    var matchEngine = Serializer.FromJson(json, repo, TestContext.Current.CancellationToken);
 
     var settings = new VerifySettings();
 #pragma warning disable UseParametersAppender // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.

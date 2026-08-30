@@ -31,5 +31,5 @@
     ],
     "MaxPaintTurns": 12
   },
-  "CommandLog": [{ "Type": "vmd.ccg.Core.Match.Commands.StartMatchCommand", "Data": {} }]
+  "CommandLog": [{ "CommandId": "start_match", "Version": 1, "Payload": { "Type": "vmd.ccg.Core.Match.Commands.StartMatchCommand" } }]
 }

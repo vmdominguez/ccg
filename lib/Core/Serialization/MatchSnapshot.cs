@@ -1,5 +1,3 @@
-using vmd.ccg.Core.Match.Commands;
-
 namespace vmd.ccg.Core.Serialization;
 
 public record PlayerDto(
@@ -16,8 +14,9 @@ public record MatchDto(
 );
 
 public record CommandDto(
-  string Type,
-  ICommand Data
+  string CommandId,
+  int Version,
+  byte[] Payload
 );
 
 public record MatchSnapshot(

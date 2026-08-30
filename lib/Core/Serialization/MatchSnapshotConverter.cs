@@ -1,15 +1,16 @@
 namespace vmd.ccg.Core.Serialization;
 
 using vmd.ccg.Core.Match;
+using vmd.ccg.Core.Serialization.Commands;
 
 /// <summary>
 /// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
 /// </summary>
 public static class MatchSnapshotConverter {
-  public static MatchSnapshot ToDto(MatchEngine matchEngine) => new(
+  public static MatchSnapshot ToDto(MatchEngine matchEngine, CommandConverter commandConverter) => new(
     1,
     ToDto(matchEngine.Match),
-    [.. matchEngine.Log.Select(ToDto)]
+    [.. matchEngine.Log.Select(x => ToDto(x, commandConverter))]
   );
 
   public static MatchDto ToDto(Match match) => new(
@@ -25,18 +26,21 @@ public static class MatchSnapshotConverter {
       player.Walls.Count
     );
 
-  public static CommandDto ToDto(MatchLogEntry entry) => new(
-    entry.Command.GetType().FullName ?? entry.Command.GetType().Name,
-    entry.Command
-  );
+  public static CommandDto ToDto(MatchLogEntry entry, CommandConverter commandConverter) => commandConverter.ToDto(entry.Command);
 
-  public static async Task<MatchEngine> FromDto(MatchSnapshot matchSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) {
+  public static async Task<MatchEngine> FromDto(
+    MatchSnapshot matchSnapshot,
+    IReadOnlyCardRepository repo,
+    CommandConverter commandConverter,
+    CancellationToken ct = default
+  ) {
     var match = await FromDto(matchSnapshot.Match, repo, ct);
 
     var matchEngine = new MatchEngine(match);
 
-    foreach (var command in matchSnapshot.CommandLog) {
-      await matchEngine.ExecuteCommand(command.Data);
+    foreach (var commandDto in matchSnapshot.CommandLog) {
+      var command = commandConverter.FromDto(commandDto);
+      await matchEngine.ExecuteCommand(command);
     }
 
     return matchEngine;
