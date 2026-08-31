@@ -2,6 +2,8 @@
 class_name Hand
 extends Node3D
 
+signal card_added(card: Card3D)
+
 @export var max_width := 10.0:
 	set(value):
 		max_width = value
@@ -57,12 +59,12 @@ func set_cards(c: Array[Node3D]) -> Array[Card3D]:
 func add_card(card: Card3D, arrange = true):
 	add_cards([card] as Array[Node3D], arrange)
 
-func add_cards(c: Array[Node3D], arrange = true) -> void:
+func add_cards(c: Array[Node3D], arrange = true):
 	for card in c:
 		cards.push_back(card)
 	if arrange:
 		if drawn_cards_marker:
-			_arrange_cards(reposition_duration, null, drawn_cards_marker)
+			_arrange_cards(reposition_duration, null, drawn_cards_marker, false)
 			await get_tree().create_timer(draw_duration).timeout
 		_arrange_cards(reposition_duration)
 	if interactive:
@@ -98,7 +100,12 @@ func _position_bounds():
 	if is_instance_valid(right_bounds):
 		right_bounds.position.x = max_width / 2.0
 
-func _arrange_cards(duration: float, unhovered_card: Card3D = null, anchor: Node3D = self):
+func _arrange_cards(
+	duration: float,
+	unhovered_card: Card3D = null,
+	anchor: Node3D = self,
+	emit: bool = true
+):
 	if len(cards) == 0 or not is_inside_tree():
 		return
 
@@ -161,6 +168,12 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null, anchor: Node
 		# ensure the card is facing UP relative to this node
 		var new_basis: Basis = card_parent.global_transform.basis.inverse() * anchor.global_basis
 		tween.parallel().tween_property(card, "rotation", new_basis.get_euler(), duration)
+		
+		if emit:
+			tween.finished.connect(
+				func ():
+					card_added.emit(card)
+			, CONNECT_ONE_SHOT)
 
 		current_left_bounds_x += aabb.size.x + effective_gap
 		# if we're overlapping cards, the y-index needs to increase with each

@@ -94,7 +94,7 @@ public partial class Player : Node3D {
     _cts.Cancel();
   }
 
-  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds) {
+  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds, TaskBarrier barrier) {
     if (new PlayerId(playerId) != CorePlayer.Id) {
       return;
     }
@@ -107,7 +107,29 @@ public partial class Player : Node3D {
       Cards.AddChild(card);
       return card;
     }));
-    Hand.Call("add_cards", new Godot.Collections.Array<Node3D>(cardNodes));
+
+    // we'll indicate the task is done when the card_added signal is emitted
+    // for each card we added to the hand
+    barrier.Add();
+    var remainingCardNodes = cardNodes.ToList();
+    Callable onCardAddedCallable = Callable.From(() => { });
+    onCardAddedCallable = Callable.From((Node3D card) => {
+      remainingCardNodes.Remove(card);
+
+      if (remainingCardNodes.Count == 0) {
+        barrier.Done();
+        Hand.Disconnect("card_added", onCardAddedCallable);
+      }
+    });
+    Hand.Connect("card_added", onCardAddedCallable);
+
+    try {
+      Hand.Call("add_cards", new Godot.Collections.Array<Node3D>(cardNodes));
+    }
+    catch {
+      barrier.Done();
+      throw;
+    }
   }
 
   private void Update() {
