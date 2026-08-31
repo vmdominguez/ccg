@@ -28,6 +28,10 @@ extends Node3D
 				if card.hovered.is_connected(_on_card_hovered):
 					card.hovered.disconnect(_on_card_hovered)
 
+@export_category("Drawn Cards")
+@export var drawn_cards_marker: Node3D
+@export var draw_duration := 2.0
+
 @export_category("Bounds")
 @export var left_bounds: Marker3D ## Optional left-hand marker for help visualizing hand boundary
 @export var right_bounds: Marker3D ## Optional right-hand marker for help visualizing hand boundary
@@ -51,12 +55,20 @@ func set_cards(c: Array[Node3D]) -> Array[Card3D]:
 	return cleared
 
 func add_card(card: Card3D, arrange = true):
-	cards.push_back(card)
+	add_cards([card] as Array[Node3D], arrange)
+
+func add_cards(c: Array[Node3D], arrange = true) -> void:
+	for card in c:
+		cards.push_back(card)
 	if arrange:
+		if drawn_cards_marker:
+			_arrange_cards(reposition_duration, null, drawn_cards_marker)
+			await get_tree().create_timer(draw_duration).timeout
 		_arrange_cards(reposition_duration)
 	if interactive:
-		card.hovered.connect(_on_card_hovered)
-		card.unhovered.connect(_on_card_unhovered)
+		for card in c:
+			card.hovered.connect(_on_card_hovered)
+			card.unhovered.connect(_on_card_unhovered)
 
 func remove_card(card_index: int, arrange = true) -> Card3D:
 	var card = cards[card_index]
@@ -86,7 +98,7 @@ func _position_bounds():
 	if is_instance_valid(right_bounds):
 		right_bounds.position.x = max_width / 2.0
 
-func _arrange_cards(duration: float, unhovered_card: Card3D = null):
+func _arrange_cards(duration: float, unhovered_card: Card3D = null, anchor: Node3D = self):
 	if len(cards) == 0 or not is_inside_tree():
 		return
 
@@ -130,7 +142,7 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 				Vector3.UP * cards_height
 			)
 		var card_parent := card.get_parent_node_3d()
-		var new_position := card_parent.to_local(to_global(new_offset))
+		var new_position := card_parent.to_local(anchor.to_global(new_offset))
 
 		# apply the scale transform immediately
 		card.scale = new_scale
@@ -147,7 +159,7 @@ func _arrange_cards(duration: float, unhovered_card: Card3D = null):
 
 		tween.parallel().tween_property(card, "position", new_position, duration)
 		# ensure the card is facing UP relative to this node
-		var new_basis: Basis = card_parent.global_transform.basis.inverse() * global_basis
+		var new_basis: Basis = card_parent.global_transform.basis.inverse() * anchor.global_basis
 		tween.parallel().tween_property(card, "rotation", new_basis.get_euler(), duration)
 
 		current_left_bounds_x += aabb.size.x + effective_gap

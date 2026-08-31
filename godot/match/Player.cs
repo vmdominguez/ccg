@@ -1,13 +1,20 @@
 namespace vmd.ccg.Match;
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Cards;
+using vmd.ccg.Core.Match;
 
 [GlobalClass]
 [Tool]
 public partial class Player : Node3D {
+  private readonly CancellationTokenSource _cts = new();
   private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_3d.tscn");
+  private readonly TestCardRepository _repo = new();
 
   private Core.Match.Player _player;
   public Core.Match.Player CorePlayer {
@@ -62,6 +69,17 @@ public partial class Player : Node3D {
       _ = Hand.Call("arrange_cards");
     }
   }
+  [Export]
+  private Node3D _drawnCardMarker;
+  public Node3D DrawnCardsMarker {
+    get => _drawnCardMarker;
+    set {
+      _drawnCardMarker = value;
+      if (IsNodeReady()) {
+        Hand.Set("drawn_card_marker", _drawnCardMarker);
+      }
+    }
+  }
 
   private Control Badge => GetNode<Control>("UI/BadgeViewport/Badge");
   private Node3D Deck => GetNode<Node3D>("Layout/DeckMarker/Deck");
@@ -72,7 +90,29 @@ public partial class Player : Node3D {
     Update();
   }
 
+  public override void _ExitTree() {
+    _cts.Cancel();
+  }
+
+  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds) {
+    if (new PlayerId(playerId) != CorePlayer.Id) {
+      return;
+    }
+
+    var cardNodes = await Task.WhenAll(cardInstanceIds.Select(async id => {
+      var card = _cardScene.Instantiate<Node3D>();
+      card.Name = $"Card_{id}";
+      var cardDefinition = await _repo.Get(Guid.Parse(id), _cts.Token);
+      card.Set("card_data", CardData.From(cardDefinition));
+      Cards.AddChild(card);
+      return card;
+    }));
+    Hand.Call("add_cards", new Godot.Collections.Array<Node3D>(cardNodes));
+  }
+
   private void Update() {
+    Hand.Set("drawn_cards_marker", DrawnCardsMarker);
+
     if (_player == null) {
       return;
     }

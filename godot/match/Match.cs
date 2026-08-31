@@ -3,12 +3,15 @@ namespace vmd.ccg.Match;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
 [Tool]
 public partial class Match : Node3D {
+  private readonly CancellationTokenSource _cts = new();
+
   private MatchEngine _matchEngine;
   public MatchEngine MatchEngine {
     get => _matchEngine;
@@ -19,6 +22,7 @@ public partial class Match : Node3D {
       value.CommandExecuted += OnCommandExecuted;
 
       foreach (var playerNode in _playerNodes) {
+        CardsDrawn -= playerNode.Value.OnCardsDrawn;
         playerNode.Value.QueueFree();
       }
       if (IsNodeReady()) {
@@ -92,7 +96,7 @@ public partial class Match : Node3D {
 
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
-      MatchEngine = await MatchDebug.LoadPreviewMatch();
+      MatchEngine = await MatchDebug.LoadPreviewMatch(_cts.Token);
       if (!MatchEngine.Match.Started) {
         await MatchEngine.ExecuteCommand(new StartMatchCommand());
       }
@@ -121,6 +125,7 @@ public partial class Match : Node3D {
 
   public override void _ExitTree() {
     _matchEngine?.CommandExecuted -= OnCommandExecuted;
+    _cts.Cancel();
   }
 
   private void LayoutMatch() {
@@ -162,6 +167,8 @@ public partial class Match : Node3D {
         playerNode = _playerScene.Instantiate<Player>();
         playerNode.Owner = null;
         playerNode.Name = $"Player{playerId.Value}";
+        CardsDrawn += playerNode.OnCardsDrawn;
+
         _playerNodes[playerId] = playerNode;
       }
 
@@ -172,6 +179,9 @@ public partial class Match : Node3D {
       playerNode.HandPosition = HandPosition;
       playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
       playerNode.Interactive = playerId == PerspectivePlayerId;
+      if (playerNode.Interactive) {
+        playerNode.DrawnCardsMarker = GetNode<Node3D>("DrawnCardsMarker");
+      }
 
       if (!exists) {
         GetNode("Players").AddChild(playerNode);
