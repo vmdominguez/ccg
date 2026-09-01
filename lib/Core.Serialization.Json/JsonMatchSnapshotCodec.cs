@@ -6,7 +6,10 @@ using System.Text.Json.Serialization;
 
 public class JsonMatchSnapshotCodec(Encoding? encoding = null) : IMatchSnapshotCodec {
   public Encoding Encoding => encoding ?? Encoding.UTF8;
-  private readonly JsonSerializerOptions options = new() { Converters = { new ByteArrayConverter(encoding ?? Encoding.UTF8) } };
+  private readonly JsonSerializerOptions options = new() {
+    WriteIndented = true,
+    Converters = { new ByteArrayConverter(encoding ?? Encoding.UTF8) }
+  };
 
   private class ByteArrayConverter(Encoding encoding) : JsonConverter<byte[]> {
     public override byte[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) {

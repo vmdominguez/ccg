@@ -27,7 +27,7 @@ public class JsonMatchEngineSerializerToJsonTest {
 
   [Fact]
   public async Task GivenMatchStarted_ToJson_MatchesSnapshot() {
-    var matchEngine = TestMatch.CreateMatchEngine(5);
+    var matchEngine = TestUtils.CreateMatchEngine(5);
     await matchEngine.ExecuteCommand(new StartMatchCommand());
 
     var json = Serializer.ToJson(matchEngine);

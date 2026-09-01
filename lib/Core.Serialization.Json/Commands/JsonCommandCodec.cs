@@ -7,7 +7,7 @@ using vmd.ccg.Core.Serialization.Commands;
 namespace vmd.ccg.Core.Serialization.Json.Commands;
 
 internal class JsonCommandCodec(Encoding encoding, string commandId, int version) : ICommandCodec {
-  public record JsonCommandPayload(string Type, ICommand Data);
+  public record JsonCommandPayload(string Type, JsonElement Data);
 
   private static readonly Assembly CoreAssembly = typeof(ICommand).Assembly;
 
@@ -35,18 +35,19 @@ internal class JsonCommandCodec(Encoding encoding, string commandId, int version
   public ICommand Deserialize(byte[] payloadBytes) {
     string json = _encoding.GetString(payloadBytes);
     var payload = JsonSerializer.Deserialize<JsonCommandPayload>(json)
-      ?? throw new JsonException($"Could not deserialize command payload");
+      ?? throw new JsonException("Could not deserialize command payload");
 
     Type commandType = ResolveCommandType(payload.Type);
+    var command = JsonSerializer.Deserialize(payload.Data.GetRawText(), commandType)
+      ?? throw new InvalidOperationException("JSON deserialized as null value");
 
-    return (ICommand)(JsonSerializer.Deserialize(json, commandType)
-      ?? throw new InvalidOperationException("JSON deserialized as null value"));
+    return (ICommand)command;
   }
 
   public byte[] Serialize(ICommand command) {
     var payload = new JsonCommandPayload(
       command.GetType().FullName ?? command.GetType().Name,
-      command
+      JsonSerializer.SerializeToElement(command)
     );
     var json = JsonSerializer.Serialize(payload);
     return _encoding.GetBytes(json);

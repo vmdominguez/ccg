@@ -5,22 +5,24 @@
       {
         "PlayerId": 1,
         "Name": "Player 1",
-        "InitialHealth": 28,
         "InitialCards": [
-          "dcdad906-910e-4fc8-8620-23c999b599e9",
-          "b8707f2e-13dd-4e6c-9b12-df3c2936a903",
-          "dcdad906-910e-4fc8-8620-23c999b599e9"
-        ]
+          "b50701a1-f915-4b46-8b35-70621dd861ff",
+          "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
+          "b50701a1-f915-4b46-8b35-70621dd861ff"
+        ],
+        "InitialHealth": 28,
+        "NumWalls": 2
       },
       {
         "PlayerId": 2,
         "Name": "Player 2",
-        "InitialHealth": 10,
         "InitialCards": [
-          "dcdad906-910e-4fc8-8620-23c999b599e9",
-          "b8707f2e-13dd-4e6c-9b12-df3c2936a903",
-          "8b28cc4d-d912-4e0b-a64d-bcc329e093e0"
-        ]
+          "b50701a1-f915-4b46-8b35-70621dd861ff",
+          "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
+          "10acff67-7963-4fe3-8d17-c3b2e7be6b65"
+        ],
+        "InitialHealth": 10,
+        "NumWalls": 2
       }
     ],
     "MaxPaintTurns": 11

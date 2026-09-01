@@ -6,37 +6,12 @@ public class JsonMatchEngineSerializerFromJsonTest {
   private static JsonMatchEngineSerializer Serializer => new();
 
   [Theory]
-  [InlineData(
-    "match-new.json",
-    new[] {
-      "dcdad906-910e-4fc8-8620-23c999b599e9",
-      "b8707f2e-13dd-4e6c-9b12-df3c2936a903",
-      "8b28cc4d-d912-4e0b-a64d-bcc329e093e0"
-    }
-  )]
-  [InlineData(
-    "match-started.json",
-    new[] {
-      "b50701a1-f915-4b46-8b35-70621dd861ff",
-      "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
-      "10acff67-7963-4fe3-8d17-c3b2e7be6b65",
-      "b964414a-a24c-41ed-b443-d7307c354b81",
-      "742410a4-077e-4fb0-a9ce-94cbb2e3b838",
-      "806f7552-33d5-4957-b1e4-3833b2d90944",
-      "549047df-91ed-4045-b451-4c48dd7a2337",
-      "c7b57291-dbbf-4ee3-9c91-56328ed1b947",
-      "fe38de10-a976-4ead-811a-e0d2e9665b06",
-      "75df874c-656f-4b7a-ba3f-852ffa162f87"
-    }
-  )]
-  public async Task FromJson_MatchesSnapshot(string fixtureFileName, string[] cardGuids) {
-    var path = Path.Combine(
-      AppContext.BaseDirectory,
-      "Fixtures",
-      fixtureFileName
-    );
+  [InlineData("match-new.json")]
+  [InlineData("match-started.json")]
+  public async Task FromJson_MatchesSnapshot(string fixtureFileName) {
+    var path = Path.Combine(FixtureGenerator.RuntimeFixturePath, fixtureFileName);
     var json = File.ReadAllText(path);
-    var repo = new TestCardRepository(cardGuids);
+    var repo = new TestCardRepository(TestUtils.FixtureTestCardIds);
 
     var matchEngine = Serializer.FromJson(json, repo, TestContext.Current.CancellationToken);
 

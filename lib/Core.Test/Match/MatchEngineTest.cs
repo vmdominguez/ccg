@@ -8,7 +8,7 @@ using vmd.ccg.Core.Match.Events;
 public class MatchEngineTest {
   [Fact]
   public async Task GivenNewMatch_WhenStartMatchCommandIssued_ThenEngineWorks() {
-    var engine = TestMatch.CreateMatchEngine();
+    var engine = TestUtils.CreateMatchEngine();
     var entry = await engine.ExecuteCommand(new StartMatchCommand());
 
     entry.Events.Should().HaveCount(1 + engine.Match.Players.Count + 1);
@@ -32,7 +32,7 @@ public class MatchEngineTest {
 
   [Fact]
   public async Task GivenMatchStarted_WhenStartMatchCommandIssued_ThenThrowsInvalidOperationException() {
-    var engine = TestMatch.CreateMatchEngine();
+    var engine = TestUtils.CreateMatchEngine();
     await engine.ExecuteCommand(new StartMatchCommand());
 
     await Assert.ThrowsAsync<InvalidOperationException>(() => engine.ExecuteCommand(new StartMatchCommand()));

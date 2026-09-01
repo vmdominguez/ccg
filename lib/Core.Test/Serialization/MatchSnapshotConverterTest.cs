@@ -54,7 +54,7 @@ public class MatchSnapshotConverterTest {
 
   [Fact]
   public async Task GivenMatchStarted_ToDto_MatchesSnapshot() {
-    var matchEngine = TestMatch.CreateMatchEngine(5);
+    var matchEngine = TestUtils.CreateMatchEngine(5);
     await matchEngine.ExecuteCommand(new StartMatchCommand());
 
     var dto = MatchSnapshotConverter.ToDto(matchEngine, CommandConverter);
