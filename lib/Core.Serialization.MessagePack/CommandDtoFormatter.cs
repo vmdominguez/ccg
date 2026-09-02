@@ -3,8 +3,8 @@ using MessagePack.Formatters;
 
 namespace vmd.ccg.Core.Serialization.MessagePack;
 
-public sealed class CommandDtoFormatter : IMessagePackFormatter<CommandDto?> {
-  public static CommandDto Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) {
+public sealed class CommandDtoFormatter : IMessagePackFormatter<CommandSnapshot?> {
+  public static CommandSnapshot Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) {
     var count = reader.ReadArrayHeader();
     if (count != 3) {
       throw new InvalidOperationException($"Expected 3 elements for CommandDto but found {count}.");
@@ -15,19 +15,19 @@ public sealed class CommandDtoFormatter : IMessagePackFormatter<CommandDto?> {
     var payload = MessagePackSerializer.Deserialize<byte[]>(ref reader, options)
       ?? throw new InvalidOperationException("Command payload was null.");
 
-    return new CommandDto(commandId, version, payload);
+    return new CommandSnapshot(commandId, version, payload);
   }
 
-  CommandDto? IMessagePackFormatter<CommandDto?>.Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) => Deserialize(ref reader, options);
+  CommandSnapshot? IMessagePackFormatter<CommandSnapshot?>.Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) => Deserialize(ref reader, options);
 
-  public static void Serialize(ref MessagePackWriter writer, CommandDto value, MessagePackSerializerOptions options) {
+  public static void Serialize(ref MessagePackWriter writer, CommandSnapshot value, MessagePackSerializerOptions options) {
     writer.WriteArrayHeader(3);
     writer.Write(value.CommandId);
     writer.Write(value.Version);
     MessagePackSerializer.Serialize(ref writer, value.Payload, options);
   }
 
-  void IMessagePackFormatter<CommandDto?>.Serialize(ref MessagePackWriter writer, CommandDto? value, MessagePackSerializerOptions options) {
+  void IMessagePackFormatter<CommandSnapshot?>.Serialize(ref MessagePackWriter writer, CommandSnapshot? value, MessagePackSerializerOptions options) {
     if (value is null) {
       writer.WriteNil();
       return;

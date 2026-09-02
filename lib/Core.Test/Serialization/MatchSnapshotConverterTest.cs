@@ -1,4 +1,3 @@
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Serialization;
 using vmd.ccg.Core.Serialization.Commands;
@@ -35,17 +34,8 @@ public class MatchSnapshotConverterTest {
 
   [Fact]
   public Task GivenNewMatch_ToDto_MatchesSnapshot() {
-    var card1 = new TestCard(Guid.NewGuid(), "Card 1", 1);
-    var card2 = new TestCard(Guid.NewGuid(), "Card 2", 2);
-    var card3 = new TestCard(Guid.NewGuid(), "Card 3", 3);
-
-    var dto = MatchSnapshotConverter.ToDto(
-      new MatchEngine(
-        new Core.Match.Match(
-          new Player(new PlayerId(1), "Player 1", [card1, card2, card1]),
-          new Player(new PlayerId(2), "Player 2", [card3, card2, card1])
-        )
-      ),
+    var dto = MatchSnapshotConverter.ToSnapshot(
+      TestUtils.CreateNewMatchFixture(),
       CommandConverter
     );
 
@@ -54,10 +44,10 @@ public class MatchSnapshotConverterTest {
 
   [Fact]
   public async Task GivenMatchStarted_ToDto_MatchesSnapshot() {
-    var matchEngine = TestUtils.CreateMatchEngine(5);
-    await matchEngine.ExecuteCommand(new StartMatchCommand());
-
-    var dto = MatchSnapshotConverter.ToDto(matchEngine, CommandConverter);
+    var dto = MatchSnapshotConverter.ToSnapshot(
+      await TestUtils.CreateMatchStartedFixture(),
+      CommandConverter
+    );
 
     await Verify(dto);
   }

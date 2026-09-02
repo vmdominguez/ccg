@@ -1,19 +1,18 @@
 namespace vmd.ccg.Core.Serialization;
 
-public record PlayerDto(
+public record PlayerSnapshot(
   int PlayerId,
   string Name,
   IEnumerable<Guid> InitialCards,
-  int InitialHealth,
-  int NumWalls
+  int BaseAP
 );
 
-public record MatchDto(
-  IEnumerable<PlayerDto> Players,
-  int MaxPaintTurns
+public record TeamSnapshot(
+  string Name,
+  IEnumerable<PlayerSnapshot> Players
 );
 
-public record CommandDto(
+public record CommandSnapshot(
   string CommandId,
   int Version,
   byte[] Payload
@@ -21,6 +20,6 @@ public record CommandDto(
 
 public record MatchSnapshot(
   int Version,
-  MatchDto Match,
-  IEnumerable<CommandDto> CommandLog
+  IEnumerable<TeamSnapshot> Teams,
+  IEnumerable<CommandSnapshot> CommandLog
 );

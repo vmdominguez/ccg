@@ -1,78 +1,31 @@
-using System.Collections.ObjectModel;
-
 namespace vmd.ccg.Core.Match;
 
-public readonly record struct PlayerId(int Value) {
-  public override string ToString() {
-    return Value.ToString();
-  }
-};
-
-public class Player {
-  public PlayerId Id { get; }
+/// <summary>
+/// Represents the state of a player within a single match.
+/// </summary>
+public class Player(int id, string name, IEnumerable<ICardDefinition> initialCards, int baseAP = 3) {
+  public int Id => id;
+  public string Name => name;
+  internal int BaseAP { get; } = baseAP;
   /// <summary>
-  /// The name of this player.
+  /// The amount of AP this player starts with each turn.
   /// </summary>
-  public string Name { get; }
-  private readonly int initialHealth;
+  public int StartAP { get; internal set; } = baseAP;
   /// <summary>
-  /// The player's remaining HP.
+  /// The current amount of AP player has.
   /// </summary>
-  public int InitialHealth => initialHealth;
-  public int Health { get; internal set; }
-  /// <summary>
-  /// The maximum amount of paint this player can have.
-  /// </summary>
-  public int MaxPaint { get; internal set; } = 1;
-  /// <summary>
-  /// The current amount of paint this player has.
-  /// </summary>
-  public int Paint { get; internal set; }
-  private readonly List<Guid> initialCardIds;
-  protected internal IReadOnlyList<Guid> InitialCards => initialCardIds;
-  /// <summary>
-  /// The player's remaining unplayed cards.
-  /// </summary>
-  protected internal Stack<ICardDefinition> deck;
-  public IReadOnlyList<ICardDefinition> Deck => [.. deck];
-  /// <summary>
-  /// The number of cards remaining in the player's deck.
-  /// </summary>
-  public int DeckCount => deck.Count;
-  protected readonly List<ICardDefinition> hand = [];
+  public int AP { get; internal set; }
+  private readonly List<ICardDefinition> _hand = [];
   /// <summary>
   /// The player's current hand.
   /// </summary>
-  public IReadOnlyList<ICardDefinition> Hand => hand;
-  protected readonly ReadOnlyDictionary<int, List<ICardInstance>> walls;
+  public IReadOnlyList<ICardDefinition> Hand => _hand;
+  internal IReadOnlyList<Guid> InitialCardIds => [.. initialCards.Select(c => c.Id)];
   /// <summary>
-  /// The player's cards in play, keyed by wall index (0-based).
+  /// The player's remaining unplayed cards.
   /// </summary>
-  public IReadOnlyDictionary<int, IReadOnlyList<ICardInstance>> Walls =>
-    walls.ToDictionary(
-      kvp => kvp.Key,
-      kvp => kvp.Value as IReadOnlyList<ICardInstance>
-    );
-
-  public Player(
-    PlayerId id,
-    string name,
-    IEnumerable<ICardDefinition> cards,
-    int initialHealth = 30,
-    int numWalls = 2
-  ) {
-    Id = id;
-    Name = name;
-    this.initialHealth = initialHealth;
-    Health = initialHealth;
-    initialCardIds = [.. cards.Select(c => c.Id)];
-    deck = new(cards);
-    Dictionary<int, List<ICardInstance>> tmpWalls = [];
-    for (int i = 0; i < numWalls; i++) {
-      tmpWalls.Add(i, []);
-    }
-    walls = new(tmpWalls);
-  }
+  internal Stack<ICardDefinition> deck = new(initialCards);
+  public int DeckCount => deck.Count;
 
   /// <summary>
   /// Draw a single card from the top of the deck.
@@ -85,7 +38,7 @@ public class Player {
       throw new InvalidOperationException("Deck is empty");
     }
     var card = deck.Pop();
-    hand.Add(card);
+    _hand.Add(card);
     return card;
   }
 }

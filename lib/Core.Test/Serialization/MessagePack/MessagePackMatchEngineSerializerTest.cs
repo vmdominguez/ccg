@@ -6,7 +6,7 @@ public class MessagePackMatchEngineSerializerTest() {
 
   [Fact]
   public Task GivenNewMatch_WhenSerialized_MatchesSnapshot() {
-    var bytes = MessagePackMatchEngineSerializer.Serialize(
+    var bytes = MessagePackMatchSerializer.Serialize(
       TestUtils.CreateNewMatchFixture()
     );
 
@@ -16,7 +16,7 @@ public class MessagePackMatchEngineSerializerTest() {
 
   [Fact]
   public async Task GivenMatchStarted_WhenSerialized_MatchesSnapshot() {
-    var bytes = MessagePackMatchEngineSerializer.Serialize(
+    var bytes = MessagePackMatchSerializer.Serialize(
       await TestUtils.CreateMatchStartedFixture()
     );
 
@@ -30,7 +30,7 @@ public class MessagePackMatchEngineSerializerTest() {
 
     var repo = new TestCardRepository(TestUtils.FixtureTestCardIds);
 
-    var matchSnapshot = await MessagePackMatchEngineSerializer.Deserialize(
+    var matchSnapshot = await MessagePackMatchSerializer.Deserialize(
       bytes,
       repo,
       TestContext.Current.CancellationToken

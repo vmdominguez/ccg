@@ -3,7 +3,7 @@ using vmd.ccg.Core.Serialization.Json;
 namespace vmd.ccg.Core.Test.Serialization.Json;
 
 public class JsonMatchEngineSerializerFromJsonTest {
-  private static JsonMatchEngineSerializer Serializer => new();
+  private static JsonMatchSerializer Serializer => new();
 
   [Theory]
   [InlineData("match-new.json")]

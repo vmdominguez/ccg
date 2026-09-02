@@ -1,100 +1,49 @@
 ﻿{
-  Match: {
-    Players: {
-      1: {
-        Id: {
-          Value: 1
-        },
-        Name: Player 1,
-        InitialHealth: 28,
-        Health: 28,
-        MaxPaint: 1,
-        Deck: [
-          {
-            Id: Guid_1,
-            Name: Card 1,
-            BaseCost: 1
-          },
-          {
-            Id: Guid_2,
-            Name: Card 2,
-            BaseCost: 2
-          },
-          {
-            Id: Guid_1,
-            Name: Card 1,
-            BaseCost: 1
-          }
-        ],
-        DeckCount: 3,
-        Walls: {}
-      },
-      2: {
-        Id: {
-          Value: 2
-        },
-        Name: Player 2,
-        InitialHealth: 10,
-        Health: 10,
-        MaxPaint: 1,
-        Deck: [
-          {
-            Id: Guid_3,
-            Name: Card 3,
-            BaseCost: 3
-          },
-          {
-            Id: Guid_2,
-            Name: Card 2,
-            BaseCost: 2
-          },
-          {
-            Id: Guid_1,
-            Name: Card 1,
-            BaseCost: 1
-          }
-        ],
-        DeckCount: 3,
-        Walls: {}
-      }
-    },
-    PlayerOrder: [
-      {
-        Value: 1
-      },
-      {
-        Value: 2
-      }
-    ],
-    CurrentPlayer: {
-      Id: {
-        Value: 1
-      },
-      Name: Player 1,
-      InitialHealth: 28,
-      Health: 28,
-      MaxPaint: 1,
-      Deck: [
-        {
-          Id: Guid_1,
-          Name: Card 1,
-          BaseCost: 1
-        },
-        {
-          Id: Guid_2,
-          Name: Card 2,
-          BaseCost: 2
-        },
-        {
-          Id: Guid_1,
-          Name: Card 1,
-          BaseCost: 1
+  Teams: [
+    {
+      Name: Team 1,
+      Players: {
+        0: {
+          Name: Player 1,
+          StartAP: 4,
+          DeckCount: 3
         }
-      ],
-      DeckCount: 3,
-      Walls: {}
+      }
     },
-    Started: false,
-    MaxPaintTurns: 11
-  }
+    {
+      Name: Team 2,
+      Players: {
+        1: {
+          Id: 1,
+          Name: Player 2,
+          StartAP: 3,
+          DeckCount: 3
+        }
+      }
+    }
+  ],
+  CurrentTeam: {
+    Name: Team 1,
+    Players: {
+      0: {
+        Name: Player 1,
+        StartAP: 4,
+        DeckCount: 3
+      }
+    }
+  },
+  Players: {
+    0: {
+      Name: Player 1,
+      StartAP: 4,
+      DeckCount: 3
+    },
+    1: {
+      Id: 1,
+      Name: Player 2,
+      StartAP: 3,
+      DeckCount: 3
+    }
+  },
+  Started: false
 }

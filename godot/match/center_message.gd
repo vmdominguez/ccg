@@ -50,13 +50,12 @@ func _process_queue() -> void:
 	_processing_queue = false
 
 func _on_turn_started(
-	_playerId: int,
-	playerName: String,
-	isPerspectivePlayer: bool,
+	team_name: String,
+	is_perspective_player: bool,
 	barrier: TaskBarrier
 ) -> void:
 	barrier.Add()
-	var msg_id := enqueue_message("Your Turn" if isPerspectivePlayer else ("%s's Turn" % playerName))
+	var msg_id := enqueue_message("Your Turn" if is_perspective_player else ("Team %s's Turn" % team_name))
 	var on_message_displayed := func(id: int, _message: String):
 		if id != msg_id:
 			return

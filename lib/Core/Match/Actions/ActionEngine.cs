@@ -6,7 +6,7 @@ using vmd.ccg.Core.Match.Events;
 /// Resolves <see cref="IAction"/>s against <see cref="Match"/> state, updating
 /// the <see cref="Match"/> and producing <see cref="IEvent"/>s.
 /// </summary>
-internal class ActionEngine {
+internal static class ActionEngine {
   private class ResolutionContext(Match match, Queue<IAction> queue) : IResolutionContext {
     public Match Match => match;
     private readonly List<IEvent> events = [];
@@ -21,7 +21,7 @@ internal class ActionEngine {
     }
   }
 
-  public IEnumerable<IEvent> Resolve(Match match, params IAction[] actions) {
+  public static IEnumerable<IEvent> Resolve(Match match, params IAction[] actions) {
     Queue<IAction> queue = new(actions);
     List<IEvent> events = [];
 

@@ -7,60 +7,63 @@ using vmd.ccg.Core.Serialization.Commands;
 /// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
 /// </summary>
 public static class MatchSnapshotConverter {
-  public static MatchSnapshot ToDto(MatchEngine matchEngine, CommandConverter commandConverter) => new(
+  public static MatchSnapshot ToSnapshot(Match match, CommandConverter commandConverter) => new(
     1,
-    ToDto(matchEngine.Match),
-    [.. matchEngine.Log.Select(x => ToDto(x, commandConverter))]
+    match.Teams.Select(ToSnapshot),
+    match.Log.Select(x => ToSnapshot(x, commandConverter))
   );
 
-  public static MatchDto ToDto(Match match) => new(
-      match.PlayerOrder.Select(playerId => ToDto(match.Players[playerId])),
-      match.MaxPaintTurns
+  public static TeamSnapshot ToSnapshot(Team team) => new(
+      team.Name,
+      team.Players.Values.Select(ToSnapshot)
     );
 
-  public static PlayerDto ToDto(Player player) => new(
-      player.Id.Value,
+  public static PlayerSnapshot ToSnapshot(Player player) => new(
+      player.Id,
       player.Name,
-      player.InitialCards,
-      player.InitialHealth,
-      player.Walls.Count
+      player.InitialCardIds,
+      player.BaseAP
     );
 
-  public static CommandDto ToDto(MatchLogEntry entry, CommandConverter commandConverter) => commandConverter.ToDto(entry.Command);
+  public static CommandSnapshot ToSnapshot(MatchLogEntry entry, CommandConverter commandConverter)
+    => commandConverter.ToSnapshot(entry.Command);
 
-  public static async Task<MatchEngine> FromDto(
+  public static async Task<Match> FromSnapshot(
     MatchSnapshot matchSnapshot,
     IReadOnlyCardRepository repo,
     CommandConverter commandConverter,
     CancellationToken ct = default
   ) {
-    var match = await FromDto(matchSnapshot.Match, repo, ct);
-
-    var matchEngine = new MatchEngine(match);
+    var match = await FromSnapshot(matchSnapshot, repo, ct);
 
     foreach (var commandDto in matchSnapshot.CommandLog) {
-      var command = commandConverter.FromDto(commandDto);
-      await matchEngine.ExecuteCommand(command);
+      var command = commandConverter.FromSnapshot(commandDto);
+      await match.ExecuteCommand(command);
     }
 
-    return matchEngine;
+    return match;
   }
 
-  public static async Task<Match> FromDto(MatchDto matchDto, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
-    await Task.WhenAll(matchDto.Players.Select(p => FromDto(p, repo, ct)))
-  ) { MaxPaintTurns = matchDto.MaxPaintTurns };
+  public static async Task<Match> FromSnapshot(MatchSnapshot matchSmapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
+    await Task.WhenAll(matchSmapshot.Teams.Select(p => FromSnapshot(p, repo, ct)))
+  );
 
-  public static async Task<Player> FromDto(PlayerDto playerDto, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
-    new PlayerId(playerDto.PlayerId),
-    playerDto.Name,
-    await Task.WhenAll(playerDto.InitialCards.Select(async id => {
-      try {
-        return await repo.Get(id, ct);
-      }
-      catch (KeyNotFoundException ex) {
-        throw new InvalidOperationException($"Card definition for id {id} was not found.", ex);
-      }
-    })),
-    playerDto.InitialHealth
+  public static async Task<Team> FromSnapshot(TeamSnapshot teamSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
+    teamSnapshot.Name,
+    await Task.WhenAll(teamSnapshot.Players.Select(p => FromSnapshot(p, repo, ct)))
+  );
+
+  public static async Task<Player> FromSnapshot(PlayerSnapshot playerSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
+      playerSnapshot.PlayerId,
+      playerSnapshot.Name,
+      await Task.WhenAll(playerSnapshot.InitialCards.Select(async id => {
+        try {
+          return await repo.Get(id, ct);
+        }
+        catch (KeyNotFoundException ex) {
+          throw new InvalidOperationException($"Card definition for id {id} was not found.", ex);
+        }
+      })),
+      playerSnapshot.BaseAP
   );
 }

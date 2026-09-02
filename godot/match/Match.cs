@@ -5,15 +5,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Godot;
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
 [Tool]
 public partial class Match : Node3D {
   private readonly CancellationTokenSource _cts = new();
 
-  private MatchEngine _matchEngine;
-  public MatchEngine MatchEngine {
+  private Core.Match.Match _matchEngine;
+  public Core.Match.Match State {
     get => _matchEngine;
     set {
       _matchEngine?.CommandExecuted -= OnCommandExecuted;
@@ -30,14 +29,14 @@ public partial class Match : Node3D {
       }
     }
   }
-  private PlayerId? _perspectivePlayerId;
+  private int? _perspectivePlayerId;
   /// <summary>
   /// The id of the player whose perspective we should consider "first-person".
   /// In most cases this means the player representing the actual human player.
   /// </summary>
-  public PlayerId PerspectivePlayerId {
+  public int PerspectivePlayerId {
     get {
-      return _perspectivePlayerId ?? MatchEngine.Match.PlayerOrder.First();
+      return _perspectivePlayerId ?? State.Teams[0].Players.Values.First().Id;
     }
     set {
       _perspectivePlayerId = value;
@@ -48,7 +47,7 @@ public partial class Match : Node3D {
   }
 
   private readonly PackedScene _playerScene = GD.Load<PackedScene>("res://match/player.tscn");
-  private readonly Dictionary<PlayerId, Player> _playerNodes = [];
+  private readonly Dictionary<int, Player> _playerNodes = [];
 
   [ExportCategory("Layout")]
   private float _playerInset = 0.0f;
@@ -96,30 +95,30 @@ public partial class Match : Node3D {
 
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
-      MatchEngine = await MatchDebug.LoadPreviewMatch(_cts.Token);
-      if (!MatchEngine.Match.Started) {
-        await MatchEngine.ExecuteCommand(new StartMatchCommand());
+      State = await MatchDebug.LoadPreviewMatch(_cts.Token);
+      if (!State.Started) {
+        await State.ExecuteCommand(new StartMatchCommand());
       }
     }
 
-    if (MatchEngine == null) {
+    if (State == null) {
       if (Debug) {
-        MatchEngine = MatchDebug.CreateMatchEngine();
+        State = MatchDebug.CreateMatchEngine();
       }
       else {
-        throw new InvalidOperationException($"{Name} requires {nameof(MatchEngine)} to be assigned.");
+        throw new InvalidOperationException($"{Name} requires {nameof(State)} to be assigned.");
       }
     }
 
-    if (!MatchEngine.Match.Players.ContainsKey(PerspectivePlayerId)) {
+    if (!State.Teams.Any(t => t.Players.ContainsKey(PerspectivePlayerId))) {
       throw new InvalidOperationException($"{nameof(PerspectivePlayerId)} {PerspectivePlayerId} is not in the match.");
     }
 
     LayoutMatch();
 
-    if (!MatchEngine.Match.Started) {
+    if (!State.Started) {
       await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-      await MatchEngine.ExecuteCommand(new StartMatchCommand());
+      await State.ExecuteCommand(new StartMatchCommand());
     }
   }
 
@@ -129,7 +128,7 @@ public partial class Match : Node3D {
   }
 
   private void LayoutMatch() {
-    if (!IsNodeReady() || MatchEngine == null) {
+    if (!IsNodeReady() || State == null) {
       return;
     }
 
@@ -137,11 +136,13 @@ public partial class Match : Node3D {
     var wall = GetNode<StaticBody3D>("Wall");
     var wallPhysics = wall.GetNode<CollisionShape3D>("CollisionShape3D").Shape as BoxShape3D;
 
-    var playerCount = MatchEngine.Match.Players.Count;
+    var playerCount = State.Players.Count;
     // sort the players:
     // - perspective player first
-    // - follow order; wrap around
-    var playerIds = MatchEngine.Match.PlayerOrder.ToList();
+    // - follow (team, playerId) order; wrap around
+    var playerIds = State.Teams
+      .SelectMany(t => t.Players.Values.Select(p => p.Id).Order())
+      .ToList();
     var perspectivePlayerIdIndex = playerIds.IndexOf(PerspectivePlayerId);
     var sortedPlayerIds = playerIds
       .Skip(perspectivePlayerIdIndex)
@@ -166,7 +167,7 @@ public partial class Match : Node3D {
       if (!(exists = _playerNodes.TryGetValue(playerId, out Player playerNode))) {
         playerNode = _playerScene.Instantiate<Player>();
         playerNode.Owner = null;
-        playerNode.Name = $"Player{playerId.Value}";
+        playerNode.Name = $"Player_{playerId}";
         CardsDrawn += playerNode.OnCardsDrawn;
 
         _playerNodes[playerId] = playerNode;
@@ -177,7 +178,7 @@ public partial class Match : Node3D {
       playerNode.BadgePosition = BadgePosition;
       playerNode.DeckPosition = DeckPosition;
       playerNode.HandPosition = HandPosition;
-      playerNode.CorePlayer = MatchEngine.Match.Players[playerId];
+      playerNode.State = State.Players[playerId];
       playerNode.Interactive = playerId == PerspectivePlayerId;
       if (playerNode.Interactive) {
         playerNode.DrawnCardsMarker = GetNode<Node3D>("DrawnCardsMarker");

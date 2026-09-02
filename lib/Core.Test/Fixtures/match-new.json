@@ -1,31 +1,36 @@
 {
   "Version": 1,
-  "Match": {
-    "Players": [
-      {
-        "PlayerId": 1,
-        "Name": "Player 1",
-        "InitialCards": [
-          "b50701a1-f915-4b46-8b35-70621dd861ff",
-          "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
-          "b50701a1-f915-4b46-8b35-70621dd861ff"
-        ],
-        "InitialHealth": 28,
-        "NumWalls": 2
-      },
-      {
-        "PlayerId": 2,
-        "Name": "Player 2",
-        "InitialCards": [
-          "b50701a1-f915-4b46-8b35-70621dd861ff",
-          "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
-          "10acff67-7963-4fe3-8d17-c3b2e7be6b65"
-        ],
-        "InitialHealth": 10,
-        "NumWalls": 2
-      }
-    ],
-    "MaxPaintTurns": 11
-  },
+  "Teams": [
+    {
+      "Name": "Team 1",
+      "Players": [
+        {
+          "PlayerId": 0,
+          "Name": "Player 1",
+          "InitialCards": [
+            "b50701a1-f915-4b46-8b35-70621dd861ff",
+            "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
+            "b50701a1-f915-4b46-8b35-70621dd861ff"
+          ],
+          "BaseAP": 4
+        }
+      ]
+    },
+    {
+      "Name": "Team 2",
+      "Players": [
+        {
+          "PlayerId": 1,
+          "Name": "Player 2",
+          "InitialCards": [
+            "b50701a1-f915-4b46-8b35-70621dd861ff",
+            "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
+            "10acff67-7963-4fe3-8d17-c3b2e7be6b65"
+          ],
+          "BaseAP": 3
+        }
+      ]
+    }
+  ],
   "CommandLog": []
 }

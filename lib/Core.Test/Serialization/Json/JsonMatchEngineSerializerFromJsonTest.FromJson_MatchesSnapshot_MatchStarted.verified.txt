@@ -1,130 +1,139 @@
 ﻿{
-  Match: {
+  Teams: [
+    {
+      Name: Team 1,
+      Players: {
+        99: {
+          Id: 99,
+          Name: player 1,
+          StartAP: 3,
+          Hand: [
+            {
+              Id: Guid_1,
+              Name: Card 5,
+              BaseCost: 5
+            },
+            {
+              Id: Guid_2,
+              Name: Card 4,
+              BaseCost: 4
+            },
+            {
+              Id: Guid_3,
+              Name: Card 3,
+              BaseCost: 3
+            }
+          ],
+          DeckCount: 2
+        }
+      }
+    },
+    {
+      Name: Team 2,
+      Players: {
+        34: {
+          Id: 34,
+          Name: player 2,
+          StartAP: 5,
+          Hand: [
+            {
+              Id: Guid_4,
+              Name: Card 10,
+              BaseCost: 10
+            },
+            {
+              Id: Guid_5,
+              Name: Card 9,
+              BaseCost: 9
+            },
+            {
+              Id: Guid_6,
+              Name: Card 8,
+              BaseCost: 8
+            }
+          ],
+          DeckCount: 2
+        }
+      }
+    }
+  ],
+  CurrentTeam: {
+    Name: Team 1,
     Players: {
-      0: {
+      99: {
+        Id: 99,
         Name: player 1,
-        InitialHealth: 30,
-        Health: 30,
-        MaxPaint: 1,
-        Deck: [
-          {
-            Id: Guid_1,
-            Name: Card 2,
-            BaseCost: 2
-          },
-          {
-            Id: Guid_2,
-            Name: Card 1,
-            BaseCost: 1
-          }
-        ],
-        DeckCount: 2,
+        StartAP: 3,
         Hand: [
           {
-            Id: Guid_3,
+            Id: Guid_1,
             Name: Card 5,
             BaseCost: 5
           },
           {
-            Id: Guid_4,
+            Id: Guid_2,
             Name: Card 4,
             BaseCost: 4
           },
           {
-            Id: Guid_5,
+            Id: Guid_3,
             Name: Card 3,
             BaseCost: 3
           }
         ],
-        Walls: {}
-      },
-      1: {
-        Id: {
-          Value: 1
-        },
-        Name: player 2,
-        InitialHealth: 30,
-        Health: 30,
-        MaxPaint: 1,
-        Deck: [
-          {
-            Id: Guid_6,
-            Name: Card 6,
-            BaseCost: 6
-          }
-        ],
-        DeckCount: 1,
-        Hand: [
-          {
-            Id: Guid_7,
-            Name: Card 10,
-            BaseCost: 10
-          },
-          {
-            Id: Guid_8,
-            Name: Card 9,
-            BaseCost: 9
-          },
-          {
-            Id: Guid_9,
-            Name: Card 8,
-            BaseCost: 8
-          },
-          {
-            Id: Guid_10,
-            Name: Card 7,
-            BaseCost: 7
-          }
-        ],
-        Walls: {}
+        DeckCount: 2
       }
-    },
-    PlayerOrder: [
-      {},
-      {
-        Value: 1
-      }
-    ],
-    CurrentPlayer: {
-      Name: player 1,
-      InitialHealth: 30,
-      Health: 30,
-      MaxPaint: 1,
-      Deck: [
-        {
-          Id: Guid_1,
-          Name: Card 2,
-          BaseCost: 2
-        },
-        {
-          Id: Guid_2,
-          Name: Card 1,
-          BaseCost: 1
-        }
-      ],
-      DeckCount: 2,
+    }
+  },
+  Players: {
+    34: {
+      Id: 34,
+      Name: player 2,
+      StartAP: 5,
       Hand: [
         {
-          Id: Guid_3,
+          Id: Guid_4,
+          Name: Card 10,
+          BaseCost: 10
+        },
+        {
+          Id: Guid_5,
+          Name: Card 9,
+          BaseCost: 9
+        },
+        {
+          Id: Guid_6,
+          Name: Card 8,
+          BaseCost: 8
+        }
+      ],
+      DeckCount: 2
+    },
+    99: {
+      Id: 99,
+      Name: player 1,
+      StartAP: 3,
+      Hand: [
+        {
+          Id: Guid_1,
           Name: Card 5,
           BaseCost: 5
         },
         {
-          Id: Guid_4,
+          Id: Guid_2,
           Name: Card 4,
           BaseCost: 4
         },
         {
-          Id: Guid_5,
+          Id: Guid_3,
           Name: Card 3,
           BaseCost: 3
         }
       ],
-      Walls: {}
-    },
-    Started: true,
-    MaxPaintTurns: 12
+      DeckCount: 2
+    }
   },
+  Started: true,
   Log: [
     {
       Command: {
@@ -135,27 +144,97 @@
           Description: Match started
         },
         {
-          CardInstanceIds: [
-            Guid_3,
-            Guid_4,
-            Guid_5
-          ],
-          Description: Player 0 drew 3 cards
-        },
-        {
-          PlayerId: {
-            Value: 1
+          Player: {
+            Id: 99,
+            Name: player 1,
+            StartAP: 3,
+            Hand: [
+              {
+                Id: Guid_1,
+                Name: Card 5,
+                BaseCost: 5
+              },
+              {
+                Id: Guid_2,
+                Name: Card 4,
+                BaseCost: 4
+              },
+              {
+                Id: Guid_3,
+                Name: Card 3,
+                BaseCost: 3
+              }
+            ],
+            DeckCount: 2
           },
           CardInstanceIds: [
-            Guid_7,
-            Guid_8,
-            Guid_9,
-            Guid_10
+            Guid_1,
+            Guid_2,
+            Guid_3
           ],
-          Description: Player 1 drew 4 cards
+          Description: player 1 drew 3 cards
         },
         {
-          Description: Player 0 started their turn.
+          Player: {
+            Id: 34,
+            Name: player 2,
+            StartAP: 5,
+            Hand: [
+              {
+                Id: Guid_4,
+                Name: Card 10,
+                BaseCost: 10
+              },
+              {
+                Id: Guid_5,
+                Name: Card 9,
+                BaseCost: 9
+              },
+              {
+                Id: Guid_6,
+                Name: Card 8,
+                BaseCost: 8
+              }
+            ],
+            DeckCount: 2
+          },
+          CardInstanceIds: [
+            Guid_4,
+            Guid_5,
+            Guid_6
+          ],
+          Description: player 2 drew 3 cards
+        },
+        {
+          Team: {
+            Name: Team 1,
+            Players: {
+              99: {
+                Id: 99,
+                Name: player 1,
+                StartAP: 3,
+                Hand: [
+                  {
+                    Id: Guid_1,
+                    Name: Card 5,
+                    BaseCost: 5
+                  },
+                  {
+                    Id: Guid_2,
+                    Name: Card 4,
+                    BaseCost: 4
+                  },
+                  {
+                    Id: Guid_3,
+                    Name: Card 3,
+                    BaseCost: 3
+                  }
+                ],
+                DeckCount: 2
+              }
+            }
+          },
+          Description: Team 1 started their turn.
         }
       ]
     }

@@ -34,51 +34,42 @@ public static class TestUtils {
   public static IEnumerable<TestCard> GenerateTestCards(IEnumerable<string> ids)
     => ids.Select((id, index) => new TestCard(Guid.Parse(id), $"Card {index + 1}", index + 1));
 
-  public static MatchEngine CreateMatchEngine(int cardCount = 10) {
-    return new MatchEngine(
-      new Core.Match.Match(
-        new Player(new PlayerId(0), "player 1", GenerateTestCards(cardCount)),
-        new Player(new PlayerId(1), "player 2", GenerateTestCards(cardCount))
+  public static Core.Match.Match CreateMatch(int cardCount = 10)
+    => new(
+      new Team(
+        "Team 1",
+        new Player(0, "player 1", GenerateTestCards(cardCount))
+      ),
+      new Team(
+        "Team 2",
+        new Player(1, "player 2", GenerateTestCards(cardCount))
       )
     );
-  }
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-new.json")]
-  public static MatchEngine CreateNewMatchFixture() =>
+  public static Core.Match.Match CreateNewMatchFixture() =>
     new(
-      new Core.Match.Match(
-        new Player(
-          new PlayerId(1),
-          "Player 1",
-          GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]),
-          28
-        ),
-        new Player(
-          new PlayerId(2),
-          "Player 2",
-          GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]),
-          10
-        )
-      ) {
-        MaxPaintTurns = 11,
-      }
+      new Team(
+        "Team 1",
+        new Player(0, "Player 1", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
+      ),
+      new Team(
+        "Team 2",
+        new Player(1, "Player 2", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
+      )
     );
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-started.json")]
   [FixtureGeneration(FixtureSerializerKind.MessagePack, "match-started.msgpack")]
-  public static async Task<MatchEngine> CreateMatchStartedFixture() {
-    var matchEngine = new MatchEngine(
-      new Core.Match.Match(
-        new Player(
-          new PlayerId(0),
-          "player 1",
-          GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)])
-        ),
-        new Player(
-          new PlayerId(1),
-          "player 2",
-          GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..])
-        )
+  public static async Task<Core.Match.Match> CreateMatchStartedFixture() {
+    var matchEngine = new Core.Match.Match(
+      new Team(
+        "Team 1",
+        new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
+      ),
+      new Team(
+        "Team 2",
+        new Player(34, "player 2", GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
       )
     );
 

@@ -11,12 +11,10 @@ internal sealed record StartMatchAction : IAction {
     context.Match.Started = true;
     context.PublishEvent(new MatchStartedEvent());
 
-    for (var i = 0; i < context.Match.PlayerOrder.Count; i++) {
-      var playerId = context.Match.PlayerOrder.ElementAt(i);
-      var player = context.Match.Players[playerId];
-      // first player draws 3 cards, other players draw 4
-      var numCards = i == 0 ? 3 : 4;
-      context.EnqueueAction(new DrawCardsAction(player, numCards));
+    foreach (var team in context.Match.Teams) {
+      foreach (var player in team.Players.Values) {
+        context.EnqueueAction(new DrawCardsAction(player, 3));
+      }
     }
     context.EnqueueAction(new StartTurnAction());
   }

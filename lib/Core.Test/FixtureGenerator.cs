@@ -1,5 +1,4 @@
 using System.Reflection;
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.Json;
 using vmd.ccg.Core.Serialization.MessagePack;
 
@@ -33,10 +32,10 @@ public static class FixtureGenerator {
     Directory.CreateDirectory(runtimePath);
 
     foreach (var generation in DiscoverFixtureGenerators()) {
-      var matchEngine = generation.Method.Invoke(null, null) switch {
-        MatchEngine e => e,
-        Task<MatchEngine> task => task.GetAwaiter().GetResult(),
-        ValueTask<MatchEngine> valueTask => valueTask.GetAwaiter().GetResult(),
+      var match = generation.Method.Invoke(null, null) switch {
+        Core.Match.Match e => e,
+        Task<Core.Match.Match> task => task.GetAwaiter().GetResult(),
+        ValueTask<Core.Match.Match> valueTask => valueTask.GetAwaiter().GetResult(),
         _ => throw new InvalidOperationException($"Fixture generator '{generation.Method.Name}' must return Task<MatchEngine> or ValueTask<MatchEngine>."),
       };
 
@@ -45,12 +44,12 @@ public static class FixtureGenerator {
 
       switch (generation.Attribute.SerializerKind) {
         case FixtureSerializerKind.Json:
-          var json = new JsonMatchEngineSerializer().ToJson(matchEngine);
+          var json = new JsonMatchSerializer().ToJson(match);
           File.WriteAllText(sourcePath, json);
           File.WriteAllText(runtimeTargetPath, json);
           break;
         case FixtureSerializerKind.MessagePack:
-          var bytes = MessagePackMatchEngineSerializer.Serialize(matchEngine);
+          var bytes = MessagePackMatchSerializer.Serialize(match);
           File.WriteAllBytes(sourcePath, bytes);
           File.WriteAllBytes(runtimeTargetPath, bytes);
           break;

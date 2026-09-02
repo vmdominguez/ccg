@@ -11,12 +11,12 @@ public sealed class MatchSnapshotFormatter : IMessagePackFormatter<MatchSnapshot
     }
 
     var version = reader.ReadInt32();
-    var match = MessagePackSerializer.Deserialize<MatchDto>(ref reader, options)
-      ?? throw new InvalidOperationException("Match snapshot match data was null.");
-    var commandLog = MessagePackSerializer.Deserialize<List<CommandDto>>(ref reader, options)
+    var teams = MessagePackSerializer.Deserialize<List<TeamSnapshot>>(ref reader, options)
+      ?? throw new InvalidOperationException("Match snapshot teams were null.");
+    var commandLog = MessagePackSerializer.Deserialize<List<CommandSnapshot>>(ref reader, options)
       ?? throw new InvalidOperationException("Match snapshot command log was null.");
 
-    return new MatchSnapshot(version, match, commandLog);
+    return new MatchSnapshot(version, teams, commandLog);
   }
 
   MatchSnapshot? IMessagePackFormatter<MatchSnapshot?>.Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options) => Deserialize(ref reader, options);
@@ -24,7 +24,7 @@ public sealed class MatchSnapshotFormatter : IMessagePackFormatter<MatchSnapshot
   public static void Serialize(ref MessagePackWriter writer, MatchSnapshot value, MessagePackSerializerOptions options) {
     writer.WriteArrayHeader(3);
     writer.Write(value.Version);
-    MessagePackSerializer.Serialize(ref writer, value.Match, options);
+    MessagePackSerializer.Serialize(ref writer, value.Teams.ToList(), options);
     MessagePackSerializer.Serialize(ref writer, value.CommandLog.ToList(), options);
   }
 

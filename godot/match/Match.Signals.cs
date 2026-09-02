@@ -9,8 +9,7 @@ namespace vmd.ccg.Match;
 public partial class Match {
   [Signal]
   public delegate void TurnStartedEventHandler(
-    int playerId,
-    string playerName,
+    string teamName,
     bool isPerspectivePlayer,
     TaskBarrier barrier
   );
@@ -91,13 +90,13 @@ public partial class Match {
   private void DispatchSignal(IEvent @event, TaskBarrier barrier) {
     switch (@event) {
       case TurnStartedEvent e:
-        var player = MatchEngine.Match.Players[e.PlayerId];
-        EmitSignal(SignalName.TurnStarted, player.Id.Value, player.Name, player.Id == PerspectivePlayerId, barrier);
+        var player = e.Team.Players.Values.First();
+        EmitSignal(SignalName.TurnStarted, e.Team.Name, player.Id == PerspectivePlayerId, barrier);
         break;
       case CardsDrawnEvent e:
         EmitSignal(
           SignalName.CardsDrawn,
-          e.PlayerId.Value,
+          e.Player.Id.ToString(),
           new Godot.Collections.Array<string>(e.CardInstanceIds.Select(x => x.ToString())),
           barrier
         );

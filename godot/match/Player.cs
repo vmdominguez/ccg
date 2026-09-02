@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Cards;
-using vmd.ccg.Core.Match;
 
 [GlobalClass]
 [Tool]
@@ -17,7 +16,7 @@ public partial class Player : Node3D {
   private readonly TestCardRepository _repo = new();
 
   private Core.Match.Player _player;
-  public Core.Match.Player CorePlayer {
+  public Core.Match.Player State {
     get => _player;
     set {
       _player = value;
@@ -95,7 +94,7 @@ public partial class Player : Node3D {
   }
 
   internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds, TaskBarrier barrier) {
-    if (new PlayerId(playerId) != CorePlayer.Id) {
+    if (playerId != State.Id) {
       return;
     }
 
@@ -164,7 +163,7 @@ public partial class Player : Node3D {
       return;
     }
 
-    Badge.Set("value", _player.Health);
+    Badge.Set("value", 0);
 
     await ToSignal(
       RenderingServer.Singleton,

@@ -20,17 +20,20 @@ public static class MatchDebug {
     return cards;
   }
 
-  public static MatchEngine CreateMatchEngine(int cardCount = 10) {
-    return new MatchEngine(
-      new Core.Match.Match(
-        new Core.Match.Player(new PlayerId(0), "player 1", GenerateTestCards(cardCount)),
-        new Core.Match.Player(new PlayerId(1), "player 2", GenerateTestCards(cardCount))
+  public static Core.Match.Match CreateMatchEngine(int cardCount = 10)
+    => new(
+      new Team(
+        "Team 1",
+        new Core.Match.Player(0, "player 1", GenerateTestCards(cardCount))
+      ),
+      new Team(
+        "Team 2",
+        new Core.Match.Player(1, "player 2", GenerateTestCards(cardCount))
       )
     );
-  }
 
-  public static Task<MatchEngine> LoadPreviewMatch(CancellationToken token = default) {
+  public static Task<Core.Match.Match> LoadPreviewMatch(CancellationToken token = default) {
     var bytes = FileAccess.GetFileAsBytes("res://testdata/match-started.msgpack");
-    return MessagePackMatchEngineSerializer.Deserialize(bytes, new TestCardRepository(), token);
+    return MessagePackMatchSerializer.Deserialize(bytes, new TestCardRepository(), token);
   }
 }

@@ -1,4 +1,3 @@
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
 namespace vmd.ccg.Core.Test;
@@ -29,8 +28,8 @@ public class FixtureGeneratorTest {
       Assert.True(File.Exists(msgpackPath));
       Assert.NotEqual("stale-json", generatedJson);
       Assert.NotEqual([0x00, 0x01, 0x02], generatedMessagePack);
-      Assert.Contains("\n  \"Match\": {", generatedJson);
-      Assert.Contains("\n    \"Players\": [", generatedJson);
+      Assert.Contains("\n  \"Teams\": [", generatedJson);
+      Assert.Contains("\n      \"Players\": [", generatedJson);
       Assert.Contains(TestUtils.FixtureTestCardIds.ElementAt(0), generatedJson);
       Assert.Contains(TestUtils.FixtureTestCardIds.ElementAt(TestUtils.FixtureTestCardIds.Count / 2), generatedJson);
       Assert.NotEmpty(generatedMessagePack);
@@ -42,8 +41,8 @@ public class FixtureGeneratorTest {
     }
   }
 
-  public static async Task<MatchEngine> GenerateMatchStartedFixtureForTest() {
-    var matchEngine = TestUtils.CreateMatchEngine(5);
+  public static async Task<Core.Match.Match> GenerateMatchStartedFixtureForTest() {
+    var matchEngine = TestUtils.CreateMatch(5);
     await matchEngine.ExecuteCommand(new StartMatchCommand());
     return matchEngine;
   }
