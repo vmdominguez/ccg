@@ -1,4 +1,5 @@
 @tool
+class_name CardFace
 extends Control
 
 @onready var name_label: Label = $NamePlate/MarginContainer/Name

@@ -2,7 +2,7 @@
 class_name CardRenderer
 extends Node
 
-@export var face: Control:
+@export var face: CardFace:
 	set(value):
 		face = value
 		if is_node_ready():

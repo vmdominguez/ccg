@@ -11,6 +11,12 @@ badge_ui = NodePath("CardBadge")
 property = "BaseCost"
 metadata/_custom_type_script = "uid://cmislj2wlppor"
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ra8q"]
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [node name="Card2D" type="Control" unique_id=764178915 node_paths=PackedStringArray("face")]
 layout_mode = 3
 anchors_preset = 15
@@ -21,7 +27,7 @@ offset_bottom = 752.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_l0qdg")
-face = NodePath("MarginContainer/CardFace")
+face = NodePath("MarginContainer/Panel/CardFace")
 badge_bindings = Array[ExtResource("2_8c2np")]([SubResource("Resource_8c2np")])
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=58948140]
@@ -36,8 +42,13 @@ theme_override_constants/margin_top = 50
 theme_override_constants/margin_right = 50
 theme_override_constants/margin_bottom = 50
 
-[node name="CardFace" parent="MarginContainer" unique_id=37884673 instance=ExtResource("2_lviyt")]
+[node name="Panel" type="Panel" parent="MarginContainer" unique_id=82249408]
+clip_children = 1
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4ra8q")
+
+[node name="CardFace" parent="MarginContainer/Panel" unique_id=37884673 instance=ExtResource("2_lviyt")]
+layout_mode = 0
 
 [node name="CardBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
 layout_mode = 1
