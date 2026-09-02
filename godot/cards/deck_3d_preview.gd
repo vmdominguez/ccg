@@ -5,7 +5,7 @@ extends Node3D
 @export var card_count_value: Label
 @export var card_count_slider: HSlider
 
-@onready var instance: Deck = $Deck
+@onready var instance: Deck3D = $Deck
 
 var max_card_count := 50:
 	set(value):

@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://c1md1412uiblo"]
 
-[ext_resource type="Script" uid="uid://b0mpqt72frt8t" path="res://match/Player.cs" id="1_gd175"]
-[ext_resource type="Script" uid="uid://b60a5p3saifx7" path="res://match/hand.gd" id="2_omd3a"]
-[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck.gd" id="3_p4j2d"]
+[ext_resource type="Script" uid="uid://b0mpqt72frt8t" path="res://match/Player3D.cs" id="1_gd175"]
+[ext_resource type="Script" uid="uid://b60a5p3saifx7" path="res://match/hand_3d.gd" id="2_omd3a"]
+[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck_3d.gd" id="3_p4j2d"]
 [ext_resource type="PackedScene" uid="uid://cqmi8nny4rf4x" path="res://badge.tscn" id="4_ri4m1"]
 [ext_resource type="Texture2D" uid="uid://dpdbpatm7vgcw" path="res://art/img/player-badge-bg.png" id="5_ri4m1"]
 [ext_resource type="Texture2D" uid="uid://c20qrv26p8xes" path="res://art/icons/icon-heart.svg" id="6_aa7ds"]
 
-[node name="Player" type="Node3D" unique_id=1989668435]
+[node name="Player3D" type="Node3D" unique_id=1989668435]
 script = ExtResource("1_gd175")
 
 [node name="Layout" type="Node3D" parent="." unique_id=629338329]

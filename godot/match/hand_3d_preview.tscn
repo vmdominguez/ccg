@@ -1,16 +1,14 @@
 [gd_scene format=3 uid="uid://cw6ywwvetyjfi"]
 
-[ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_preview.gd" id="1_0md65"]
-[ext_resource type="PackedScene" uid="uid://cw04yo4og1tix" path="res://cards/card_3d.tscn" id="2_bm0ew"]
+[ext_resource type="Script" uid="uid://bmuq3xjh6yoqe" path="res://match/hand_3d_preview.gd" id="1_0md65"]
 [ext_resource type="PackedScene" uid="uid://cn4sm3mnro8en" path="res://art/glb/card.glb" id="5_bm0ew"]
-[ext_resource type="Script" uid="uid://b60a5p3saifx7" path="res://match/hand.gd" id="5_nchax"]
+[ext_resource type="Script" uid="uid://b60a5p3saifx7" path="res://match/hand_3d.gd" id="5_nchax"]
 
 [sub_resource type="Theme" id="Theme_v0340"]
 default_font_size = 32
 
-[node name="HandPreview" type="Node3D" unique_id=1296239792]
+[node name="HandPreview3D" type="Node3D" unique_id=1296239792]
 script = ExtResource("1_0md65")
-card_scene = ExtResource("2_bm0ew")
 
 [node name="Cards" type="Marker3D" parent="." unique_id=1661388978]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 4.3125715, 0, -1.8661205)

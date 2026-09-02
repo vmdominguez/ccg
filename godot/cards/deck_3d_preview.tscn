@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ct0idh5nogq3h"]
 
-[ext_resource type="Script" uid="uid://dp8c45150i3cv" path="res://cards/deck_preview.gd" id="1_uhqln"]
-[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck.gd" id="2_ag5t8"]
+[ext_resource type="Script" uid="uid://dp8c45150i3cv" path="res://cards/deck_3d_preview.gd" id="1_uhqln"]
+[ext_resource type="Script" uid="uid://dctbunro5wj8i" path="res://cards/deck_3d.gd" id="2_ag5t8"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_r7te8"]
 size = Vector3(3, 0.001, 3)
@@ -12,7 +12,7 @@ size = Vector3(3, 0.001, 3)
 [sub_resource type="Theme" id="Theme_jy751"]
 default_font_size = 24
 
-[node name="DeckPreview" type="Node3D" unique_id=827460222 node_paths=PackedStringArray("max_card_count_value", "max_card_count_slider", "card_count_value", "card_count_slider")]
+[node name="DeckPreview3D" type="Node3D" unique_id=827460222 node_paths=PackedStringArray("max_card_count_value", "max_card_count_slider", "card_count_value", "card_count_slider")]
 script = ExtResource("1_uhqln")
 max_card_count_value = NodePath("UI/MarginContainer/VBoxContainer/MaxCardCountContainer/MaxCardCountValue")
 max_card_count_slider = NodePath("UI/MarginContainer/VBoxContainer/MaxCardCountContainer/MaxCardCountSlider")

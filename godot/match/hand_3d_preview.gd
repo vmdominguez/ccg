@@ -1,7 +1,7 @@
 @tool
 extends Node3D
 
-@onready var hand: Hand = $Hand
+@onready var hand: Hand3D = $Hand
 @onready var cards: Node3D = $Cards
 
 @export var max_width := 8.0:

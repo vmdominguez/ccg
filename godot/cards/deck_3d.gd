@@ -1,5 +1,5 @@
 @tool
-class_name Deck
+class_name Deck3D
 extends Node3D
 
 var multimesh: MultiMesh:

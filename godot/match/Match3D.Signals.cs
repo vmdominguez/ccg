@@ -6,7 +6,7 @@ using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Match;
 
-public partial class Match {
+public partial class Match3D {
   [Signal]
   public delegate void TurnStartedEventHandler(
     string teamName,

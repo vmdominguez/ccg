@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bahsegcb8i5x4"]
 
-[ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match.cs" id="1_is1rr"]
+[ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match3D.cs" id="1_is1rr"]
 [ext_resource type="Shader" uid="uid://bdwvauff8fsbc" path="res://shaders/cel.gdshader" id="1_k8j4r"]
 [ext_resource type="Texture2D" uid="uid://dtrjfyxkdp6ib" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_base_color.jpg" id="2_is1rr"]
 [ext_resource type="Texture2D" uid="uid://cb4k1pe7tnmml" path="res://materials/textures/polligon_brick_reclaimed_running_7787/polligon_brick_reclaimed_running_7787_ao.jpg" id="3_fy4bm"]
@@ -58,7 +58,7 @@ size = Vector2(30, 20)
 [sub_resource type="Theme" id="Theme_is1rr"]
 default_font = ExtResource("7_fy4bm")
 
-[node name="Match" type="Node3D" unique_id=1481305537]
+[node name="Match3D" type="Node3D" unique_id=1481305537]
 script = ExtResource("1_is1rr")
 PlayerInset = 0.55
 BadgePosition = Vector3(0, 0, -3)

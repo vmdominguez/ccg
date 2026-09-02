@@ -1,5 +1,5 @@
 @tool
-class_name Hand
+class_name Hand3D
 extends Node3D
 
 signal card_added(card: Card3D)

@@ -10,13 +10,13 @@ using vmd.ccg.Cards;
 
 [GlobalClass]
 [Tool]
-public partial class Player : Node3D {
+public partial class Player3D : Node3D {
   private readonly CancellationTokenSource _cts = new();
   private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_3d.tscn");
   private readonly TestCardRepository _repo = new();
 
   private Core.Match.Player _player;
-  public Core.Match.Player State {
+  public Core.Match.Player Player {
     get => _player;
     set {
       _player = value;
@@ -94,7 +94,7 @@ public partial class Player : Node3D {
   }
 
   internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds, TaskBarrier barrier) {
-    if (playerId != State.Id) {
+    if (playerId != Player.Id) {
       return;
     }
 
