@@ -19,13 +19,9 @@ corner_radius_bottom_left = 10
 
 [node name="Card2D" type="Control" unique_id=764178915 node_paths=PackedStringArray("face")]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -152.0
-offset_bottom = 752.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 0
+offset_right = 250.0
+offset_bottom = 350.0
 script = ExtResource("1_l0qdg")
 face = NodePath("MarginContainer/Panel/CardFace")
 badge_bindings = Array[ExtResource("2_8c2np")]([SubResource("Resource_8c2np")])
@@ -37,10 +33,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 50
-theme_override_constants/margin_top = 50
-theme_override_constants/margin_right = 50
-theme_override_constants/margin_bottom = 50
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_top = 13
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 13
 
 [node name="Panel" type="Panel" parent="MarginContainer" unique_id=82249408]
 clip_children = 1
@@ -48,14 +44,25 @@ layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_4ra8q")
 
 [node name="CardFace" parent="MarginContainer/Panel" unique_id=37884673 instance=ExtResource("2_lviyt")]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+max_name_font_size = 18
 
 [node name="CardBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
+custom_minimum_size = Vector2(47.5, 50)
 layout_mode = 1
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_right = 190.0
-offset_bottom = 200.0
+offset_right = 47.5
+offset_bottom = 50.0
 grow_horizontal = 1
 grow_vertical = 1
+margin = 5
+font_size = 24

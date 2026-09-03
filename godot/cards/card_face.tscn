@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card-art.jpg" id="3_32man"]
 [ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="4_furl3"]
 [ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="5_j2mdy"]
-[ext_resource type="Script" uid="uid://c5y6tek1p40f5" path="res://cards/card_name_plate.gd" id="6_j2mdy"]
+[ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="5_ut2wp"]
 [ext_resource type="Script" uid="uid://bei08xax12mrt" path="res://cards/card_name_label.gd" id="8_3134d"]
 
 [sub_resource type="Theme" id="Theme_r7te8"]
@@ -63,57 +63,75 @@ texture = ExtResource("2_2uj8k")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Art" type="TextureRect" parent="." unique_id=2058465664]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 720.0
-grow_horizontal = 2
-texture = ExtResource("3_32man")
-expand_mode = 3
-stretch_mode = 6
-
-[node name="NamePlate" type="NinePatchRect" parent="." unique_id=1445576588]
-self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
-custom_minimum_size = Vector2(2, 150)
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 0.558
-anchor_right = 0.5
-anchor_bottom = 0.558
-offset_left = -150.0
-offset_right = 150.0
-offset_bottom = -0.4000244
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("4_furl3")
-patch_margin_left = 150
-patch_margin_right = 150
-axis_stretch_horizontal = 1
-script = ExtResource("6_j2mdy")
-
-[node name="MarginContainer" type="MarginContainer" parent="NamePlate" unique_id=176028984]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1351726633]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="VBoxContainer" unique_id=508554057]
+layout_mode = 2
+ratio = 1.25
+stretch_mode = 0
+alignment_vertical = 0
+
+[node name="Art" type="TextureRect" parent="VBoxContainer/AspectRatioContainer" unique_id=2058465664]
+layout_mode = 2
+texture = ExtResource("3_32man")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NamePlate" type="Control" parent="VBoxContainer/AspectRatioContainer/Art" unique_id=27594125]
+custom_minimum_size = Vector2(0, 83.07692)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -41.53846
+offset_bottom = 41.53846
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("5_ut2wp")
+
+[node name="CenterContainer" type="CenterContainer" parent="VBoxContainer/AspectRatioContainer/Art/NamePlate" unique_id=707893947]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundSpray" type="NinePatchRect" parent="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" unique_id=115269202]
+self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
+custom_minimum_size = Vector2(692, 121)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("4_furl3")
+patch_margin_left = 75
+patch_margin_right = 75
+axis_stretch_horizontal = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" unique_id=176028984]
+layout_mode = 2
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 30
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
 theme_override_constants/margin_bottom = 20
 
-[node name="Name" type="Label" parent="NamePlate/MarginContainer" unique_id=1412840258 node_paths=PackedStringArray("root_control")]
+[node name="Name" type="Label" parent="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" unique_id=1412840258]
 layout_mode = 2
 size_flags_vertical = 1
 theme = SubResource("Theme_r7te8")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 40
 text = "San Antonio no Bushi"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("8_3134d")
-root_control = NodePath("../../..")
+max_font_size = null
+minimum_margin_x = null
+minimum_margin_y = null
 
-[connection signal="minimum_size_changed" from="NamePlate/MarginContainer/Name" to="NamePlate" method="_on_name_minimum_size_changed"]
+[connection signal="resized" from="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" to="VBoxContainer/AspectRatioContainer/Art/NamePlate" method="_on_margin_container_resized"]

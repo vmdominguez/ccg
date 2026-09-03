@@ -1,18 +1,11 @@
 @tool
-extends NinePatchRect
+class_name CardNamePlate
+extends Control
 
-@onready var margin = $MarginContainer
+@export var height_ratio := 150.0 / 900.0
+@onready var background_spray: NinePatchRect = $CenterContainer/BackgroundSpray
+@onready var margin_container: MarginContainer = $CenterContainer/MarginContainer
 
-func _ready():
-	update_width()
-
-func update_width():
-	if not (is_inside_tree() and is_instance_valid(margin)):
-		return
-	
-	var available_width = get_viewport_rect().size.x
-	custom_minimum_size.x = min(margin.get_combined_minimum_size().x, available_width)
-
-
-func _on_name_minimum_size_changed() -> void:
-	update_width()
+func _on_margin_container_resized() -> void:
+	if is_instance_valid(background_spray) and is_instance_valid(margin_container):
+		background_spray.custom_minimum_size = margin_container.get_combined_minimum_size()
