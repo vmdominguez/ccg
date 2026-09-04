@@ -41,15 +41,15 @@ public partial class Hand2D : Control {
   /// <summary>
   /// Instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
-  private List<Control> AddCards(IEnumerable<CardData> cardData, bool preview = false) {
-    List<Control> cards = [];
+  private List<Card2D> AddCards(IEnumerable<CardData> cardData, bool preview = false) {
+    List<Card2D> cards = [];
 
     foreach (var data in cardData) {
-      var card = _cardScene.Instantiate<Control>();
+      var card = _cardScene.Instantiate<Card2D>();
       if (preview) {
         card.Owner = null;
       }
-      card.Set("card_data", data);
+      card.CardData = data;
       card.PivotOffsetRatio = new Vector2(0, 0.5f);
 
       // position the node outside the visible viewport rect
@@ -67,7 +67,7 @@ public partial class Hand2D : Control {
   /// <summary>
   /// Clears existing cards and then instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
-  private List<Control> SetCards(IEnumerable<CardData> cardData, bool preview) {
+  private List<Card2D> SetCards(IEnumerable<CardData> cardData, bool preview) {
     ClearCards();
     return AddCards(cardData, preview);
   }
