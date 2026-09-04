@@ -11,6 +11,11 @@ namespace vmd.ccg.Match;
 [GlobalClass]
 public partial class Hand2D : Control {
   private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_2d.tscn");
+  private const double PositionTweenDuration = 0.43;
+  private const double RotationTweenDuration = 0.30;
+  private const float HoveredCardScale = 1.5f;
+  private const float HoverPositionOffset = 150f;
+  private const float MoveAwayPositionOffset = 50f;
 
   public override void _Ready() {
     if (Engine.IsEditorHint()) {
@@ -25,8 +30,10 @@ public partial class Hand2D : Control {
   /// </summary>
   /// <returns>The <see cref="Tween"/> used to position the hand when adding the card.</returns>
   public Tween AddCard(CardData cardDefinition) {
-    AddCards([cardDefinition]);
-    return ArrangeCardsAnimated();
+    var cards = AddCards([cardDefinition]);
+    AttachListeners(cards);
+    var tween = ArrangeCardsAnimated();
+    return tween;
   }
 
   /// <summary>
@@ -45,19 +52,25 @@ public partial class Hand2D : Control {
     List<Card2D> cards = [];
 
     foreach (var data in cardData) {
-      var card = _cardScene.Instantiate<Card2D>();
+      // create a slot control with a "base" transform so that cards can animate
+      // independently and then return to this base transform
+      var slot = new Control();
       if (preview) {
-        card.Owner = null;
+        slot.Owner = null;
       }
+      slot.PivotOffsetRatio = new Vector2(0.5f, 0.5f);
+
+      var card = _cardScene.Instantiate<Card2D>();
       card.CardData = data;
-      card.PivotOffsetRatio = new Vector2(0, 0.5f);
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
       var startPosition = GetGlobalTransformWithCanvas().AffineInverse() * screenStartPosition;
-      card.Position = new Vector2(startPosition.X, 0);
+      slot.Size = card.Size;
+      slot.Position = new Vector2(startPosition.X, 0);
 
-      AddChild(card);
+      slot.AddChild(card);
+      AddChild(slot);
       cards.Add(card);
     }
 
@@ -66,14 +79,17 @@ public partial class Hand2D : Control {
 
   /// <summary>
   /// Clears existing cards and then instantiates and adds cards to the hand (<b>not</b> animated).
+  /// Event listeners are attached to the created cards.
   /// </summary>
   private List<Card2D> SetCards(IEnumerable<CardData> cardData, bool preview) {
     ClearCards();
-    return AddCards(cardData, preview);
+    var cards = AddCards(cardData, preview);
+    AttachListeners(cards);
+    return cards;
   }
 
   private IEnumerable<(Control, Transform)> GetCardLayout() {
-    var cards = GetChildren().OfType<Control>();
+    var cardSlots = GetChildren().OfType<Control>();
     var transforms = Layout.LayoutHorizontal(
       new LayoutConstraints(
         AvailableWidth: Size.X,
@@ -81,11 +97,11 @@ public partial class Hand2D : Control {
         Arc: (float)Math.PI / 4,
         Radius: Size.X
       ),
-      cards.Select(card => card.Size.X)
+      cardSlots.Select(pivot => pivot.Size.X)
     );
 
-    for (var i = 0; i < cards.Count() && i < transforms.Length; i++) {
-      yield return (cards.ElementAt(i), transforms[i]);
+    for (var i = 0; i < cardSlots.Count() && i < transforms.Length; i++) {
+      yield return (cardSlots.ElementAt(i), transforms[i]);
     }
   }
 
@@ -93,24 +109,107 @@ public partial class Hand2D : Control {
   /// Arranges the cards in the hand (<b>not</b> animated).
   /// </summary>
   private void ArrangeCards() {
-    foreach (var (card, transform) in GetCardLayout()) {
-      card.Position = new Vector2(transform.Position.X, transform.Position.Y);
-      card.Rotation = transform.Rotation;
-      card.ZIndex = transform.ZIndex;
+    foreach (var (slot, transform) in GetCardLayout()) {
+      slot.Position = new Vector2(transform.Position.X, transform.Position.Y);
+      slot.Rotation = transform.Rotation;
+      slot.ZIndex = 0;
+      var card = slot.GetChild<Card2D>(0);
+      card.Position = Vector2.Zero;
+      card.Rotation = 0;
     }
   }
 
+  private Card2D _hoveredCard;
+  private Tween _layoutTween;
+
   private Tween ArrangeCardsAnimated() {
+    _layoutTween?.Kill();
     var tween = CreateTween();
+    _layoutTween = tween;
 
-    foreach (var (card, transform) in GetCardLayout()) {
-      card.PivotOffset = card.Size / 2;
-      card.ZIndex = transform.ZIndex;
+    var layout = GetCardLayout().ToList();
+    var hoveredIndex = _hoveredCard is null
+      ? -1
+      : layout.FindIndex(entry => entry.Item1.GetChild<Card2D>(0) == _hoveredCard);
 
-      tween.Parallel().TweenProperty(card, "position", new Vector2(transform.Position.X, transform.Position.Y), .5);
-      tween.Parallel().TweenProperty(card, "rotation", transform.Rotation, .5);
+    for (var index = 0; index < layout.Count; index++) {
+      var (slot, transform) = layout[index];
+      var card = slot.GetChild<Card2D>(0);
+      var targetPosition = new Vector2(transform.Position.X, transform.Position.Y);
+      var targetRotation = transform.Rotation;
+      var targetZIndex = 0;
+
+      if (_hoveredCard is not null) {
+        if (card == _hoveredCard) {
+          targetPosition.Y -= HoverPositionOffset;
+          targetRotation = 0;
+          targetZIndex = 1;
+        }
+        else if (index < hoveredIndex) {
+          targetPosition.X -= MoveAwayPositionOffset;
+        }
+        else {
+          targetPosition.X += MoveAwayPositionOffset;
+        }
+      }
+
+      slot.ZIndex = targetZIndex;
+      tween.Parallel().TweenProperty(slot, "position", targetPosition, PositionTweenDuration)
+        .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+      tween.Parallel().TweenProperty(slot, "rotation", targetRotation, RotationTweenDuration)
+        .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+      tween.Parallel().TweenProperty(card, "scale", _hoveredCard == card ? Vector2.One * HoveredCardScale : Vector2.One, PositionTweenDuration)
+        .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+      tween.Parallel().TweenProperty(card, "position", Vector2.Zero, PositionTweenDuration)
+        .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+      tween.Parallel().TweenProperty(card, "rotation", 0.0f, RotationTweenDuration)
+        .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
     }
 
     return tween;
+  }
+
+  private void OnCardHovered(Card2D card) {
+    if (_hoveredCard == card) {
+      return;
+    }
+
+    _hoveredCard = card;
+    ApplyImmediateHoverTransform(card);
+    ArrangeCardsAnimated();
+  }
+
+  private void OnCardUnhovered(Card2D card) {
+    if (_hoveredCard != card) {
+      return;
+    }
+
+    _hoveredCard = null;
+    ArrangeCardsAnimated();
+  }
+
+  private void ApplyImmediateHoverTransform(Card2D card) {
+    foreach (var (pivot, transform) in GetCardLayout()) {
+      if (pivot.GetChild<Card2D>(0) != card) {
+        continue;
+      }
+
+      pivot.Position = new Vector2(transform.Position.X, transform.Position.Y - HoverPositionOffset);
+      pivot.Rotation = 0;
+      pivot.ZIndex = 1;
+      card.Position = Vector2.Zero;
+      card.Rotation = 0;
+      card.Scale = Vector2.One * HoveredCardScale;
+      return;
+    }
+  }
+
+  private void AttachListeners(IEnumerable<Card2D> cards) {
+    foreach (var card in cards) {
+      // using Connect to get automatic disconnection,
+      // see https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html#no-automatic-disconnection-a-custom-signal
+      card.Connect(Card2D.SignalName.Hovered, Callable.From<Card2D>(OnCardHovered));
+      card.Connect(Card2D.SignalName.Unhovered, Callable.From<Card2D>(OnCardUnhovered));
+    }
   }
 }

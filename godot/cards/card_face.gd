@@ -17,10 +17,14 @@ extends Control
 
 func _ready() -> void:
 	name_label.max_font_size = max_name_font_size
+	_update_name_label()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
-		if card_data:
-			name_label.set_and_fit_text(size.x, card_data.Name)
-		else:
-			name_label.set_and_fit_text(size.x)
+	if what == NOTIFICATION_RESIZED and is_instance_valid(name_label):
+		_update_name_label()
+
+func _update_name_label() -> void:
+	if card_data:
+		name_label.set_and_fit_text(size.x, card_data.Name)
+	else:
+		name_label.set_and_fit_text(size.x)
