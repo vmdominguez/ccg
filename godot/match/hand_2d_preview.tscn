@@ -16,7 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 220
+theme_override_constants/margin_bottom = 100
 
 [node name="Hand2D" parent="HandLayer/MarginContainer" unique_id=672744652 instance=ExtResource("1_32w2p")]
 layout_mode = 2

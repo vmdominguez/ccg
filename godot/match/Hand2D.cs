@@ -50,6 +50,7 @@ public partial class Hand2D : Control {
         card.Owner = null;
       }
       card.Set("card_data", data);
+      card.PivotOffsetRatio = new Vector2(0, 0.5f);
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
@@ -71,18 +72,20 @@ public partial class Hand2D : Control {
     return AddCards(cardData, preview);
   }
 
-  private IEnumerable<(Control, Vector2, int)> GetCardLayout() {
+  private IEnumerable<(Control, Transform)> GetCardLayout() {
     var cards = GetChildren().OfType<Control>();
     var transforms = Layout.LayoutHorizontal(
-      new LayoutConstraints(Size.X),
-      cards.Select(n => n.Size.X)
+      new LayoutConstraints(
+        AvailableWidth: Size.X,
+        MinOverlapRatio: .3f,
+        Arc: (float)Math.PI / 4,
+        Radius: Size.X
+      ),
+      cards.Select(card => card.Size.X)
     );
 
     for (var i = 0; i < cards.Count() && i < transforms.Length; i++) {
-      var card = cards.ElementAt(i);
-      var transform = transforms[i];
-
-      yield return (card, new Vector2(transform.Position.X, card.Position.Y), transform.ZIndex);
+      yield return (cards.ElementAt(i), transforms[i]);
     }
   }
 
@@ -90,19 +93,22 @@ public partial class Hand2D : Control {
   /// Arranges the cards in the hand (<b>not</b> animated).
   /// </summary>
   private void ArrangeCards() {
-    foreach (var (card, newPosition, newZIndex) in GetCardLayout()) {
-      card.Position = newPosition;
-      card.ZIndex = newZIndex;
+    foreach (var (card, transform) in GetCardLayout()) {
+      card.Position = new Vector2(transform.Position.X, transform.Position.Y);
+      card.Rotation = transform.Rotation;
+      card.ZIndex = transform.ZIndex;
     }
   }
 
   private Tween ArrangeCardsAnimated() {
     var tween = CreateTween();
 
-    foreach (var (card, newPosition, newZIndex) in GetCardLayout()) {
-      card.ZIndex = newZIndex;
+    foreach (var (card, transform) in GetCardLayout()) {
+      card.PivotOffset = card.Size / 2;
+      card.ZIndex = transform.ZIndex;
 
-      tween.Parallel().TweenProperty(card, "position", newPosition, .5);
+      tween.Parallel().TweenProperty(card, "position", new Vector2(transform.Position.X, transform.Position.Y), .5);
+      tween.Parallel().TweenProperty(card, "rotation", transform.Rotation, .5);
     }
 
     return tween;

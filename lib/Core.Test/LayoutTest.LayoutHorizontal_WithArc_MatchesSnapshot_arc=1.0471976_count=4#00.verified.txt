@@ -1,0 +1,7 @@
+﻿{
+  Width: 1148,
+  Height: 517,
+  HorizontalResolution: 96.0,
+  VerticalResolution: 96.0,
+  ResolutionUnits: PixelsPerInch
+}
