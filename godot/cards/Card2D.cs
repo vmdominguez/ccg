@@ -5,6 +5,13 @@ namespace vmd.ccg.Cards;
 [Tool]
 [GlobalClass]
 public partial class Card2D : Control {
+  private static readonly PackedScene _scene = GD.Load<PackedScene>("res://cards/card_2d.tscn");
+
+  public static Card2D From(CardData cardData) {
+    var card = _scene.Instantiate<Card2D>();
+    card.CardData = cardData;
+    return card;
+  }
 
   [Signal] public delegate void HoveredEventHandler(Card2D card);
   [Signal] public delegate void UnhoveredEventHandler(Card2D card);

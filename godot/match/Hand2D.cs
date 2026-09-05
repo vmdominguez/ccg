@@ -10,7 +10,6 @@ namespace vmd.ccg.Match;
 [Tool]
 [GlobalClass]
 public partial class Hand2D : Control {
-  private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_2d.tscn");
   private const double PositionTweenDuration = 0.43;
   private const double RotationTweenDuration = 0.30;
   private const float HoveredCardScale = 1.5f;
@@ -60,8 +59,7 @@ public partial class Hand2D : Control {
       }
       slot.PivotOffsetRatio = new Vector2(0.5f, 0.5f);
 
-      var card = _cardScene.Instantiate<Card2D>();
-      card.CardData = data;
+      var card = Card2D.From(data);
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
