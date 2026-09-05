@@ -14,15 +14,26 @@ metadata/_custom_type_script = "uid://cajd6pu6in5a7"
 
 [sub_resource type="Resource" id="Resource_mihup"]
 script = ExtResource("3_pawsq")
-Face = NodePath("Panel/CardFace")
+Face = NodePath("CardFacePanel/CardFace")
 BadgeBindings = [SubResource("Resource_4ra8q")]
 metadata/_custom_type_script = "uid://0m4pwp1ibvke"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7te8"]
+resource_local_to_scene = true
+draw_center = false
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ra8q"]
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(1, 1, 1, 1)
+shadow_size = 1
 
 [node name="Card2D" type="Control" unique_id=764178915]
 layout_mode = 3
@@ -32,8 +43,17 @@ offset_bottom = 350.0
 script = ExtResource("1_v1b4m")
 CardRenderer = SubResource("Resource_mihup")
 
-[node name="Panel" type="Panel" parent="." unique_id=82249408]
-clip_children = 1
+[node name="GlowPanel" type="Panel" parent="." unique_id=172763375]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_r7te8")
+
+[node name="CardFacePanel" type="Panel" parent="." unique_id=82249408]
+clip_children = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,7 +63,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_4ra8q")
 
-[node name="CardFace" parent="Panel" unique_id=37884673 instance=ExtResource("2_lviyt")]
+[node name="CardFace" parent="CardFacePanel" unique_id=37884673 instance=ExtResource("2_lviyt")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

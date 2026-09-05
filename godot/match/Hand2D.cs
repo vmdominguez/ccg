@@ -21,9 +21,25 @@ public partial class Hand2D : Control {
       SetCards(MatchDebug.GenerateTestCards(2).Select(CardData.From), true);
     }
 
+    UpdateCardGlowStates();
     ArrangeCards();
   }
 
+  private int _playerAp = 0;
+  public int PlayerAP {
+    get => _playerAp;
+    set {
+      _playerAp = value;
+      if (IsNodeReady()) {
+        UpdateCardGlowStates();
+      }
+    }
+  }
+
+  private IEnumerable<Control> GetCardSlots() => GetChildren().OfType<Control>();
+  private IEnumerable<Card2D> GetCards() => GetCardSlots().Select(s => s.GetChild<Card2D>(0));
+
+  #region Add/Remove Cards
   /// <summary>
   /// Instantiates and adds a card with the given <see cref="CardData"/> to the hand.
   /// </summary>
@@ -60,6 +76,7 @@ public partial class Hand2D : Control {
       slot.PivotOffsetRatio = new Vector2(0.5f, 0.5f);
 
       var card = Card2D.From(data);
+      card.Glow = data.CurrentCost <= PlayerAP;
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
@@ -85,9 +102,11 @@ public partial class Hand2D : Control {
     AttachListeners(cards);
     return cards;
   }
+  #endregion
 
+  #region Layout
   private IEnumerable<(Control, Transform)> GetCardLayout() {
-    var cardSlots = GetChildren().OfType<Control>();
+    var cardSlots = GetCardSlots();
     var transforms = Layout.LayoutHorizontal(
       new LayoutConstraints(
         AvailableWidth: Size.X,
@@ -201,6 +220,7 @@ public partial class Hand2D : Control {
       return;
     }
   }
+  #endregion
 
   private void AttachListeners(IEnumerable<Card2D> cards) {
     foreach (var card in cards) {
@@ -208,6 +228,12 @@ public partial class Hand2D : Control {
       // see https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html#no-automatic-disconnection-a-custom-signal
       card.Connect(Card2D.SignalName.Hovered, Callable.From<Card2D>(OnCardHovered));
       card.Connect(Card2D.SignalName.Unhovered, Callable.From<Card2D>(OnCardUnhovered));
+    }
+  }
+
+  private void UpdateCardGlowStates() {
+    foreach (var card in GetCards()) {
+      card.Glow = card.CardData.CurrentCost <= PlayerAP;
     }
   }
 }
