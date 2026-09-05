@@ -5,7 +5,6 @@ namespace vmd.ccg.Cards;
 [Tool]
 [GlobalClass]
 public partial class Card2D : Control {
-  private Node CardRenderer => GetNode("CardRenderer");
 
   [Signal] public delegate void HoveredEventHandler(Card2D card);
   [Signal] public delegate void UnhoveredEventHandler(Card2D card);
@@ -16,16 +15,21 @@ public partial class Card2D : Control {
     get => _cardData;
     set {
       _cardData = value;
-      if (IsInstanceValid(CardRenderer)) {
-        CardRenderer.Set("card_data", value);
-      }
+      CardRenderer?.UpdateCardControls(this, value);
+    }
+  }
+  private CardRenderer _cardRenderer;
+  [Export]
+  public CardRenderer CardRenderer {
+    get => _cardRenderer;
+    set {
+      _cardRenderer = value;
+      value?.UpdateCardControls(this, CardData);
     }
   }
 
   public override void _Ready() {
-    if (IsInstanceValid(CardRenderer)) {
-      CardRenderer.Set("card_data", CardData);
-    }
+    CardRenderer?.UpdateCardControls(this, CardData);
   }
 
   private void OnHitboxMouseEntered() {

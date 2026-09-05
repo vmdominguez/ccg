@@ -1,16 +1,22 @@
 [gd_scene format=3 uid="uid://dfqs2erhce3s7"]
 
-[ext_resource type="Script" uid="uid://dhvwsj0abq47a" path="res://cards/card_renderer.gd" id="1_l0qdg"]
 [ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card2D.cs" id="1_v1b4m"]
-[ext_resource type="Script" uid="uid://cmislj2wlppor" path="res://cards/badge_binding.gd" id="2_8c2np"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
+[ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
+[ext_resource type="Script" uid="uid://0m4pwp1ibvke" path="res://cards/CardRenderer.cs" id="3_pawsq"]
 
-[sub_resource type="Resource" id="Resource_r7te8"]
-script = ExtResource("2_8c2np")
-badge_ui = NodePath("../CostBadge")
-property = "BaseCost"
-metadata/_custom_type_script = "uid://cmislj2wlppor"
+[sub_resource type="Resource" id="Resource_4ra8q"]
+script = ExtResource("2_v1b4m")
+Badge = NodePath("CostBadge")
+CardDataProperty = "BaseCost"
+metadata/_custom_type_script = "uid://cajd6pu6in5a7"
+
+[sub_resource type="Resource" id="Resource_mihup"]
+script = ExtResource("3_pawsq")
+Face = NodePath("Panel/CardFace")
+BadgeBindings = [SubResource("Resource_4ra8q")]
+metadata/_custom_type_script = "uid://0m4pwp1ibvke"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ra8q"]
 corner_radius_top_left = 10
@@ -24,11 +30,7 @@ anchors_preset = 0
 offset_right = 250.0
 offset_bottom = 350.0
 script = ExtResource("1_v1b4m")
-
-[node name="CardRenderer" type="Node" parent="." unique_id=2103730240 node_paths=PackedStringArray("face")]
-script = ExtResource("1_l0qdg")
-face = NodePath("../Panel/CardFace")
-badge_bindings = Array[ExtResource("2_8c2np")]([SubResource("Resource_r7te8")])
+CardRenderer = SubResource("Resource_mihup")
 
 [node name="Panel" type="Panel" parent="." unique_id=82249408]
 clip_children = 1

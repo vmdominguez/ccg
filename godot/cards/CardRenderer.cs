@@ -1,0 +1,23 @@
+using Godot;
+
+namespace vmd.ccg.Cards;
+
+[Tool]
+[GlobalClass]
+public partial class CardRenderer : Resource {
+  [Export] public NodePath Face { get; set; }
+  [Export] public BadgeBinding[] BadgeBindings { get; set; }
+
+  public virtual void UpdateCardControls(Node card, CardData cardData) {
+    if (cardData is null) {
+      return;
+    }
+
+    var face = card.GetNodeOrNull<Control>(Face);
+    face?.Set("card_data", cardData);
+    foreach (var binding in BadgeBindings) {
+      var badge = card.GetNode(binding.Badge);
+      badge.Set("value", (int)cardData.Get(binding.CardDataProperty));
+    }
+  }
+}

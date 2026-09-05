@@ -1,0 +1,10 @@
+using Godot;
+
+namespace vmd.ccg;
+
+[Tool]
+[GlobalClass]
+public partial class BadgeBinding : Resource {
+  [Export] public NodePath Badge { get; set; }
+  [Export] public string CardDataProperty { get; set; }
+}
