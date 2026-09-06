@@ -18,7 +18,7 @@ public partial class Hand2D : Control {
 
   public override void _Ready() {
     if (Engine.IsEditorHint()) {
-      SetCards(MatchDebug.GenerateTestCards(2).Select(CardData.From), true);
+      SetCards(MatchDebug.GenerateTestCardInstances(2).Select(CardData.From), true);
     }
 
     UpdateCardGlowStates();

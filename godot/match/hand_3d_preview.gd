@@ -44,7 +44,7 @@ func _add_card(delay = false) -> void:
 	else:
 		card_data = CardData.new()
 		card_data.Name = "Card %s" % (card_count + 1)
-		card_data.BaseCost = card_count
+		card_data.CurrentCost = card_count
 	card_count += 1
 
 	var card := _card_scene.instantiate() as Card3D
@@ -55,7 +55,7 @@ func _add_card(delay = false) -> void:
 	if delay:
 		await get_tree().create_timer(0.3).timeout
 	hand.add_card(card)
-	
+
 
 func _update_preview() -> void:
 	for i in range(test_cards.size()):

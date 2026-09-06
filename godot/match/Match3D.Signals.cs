@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using vmd.ccg.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Events;
 
@@ -16,7 +17,7 @@ public partial class Match3D {
   [Signal]
   public delegate void CardsDrawnEventHandler(
     int playerId,
-    Godot.Collections.Array<string> cardInstanceIds,
+    Godot.Collections.Array<CardData> cardData,
     TaskBarrier barrier
   );
 
@@ -97,7 +98,7 @@ public partial class Match3D {
         EmitSignal(
           SignalName.CardsDrawn,
           e.Player.Id.ToString(),
-          new Godot.Collections.Array<string>(e.CardInstanceIds.Select(x => x.ToString())),
+          new Godot.Collections.Array<CardData>(e.Cards.Select(CardData.From)),
           barrier
         );
         break;

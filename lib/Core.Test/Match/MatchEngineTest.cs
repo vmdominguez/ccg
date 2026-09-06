@@ -20,7 +20,7 @@ public class MatchEngineTest {
         .BeOfType<CardsDrawnEvent>()
         .Which.Should().Satisfy<CardsDrawnEvent>(evt => {
           evt.Player.Should().Be(player);
-          evt.CardInstanceIds.Should().HaveCount(3);
+          evt.Cards.Should().HaveCount(3);
         });
     }
 

@@ -1,9 +1,7 @@
 namespace vmd.ccg.Match;
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Cards;
@@ -11,9 +9,7 @@ using vmd.ccg.Cards;
 [GlobalClass]
 [Tool]
 public partial class Player3D : Node3D {
-  private readonly CancellationTokenSource _cts = new();
   private readonly PackedScene _cardScene = GD.Load<PackedScene>("res://cards/card_3d.tscn");
-  private readonly TestCardRepository _repo = new();
 
   private Core.Match.Player _player;
   public Core.Match.Player Player {
@@ -89,20 +85,14 @@ public partial class Player3D : Node3D {
     Update();
   }
 
-  public override void _ExitTree() {
-    _cts.Cancel();
-  }
-
-  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<string> cardInstanceIds, TaskBarrier barrier) {
+  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<CardData> cardData, TaskBarrier barrier) {
     if (playerId != Player.Id) {
       return;
     }
 
-    var cardNodes = await Task.WhenAll(cardInstanceIds.Select(async id => {
+    var cardNodes = await Task.WhenAll(cardData.Select(async data => {
       var card = _cardScene.Instantiate<Node3D>();
-      card.Name = $"Card_{id}";
-      var cardDefinition = await _repo.Get(Guid.Parse(id), _cts.Token);
-      card.Set("card_data", CardData.From(cardDefinition));
+      card.Set("card_data", data);
       Cards.AddChild(card);
       return card;
     }));

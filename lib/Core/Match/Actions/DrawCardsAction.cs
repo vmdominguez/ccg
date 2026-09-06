@@ -6,12 +6,12 @@ namespace vmd.ccg.Core.Match.Actions;
 /// <param name="Count">The number of cards to draw</param>
 internal sealed record DrawCardsAction(Player Player, int Count) : IAction {
   public void Resolve(IResolutionContext context) {
-    List<ICardDefinition> drawnCards = [];
+    List<CardInstance> drawnCards = [];
 
     // draw until done or no cards remaining
     while (Player.DeckCount > 0 && drawnCards.Count < Count) {
       drawnCards.Add(Player.Draw());
     }
-    context.PublishEvent(new CardsDrawnEvent(Player, drawnCards.Select(c => c.Id)));
+    context.PublishEvent(new CardsDrawnEvent(Player, drawnCards));
   }
 }

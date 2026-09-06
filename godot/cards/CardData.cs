@@ -1,21 +1,21 @@
 namespace vmd.ccg.Cards;
 
 using Godot;
-using vmd.ccg.Core;
+using vmd.ccg.Core.Match;
 
 /// <summary>
 /// <see cref="Resource"/> for rendering cards.
 /// </summary>
+[Tool]
 [GlobalClass]
 public partial class CardData : Resource {
   [Export] public string Name { get; set; }
-  [Export] public int BaseCost { get; set; }
-  public int CurrentCost => BaseCost;
+  [Export] public int CurrentCost { get; set; }
 
-  public static CardData From(ICardDefinition definition) {
+  public static CardData From(CardInstance cardInstance) {
     return new CardData() {
-      Name = definition.Name,
-      BaseCost = definition.BaseCost,
+      Name = cardInstance.Definition.Name,
+      CurrentCost = cardInstance.CurrentCost,
     };
   }
 }

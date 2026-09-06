@@ -15,11 +15,11 @@ public class Player(int id, string name, IEnumerable<ICardDefinition> initialCar
   /// The current amount of AP player has.
   /// </summary>
   public int AP { get; internal set; }
-  private readonly List<ICardDefinition> _hand = [];
+  private readonly List<CardInstance> _hand = [];
   /// <summary>
   /// The player's current hand.
   /// </summary>
-  public IReadOnlyList<ICardDefinition> Hand => _hand;
+  public IReadOnlyList<CardInstance> Hand => _hand;
   internal IReadOnlyList<Guid> InitialCardIds => [.. initialCards.Select(c => c.Id)];
   /// <summary>
   /// The player's remaining unplayed cards.
@@ -33,12 +33,13 @@ public class Player(int id, string name, IEnumerable<ICardDefinition> initialCar
   /// <returns>The drawn card.</returns>
   /// <exception cref="InvalidOperationException" />
 
-  internal ICardDefinition Draw() {
+  internal CardInstance Draw() {
     if (deck.Count == 0) {
       throw new InvalidOperationException("Deck is empty");
     }
-    var card = deck.Pop();
-    _hand.Add(card);
-    return card;
+    var cardDefinition = deck.Pop();
+    var cardInstance = new CardInstance(cardDefinition);
+    _hand.Add(cardInstance);
+    return cardInstance;
   }
 }

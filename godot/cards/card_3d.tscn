@@ -11,7 +11,7 @@
 [sub_resource type="Resource" id="Resource_o6nm0"]
 script = ExtResource("2_conr1")
 Badge = NodePath("UI/CostBadgeViewport/CostBadge")
-CardDataProperty = "BaseCost"
+CardDataProperty = "CurrentCost"
 metadata/_custom_type_script = "uid://cajd6pu6in5a7"
 
 [sub_resource type="Resource" id="Resource_uyt0n"]

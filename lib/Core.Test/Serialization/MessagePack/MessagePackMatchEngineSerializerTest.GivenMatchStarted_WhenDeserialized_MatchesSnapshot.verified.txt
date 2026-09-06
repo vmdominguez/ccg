@@ -10,18 +10,30 @@
           Hand: [
             {
               Id: Guid_1,
-              Name: Card 5,
-              BaseCost: 5
-            },
-            {
-              Id: Guid_2,
-              Name: Card 4,
-              BaseCost: 4
+              Definition: {
+                Id: Guid_2,
+                Name: Card 5,
+                BaseCost: 5
+              },
+              CurrentCost: 5
             },
             {
               Id: Guid_3,
-              Name: Card 3,
-              BaseCost: 3
+              Definition: {
+                Id: Guid_4,
+                Name: Card 4,
+                BaseCost: 4
+              },
+              CurrentCost: 4
+            },
+            {
+              Id: Guid_5,
+              Definition: {
+                Id: Guid_6,
+                Name: Card 3,
+                BaseCost: 3
+              },
+              CurrentCost: 3
             }
           ],
           DeckCount: 2
@@ -37,19 +49,31 @@
           StartAP: 5,
           Hand: [
             {
-              Id: Guid_4,
-              Name: Card 10,
-              BaseCost: 10
+              Id: Guid_7,
+              Definition: {
+                Id: Guid_8,
+                Name: Card 10,
+                BaseCost: 10
+              },
+              CurrentCost: 10
             },
             {
-              Id: Guid_5,
-              Name: Card 9,
-              BaseCost: 9
+              Id: Guid_9,
+              Definition: {
+                Id: Guid_10,
+                Name: Card 9,
+                BaseCost: 9
+              },
+              CurrentCost: 9
             },
             {
-              Id: Guid_6,
-              Name: Card 8,
-              BaseCost: 8
+              Id: Guid_11,
+              Definition: {
+                Id: Guid_12,
+                Name: Card 8,
+                BaseCost: 8
+              },
+              CurrentCost: 8
             }
           ],
           DeckCount: 2
@@ -67,18 +91,30 @@
         Hand: [
           {
             Id: Guid_1,
-            Name: Card 5,
-            BaseCost: 5
-          },
-          {
-            Id: Guid_2,
-            Name: Card 4,
-            BaseCost: 4
+            Definition: {
+              Id: Guid_2,
+              Name: Card 5,
+              BaseCost: 5
+            },
+            CurrentCost: 5
           },
           {
             Id: Guid_3,
-            Name: Card 3,
-            BaseCost: 3
+            Definition: {
+              Id: Guid_4,
+              Name: Card 4,
+              BaseCost: 4
+            },
+            CurrentCost: 4
+          },
+          {
+            Id: Guid_5,
+            Definition: {
+              Id: Guid_6,
+              Name: Card 3,
+              BaseCost: 3
+            },
+            CurrentCost: 3
           }
         ],
         DeckCount: 2
@@ -92,19 +128,31 @@
       StartAP: 5,
       Hand: [
         {
-          Id: Guid_4,
-          Name: Card 10,
-          BaseCost: 10
+          Id: Guid_7,
+          Definition: {
+            Id: Guid_8,
+            Name: Card 10,
+            BaseCost: 10
+          },
+          CurrentCost: 10
         },
         {
-          Id: Guid_5,
-          Name: Card 9,
-          BaseCost: 9
+          Id: Guid_9,
+          Definition: {
+            Id: Guid_10,
+            Name: Card 9,
+            BaseCost: 9
+          },
+          CurrentCost: 9
         },
         {
-          Id: Guid_6,
-          Name: Card 8,
-          BaseCost: 8
+          Id: Guid_11,
+          Definition: {
+            Id: Guid_12,
+            Name: Card 8,
+            BaseCost: 8
+          },
+          CurrentCost: 8
         }
       ],
       DeckCount: 2
@@ -116,18 +164,30 @@
       Hand: [
         {
           Id: Guid_1,
-          Name: Card 5,
-          BaseCost: 5
-        },
-        {
-          Id: Guid_2,
-          Name: Card 4,
-          BaseCost: 4
+          Definition: {
+            Id: Guid_2,
+            Name: Card 5,
+            BaseCost: 5
+          },
+          CurrentCost: 5
         },
         {
           Id: Guid_3,
-          Name: Card 3,
-          BaseCost: 3
+          Definition: {
+            Id: Guid_4,
+            Name: Card 4,
+            BaseCost: 4
+          },
+          CurrentCost: 4
+        },
+        {
+          Id: Guid_5,
+          Definition: {
+            Id: Guid_6,
+            Name: Card 3,
+            BaseCost: 3
+          },
+          CurrentCost: 3
         }
       ],
       DeckCount: 2
@@ -151,26 +211,62 @@
             Hand: [
               {
                 Id: Guid_1,
-                Name: Card 5,
-                BaseCost: 5
-              },
-              {
-                Id: Guid_2,
-                Name: Card 4,
-                BaseCost: 4
+                Definition: {
+                  Id: Guid_2,
+                  Name: Card 5,
+                  BaseCost: 5
+                },
+                CurrentCost: 5
               },
               {
                 Id: Guid_3,
-                Name: Card 3,
-                BaseCost: 3
+                Definition: {
+                  Id: Guid_4,
+                  Name: Card 4,
+                  BaseCost: 4
+                },
+                CurrentCost: 4
+              },
+              {
+                Id: Guid_5,
+                Definition: {
+                  Id: Guid_6,
+                  Name: Card 3,
+                  BaseCost: 3
+                },
+                CurrentCost: 3
               }
             ],
             DeckCount: 2
           },
-          CardInstanceIds: [
-            Guid_1,
-            Guid_2,
-            Guid_3
+          Cards: [
+            {
+              Id: Guid_1,
+              Definition: {
+                Id: Guid_2,
+                Name: Card 5,
+                BaseCost: 5
+              },
+              CurrentCost: 5
+            },
+            {
+              Id: Guid_3,
+              Definition: {
+                Id: Guid_4,
+                Name: Card 4,
+                BaseCost: 4
+              },
+              CurrentCost: 4
+            },
+            {
+              Id: Guid_5,
+              Definition: {
+                Id: Guid_6,
+                Name: Card 3,
+                BaseCost: 3
+              },
+              CurrentCost: 3
+            }
           ],
           Description: player 1 drew 3 cards
         },
@@ -181,27 +277,63 @@
             StartAP: 5,
             Hand: [
               {
-                Id: Guid_4,
-                Name: Card 10,
-                BaseCost: 10
+                Id: Guid_7,
+                Definition: {
+                  Id: Guid_8,
+                  Name: Card 10,
+                  BaseCost: 10
+                },
+                CurrentCost: 10
               },
               {
-                Id: Guid_5,
-                Name: Card 9,
-                BaseCost: 9
+                Id: Guid_9,
+                Definition: {
+                  Id: Guid_10,
+                  Name: Card 9,
+                  BaseCost: 9
+                },
+                CurrentCost: 9
               },
               {
-                Id: Guid_6,
-                Name: Card 8,
-                BaseCost: 8
+                Id: Guid_11,
+                Definition: {
+                  Id: Guid_12,
+                  Name: Card 8,
+                  BaseCost: 8
+                },
+                CurrentCost: 8
               }
             ],
             DeckCount: 2
           },
-          CardInstanceIds: [
-            Guid_4,
-            Guid_5,
-            Guid_6
+          Cards: [
+            {
+              Id: Guid_7,
+              Definition: {
+                Id: Guid_8,
+                Name: Card 10,
+                BaseCost: 10
+              },
+              CurrentCost: 10
+            },
+            {
+              Id: Guid_9,
+              Definition: {
+                Id: Guid_10,
+                Name: Card 9,
+                BaseCost: 9
+              },
+              CurrentCost: 9
+            },
+            {
+              Id: Guid_11,
+              Definition: {
+                Id: Guid_12,
+                Name: Card 8,
+                BaseCost: 8
+              },
+              CurrentCost: 8
+            }
           ],
           Description: player 2 drew 3 cards
         },
@@ -216,18 +348,30 @@
                 Hand: [
                   {
                     Id: Guid_1,
-                    Name: Card 5,
-                    BaseCost: 5
-                  },
-                  {
-                    Id: Guid_2,
-                    Name: Card 4,
-                    BaseCost: 4
+                    Definition: {
+                      Id: Guid_2,
+                      Name: Card 5,
+                      BaseCost: 5
+                    },
+                    CurrentCost: 5
                   },
                   {
                     Id: Guid_3,
-                    Name: Card 3,
-                    BaseCost: 3
+                    Definition: {
+                      Id: Guid_4,
+                      Name: Card 4,
+                      BaseCost: 4
+                    },
+                    CurrentCost: 4
+                  },
+                  {
+                    Id: Guid_5,
+                    Definition: {
+                      Id: Guid_6,
+                      Name: Card 3,
+                      BaseCost: 3
+                    },
+                    CurrentCost: 3
                   }
                 ],
                 DeckCount: 2

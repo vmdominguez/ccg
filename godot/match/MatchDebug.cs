@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -12,7 +13,7 @@ namespace vmd.ccg.Match;
 public static class MatchDebug {
   static readonly Random rnd = new();
 
-  public static List<TestCardDefinition> GenerateTestCards(int count) {
+  public static List<TestCardDefinition> GenerateTestCardDefinitions(int count) {
     List<TestCardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
       cards.Add(new TestCardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
@@ -20,15 +21,18 @@ public static class MatchDebug {
     return cards;
   }
 
+  public static IEnumerable<CardInstance> GenerateTestCardInstances(int count)
+    => GenerateTestCardDefinitions(count).Select(definition => new CardInstance(definition));
+
   public static Core.Match.Match CreateMatchEngine(int cardCount = 10)
     => new(
       new Team(
         "Team 1",
-        new Core.Match.Player(0, "player 1", GenerateTestCards(cardCount))
+        new Core.Match.Player(0, "player 1", GenerateTestCardDefinitions(cardCount))
       ),
       new Team(
         "Team 2",
-        new Core.Match.Player(1, "player 2", GenerateTestCards(cardCount))
+        new Core.Match.Player(1, "player 2", GenerateTestCardDefinitions(cardCount))
       )
     );
 

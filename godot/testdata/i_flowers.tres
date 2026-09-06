@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_ironm")
 Name = "iFlowers"
-BaseCost = 2
+CurrentCost = 2
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"

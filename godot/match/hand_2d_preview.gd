@@ -16,10 +16,10 @@ func _add_card() -> void:
 	else:
 		card_data = CardData.new()
 		card_data.Name = "Card %s" % (card_count + 1)
-		card_data.BaseCost = card_count
+		card_data.CurrentCost = card_count
 	var card_index := card_count
 	card_count += 1
-	
+
 	var tween := hand.AddCard(card_data)
 	tween.finished.connect(
 		func():
@@ -36,14 +36,14 @@ var player_ap := 0:
 		player_ap = value
 		if is_instance_valid(player_ap_label):
 			player_ap_label.text = str(value)
-		
+
 		if value == 0:
 			if is_instance_valid(decrement_player_ap_button):
 				decrement_player_ap_button.disabled = true
 		else:
 			if is_instance_valid(decrement_player_ap_button):
 				decrement_player_ap_button.disabled = false
-		
+
 		if is_instance_valid(hand):
 			hand.PlayerAP = player_ap
 

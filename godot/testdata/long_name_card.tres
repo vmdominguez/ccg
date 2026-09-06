@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_q8o7o")
 Name = "This Card Has A Really Long Name"
-BaseCost = 99
+CurrentCost = 99
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
