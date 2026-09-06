@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://dtg67ht045n4f"]
 
 [ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/CardData.cs" id="1_ironm"]
+[ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://art/img/card_art/i-flowers.jpg" id="1_qsbm8"]
 
 [resource]
 script = ExtResource("1_ironm")
 Name = "iFlowers"
+Art = ExtResource("1_qsbm8")
 CurrentCost = 2
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"

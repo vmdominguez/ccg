@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://bx1r7yqj5up77" path="res://art/img/card-info-bg.png" id="1_5rdtk"]
 [ext_resource type="Script" uid="uid://iemipoftf2qg" path="res://cards/card_face.gd" id="1_furl3"]
 [ext_resource type="Texture2D" uid="uid://bfl0skr1tmn3b" path="res://art/img/whitewashed_brick_ao_4k.png" id="2_2uj8k"]
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card-art.jpg" id="3_32man"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/samurai-no-bushi.jpg" id="3_32man"]
 [ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="4_furl3"]
 [ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="5_j2mdy"]
 [ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="5_ut2wp"]
@@ -130,8 +130,5 @@ text = "San Antonio no Bushi"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("8_3134d")
-max_font_size = null
-minimum_margin_x = null
-minimum_margin_y = null
 
 [connection signal="resized" from="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" to="VBoxContainer/AspectRatioContainer/Art/NamePlate" method="_on_margin_container_resized"]

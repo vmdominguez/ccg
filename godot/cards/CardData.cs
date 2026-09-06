@@ -10,11 +10,13 @@ using vmd.ccg.Core.Match;
 [GlobalClass]
 public partial class CardData : Resource {
   [Export] public string Name { get; set; }
+  [Export] public Texture2D Art { get; set; }
   [Export] public int CurrentCost { get; set; }
 
   public static CardData From(CardInstance cardInstance) {
     return new CardData() {
       Name = cardInstance.Definition.Name,
+      Art = TestCardRepository.GetRandomCardArt(),
       CurrentCost = cardInstance.CurrentCost,
     };
   }

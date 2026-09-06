@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://mxm6www3nxlg"]
 
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/samurai-no-bushi.jpg" id="1_k52ys"]
 [ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/CardData.cs" id="1_xpqea"]
 
 [resource]
 script = ExtResource("1_xpqea")
 Name = "Samurai no Bushi"
+Art = ExtResource("1_k52ys")
 CurrentCost = 1
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
