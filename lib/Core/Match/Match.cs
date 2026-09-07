@@ -53,20 +53,16 @@ public class Match {
     if (!Started && command is not StartMatchCommand) {
       throw new InvalidOperationException("Match has not been started.");
     }
+    if (command is not IExecutableCommand) {
+      throw new NotSupportedException($"Command {command.GetType().Name} (id {command.Id}) is not supported");
+    }
 
-    var entry = command switch {
-      StartMatchCommand cmd => ExecuteCommand(cmd),
-      _ => throw new NotSupportedException($"Command type {command.GetType().Name} is not supported."),
-    };
+    var actions = ((IExecutableCommand)command).ProduceActions(this);
+    var events = ActionEngine.Resolve(this, actions);
+    var entry = new MatchLogEntry(command, events);
 
     _log.Add(entry);
     CommandExecuted?.Invoke(this, entry);
     return entry;
-  }
-  private MatchLogEntry ExecuteCommand(StartMatchCommand command) {
-    return new MatchLogEntry(
-      command,
-      ActionEngine.Resolve(this, [new StartMatchAction()])
-    );
   }
 }

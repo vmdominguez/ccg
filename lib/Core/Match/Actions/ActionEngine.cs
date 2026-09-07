@@ -21,7 +21,7 @@ internal static class ActionEngine {
     }
   }
 
-  public static IEnumerable<IEvent> Resolve(Match match, params IAction[] actions) {
+  public static IEnumerable<IEvent> Resolve(Match match, IEnumerable<IAction> actions) {
     Queue<IAction> queue = new(actions);
     List<IEvent> events = [];
 
