@@ -9,28 +9,26 @@ using vmd.ccg.Core;
 namespace vmd.ccg.Cards;
 
 
-public record TestCardDefinition(Guid Id, string Name, int BaseCost) : ICardDefinition { }
-
 /// <summary>
 /// A <see cref="IReadOnlyCardRepository"/> implementation that generates cards.
 /// </summary>
 [GlobalClass]
 public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
-  protected internal readonly Dictionary<Guid, ICardDefinition> cards = [];
+  protected internal readonly Dictionary<Guid, CardDefinition> cards = [];
 
-  public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) {
-    if (cards.TryGetValue(id, out ICardDefinition value)) {
+  public ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default) {
+    if (cards.TryGetValue(id, out CardDefinition value)) {
       return ValueTask.FromResult(value);
     }
 
-    var card = new TestCardDefinition(
+    var card = new CardDefinition(
       id,
       $"Card {cards.Count + 1}",
       Random.Shared.Next(1, 5)
     );
     cards[id] = card;
 
-    return ValueTask.FromResult<ICardDefinition>(card);
+    return ValueTask.FromResult<CardDefinition>(card);
   }
 
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) {

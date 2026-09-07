@@ -3,8 +3,6 @@ namespace vmd.ccg.Core.Test;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
-public record TestCard(Guid Id, string Name, int BaseCost) : ICardDefinition { }
-
 public static class TestUtils {
   static readonly Random rnd = new();
 
@@ -23,16 +21,16 @@ public static class TestUtils {
   ];
   public static IReadOnlyCollection<string> FixtureTestCardIds => _fixtureTestCardIds;
 
-  public static List<TestCard> GenerateTestCards(int count) {
-    List<TestCard> cards = [];
+  public static List<CardDefinition> GenerateTestCards(int count) {
+    List<CardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new TestCard(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
+      cards.Add(new CardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
     }
     return cards;
   }
 
-  public static IEnumerable<TestCard> GenerateTestCards(IEnumerable<string> ids)
-    => ids.Select((id, index) => new TestCard(Guid.Parse(id), $"Card {index + 1}", index + 1));
+  public static IEnumerable<CardDefinition> GenerateTestCards(IEnumerable<string> ids)
+    => ids.Select((id, index) => new CardDefinition(Guid.Parse(id), $"Card {index + 1}", index + 1));
 
   public static Core.Match.Match CreateMatch(int cardCount = 10)
     => new(
@@ -79,13 +77,13 @@ public static class TestUtils {
 }
 
 public class TestCardRepository(IEnumerable<string> guids) :
-  Dictionary<Guid, ICardDefinition>(
+  Dictionary<Guid, CardDefinition>(
     guids
-      .Select((guid, i) => new TestCard(Guid.Parse(guid), $"Card {i + 1}", i + 1))
-      .ToDictionary(c => c.Id, c => (ICardDefinition)c)
+      .Select((guid, i) => new CardDefinition(Guid.Parse(guid), $"Card {i + 1}", i + 1))
+      .ToDictionary(c => c.Id, c => (CardDefinition)c)
     ),
   IReadOnlyCardRepository {
-  public ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
+  public ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
 
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
 }

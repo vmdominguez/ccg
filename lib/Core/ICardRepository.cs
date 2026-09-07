@@ -1,7 +1,7 @@
 namespace vmd.ccg.Core;
 
 /// <summary>
-/// Interface defining operations for obtaining <see cref="ICardDefinition"/> based on id.
+/// Interface defining operations for obtaining <see cref="CardDefinition"/> based on id.
 /// </summary>
 public interface IReadOnlyCardRepository {
   /// <summary>
@@ -14,9 +14,9 @@ public interface IReadOnlyCardRepository {
   /// Retrieves the card definition corresponding to <paramref name="id"/>.
   /// </summary>
   /// <param name="id">The id of the card definition to retrieve.</param>
-  /// <returns>The <see cref="ICardDefinition"/> with the given id.</returns>
+  /// <returns>The <see cref="CardDefinition"/> with the given id.</returns>
   /// <exception cref="KeyNotFoundException">
   /// Thrown when no value exists for <paramref name="id"/>.
   /// </exception>
-  ValueTask<ICardDefinition> Get(Guid id, CancellationToken ct = default);
+  ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default);
 }

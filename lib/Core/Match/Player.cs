@@ -3,7 +3,7 @@ namespace vmd.ccg.Core.Match;
 /// <summary>
 /// Represents the state of a player within a single match.
 /// </summary>
-public class Player(int id, string name, IEnumerable<ICardDefinition> initialCards, int baseAP = 3) {
+public class Player(int id, string name, IEnumerable<CardDefinition> initialCards, int baseAP = 3) {
   public int Id => id;
   public string Name => name;
   internal int BaseAP { get; } = baseAP;
@@ -24,7 +24,7 @@ public class Player(int id, string name, IEnumerable<ICardDefinition> initialCar
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>
-  internal Stack<ICardDefinition> deck = new(initialCards);
+  internal Stack<CardDefinition> deck = new(initialCards);
   public int DeckCount => deck.Count;
 
   /// <summary>

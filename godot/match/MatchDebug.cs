@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Cards;
+using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.MessagePack;
 
@@ -13,10 +14,10 @@ namespace vmd.ccg.Match;
 public static class MatchDebug {
   static readonly Random rnd = new();
 
-  public static List<TestCardDefinition> GenerateTestCardDefinitions(int count) {
-    List<TestCardDefinition> cards = [];
+  public static List<CardDefinition> GenerateTestCardDefinitions(int count) {
+    List<CardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new TestCardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
+      cards.Add(new CardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
     }
     return cards;
   }
