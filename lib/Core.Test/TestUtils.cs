@@ -1,5 +1,6 @@
 namespace vmd.ccg.Core.Test;
 
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 

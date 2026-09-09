@@ -1,4 +1,4 @@
-namespace vmd.ccg.Core;
+namespace vmd.ccg.Core.Cards;
 
 /// <summary>
 /// Interface defining operations for obtaining <see cref="CardDefinition"/> based on id.

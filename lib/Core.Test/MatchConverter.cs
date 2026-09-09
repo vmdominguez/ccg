@@ -2,6 +2,7 @@ using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Events;
 using System.Collections;
 using System.Reflection;
+using vmd.ccg.Core.Cards;
 
 namespace vmd.ccg.Core.Test;
 

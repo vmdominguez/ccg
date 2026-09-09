@@ -1,4 +1,4 @@
-﻿namespace vmd.ccg.Core;
+﻿namespace vmd.ccg.Core.Cards;
 
 /// <summary>
 /// Represents the definition of a single card.

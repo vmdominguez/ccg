@@ -1,5 +1,6 @@
 using MessagePack;
 using MessagePack.Resolvers;
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Serialization.Commands;
 using vmd.ccg.Core.Serialization.MessagePack.Commands;
 

@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Cards;
-using vmd.ccg.Core;
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.MessagePack;
 

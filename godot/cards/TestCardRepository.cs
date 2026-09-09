@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using vmd.ccg.Core;
+using vmd.ccg.Core.Cards;
 
 namespace vmd.ccg.Cards;
 

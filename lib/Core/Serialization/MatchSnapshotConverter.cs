@@ -1,5 +1,6 @@
 namespace vmd.ccg.Core.Serialization;
 
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.Commands;
 

@@ -1,4 +1,5 @@
 using System.Text;
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Serialization.Json.Commands;
 
 namespace vmd.ccg.Core.Serialization.Json;
