@@ -12,12 +12,10 @@ using vmd.ccg.Core.Serialization.MessagePack;
 namespace vmd.ccg.Match;
 
 public static class MatchDebug {
-  static readonly Random rnd = new();
-
   public static List<CardDefinition> GenerateTestCardDefinitions(int count) {
     List<CardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new CardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
+      cards.Add(new CardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4)));
     }
     return cards;
   }
@@ -29,11 +27,11 @@ public static class MatchDebug {
     => new(
       new Team(
         "Team 1",
-        new Core.Match.Player(0, "player 1", GenerateTestCardDefinitions(cardCount))
+        new Player(0, "player 1", GenerateTestCardDefinitions(cardCount))
       ),
       new Team(
         "Team 2",
-        new Core.Match.Player(1, "player 2", GenerateTestCardDefinitions(cardCount))
+        new Player(1, "player 2", GenerateTestCardDefinitions(cardCount))
       )
     );
 

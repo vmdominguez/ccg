@@ -41,9 +41,9 @@ public class FixtureGeneratorTest {
     }
   }
 
-  public static async Task<Core.Match.Match> GenerateMatchStartedFixtureForTest() {
+  public static Core.Match.Match GenerateMatchStartedFixtureForTest() {
     var matchEngine = TestUtils.CreateMatch(5);
-    await matchEngine.ExecuteCommand(new StartMatchCommand());
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     return matchEngine;
   }
 }

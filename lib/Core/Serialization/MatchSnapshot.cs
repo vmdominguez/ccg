@@ -14,8 +14,7 @@ public record TeamSnapshot(
 
 public record CommandSnapshot(
   string CommandId,
-  int Version,
-  byte[] Payload
+  IDictionary<string, object> Payload
 );
 
 public record MatchSnapshot(

@@ -1,8 +1,6 @@
 using MessagePack;
 using MessagePack.Resolvers;
 using vmd.ccg.Core.Cards;
-using vmd.ccg.Core.Serialization.Commands;
-using vmd.ccg.Core.Serialization.MessagePack.Commands;
 
 namespace vmd.ccg.Core.Serialization.MessagePack;
 
@@ -21,12 +19,9 @@ public sealed class MessagePackMatchSerializer : IMatchSnapshotCodec {
         ]
       )
     );
-  private static readonly CommandConverter commandConverter = new DictionaryCommandConverter([
-    new StartMatchCommandCodec(),
-  ]);
 
   public static byte[] Serialize(Match.Match match) {
-    var dto = MatchSnapshotConverter.ToSnapshot(match, commandConverter);
+    var dto = MatchSnapshotConverter.ToSnapshot(match);
     return ToMessagePack(dto);
   }
 
@@ -36,7 +31,7 @@ public sealed class MessagePackMatchSerializer : IMatchSnapshotCodec {
     CancellationToken ct = default
   ) {
     var dto = FromMessagePack(bytes, ct);
-    return MatchSnapshotConverter.FromSnapshot(dto, repo, commandConverter, ct);
+    return MatchSnapshotConverter.FromSnapshot(dto, repo, ct);
   }
 
   private static byte[] ToMessagePack(MatchSnapshot snapshot)

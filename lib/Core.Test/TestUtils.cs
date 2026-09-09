@@ -72,7 +72,7 @@ public static class TestUtils {
       )
     );
 
-    await matchEngine.ExecuteCommand(new StartMatchCommand());
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     return matchEngine;
   }
 }

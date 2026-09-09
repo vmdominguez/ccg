@@ -97,7 +97,7 @@ public partial class Match3D : Node3D {
     if (Engine.IsEditorHint()) {
       Match = await MatchDebug.LoadPreviewMatch(_cts.Token);
       if (!Match.Started) {
-        await Match.ExecuteCommand(new StartMatchCommand());
+        Match.ExecuteCommand(new StartMatchCommand());
       }
     }
 
@@ -118,7 +118,7 @@ public partial class Match3D : Node3D {
 
     if (!Match.Started) {
       await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
-      await Match.ExecuteCommand(new StartMatchCommand());
+      Match.ExecuteCommand(new StartMatchCommand());
     }
   }
 

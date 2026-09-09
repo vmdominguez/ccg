@@ -49,15 +49,12 @@ public class Match {
   /// the command execution and match state changes.</returns>
   /// <exception cref="NotSupportedException"></exception>
   /// <exception cref="InvalidOperationException"></exception>
-  public async Task<MatchLogEntry> ExecuteCommand(ICommand command) {
+  public MatchLogEntry ExecuteCommand(ICommand command) {
     if (!Started && command is not StartMatchCommand) {
       throw new InvalidOperationException("Match has not been started.");
     }
-    if (command is not IExecutableCommand) {
-      throw new NotSupportedException($"Command {command.GetType().Name} (id {command.Id}) is not supported");
-    }
 
-    var actions = ((IExecutableCommand)command).ProduceActions(this);
+    var actions = command.ProduceActions(this);
     var events = ActionEngine.Resolve(this, actions);
     var entry = new MatchLogEntry(command, events);
 

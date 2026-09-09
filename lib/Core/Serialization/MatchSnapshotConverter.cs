@@ -2,16 +2,21 @@ namespace vmd.ccg.Core.Serialization;
 
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Serialization.Commands;
+using vmd.ccg.Core.Match.Commands;
 
 /// <summary>
 /// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
 /// </summary>
 public static class MatchSnapshotConverter {
-  public static MatchSnapshot ToSnapshot(Match match, CommandConverter commandConverter) => new(
+  private static readonly Dictionary<string, Func<IDictionary<string, object>, ICommand>> _commandRegistry = new() {
+    [StartMatchCommand.CommandId] = StartMatchCommand.FromDictionary,
+  };
+  public static IReadOnlyDictionary<string, Func<IDictionary<string, object>, ICommand>> CommandRegistry => _commandRegistry;
+
+  public static MatchSnapshot ToSnapshot(Match match) => new(
     1,
     match.Teams.Select(ToSnapshot),
-    match.Log.Select(x => ToSnapshot(x, commandConverter))
+    match.Log.Select(ToSnapshot)
   );
 
   public static TeamSnapshot ToSnapshot(Team team) => new(
@@ -26,28 +31,23 @@ public static class MatchSnapshotConverter {
       player.BaseAP
     );
 
-  public static CommandSnapshot ToSnapshot(MatchLogEntry entry, CommandConverter commandConverter)
-    => commandConverter.ToSnapshot(entry.Command);
+  public static CommandSnapshot ToSnapshot(MatchLogEntry entry)
+    => new(entry.Command.Id, entry.Command.ToDictionary());
 
   public static async Task<Match> FromSnapshot(
     MatchSnapshot matchSnapshot,
     IReadOnlyCardRepository repo,
-    CommandConverter commandConverter,
     CancellationToken ct = default
   ) {
-    var match = await FromSnapshot(matchSnapshot, repo, ct);
+    var match = new Match(await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct))));
 
     foreach (var commandDto in matchSnapshot.CommandLog) {
-      var command = commandConverter.FromSnapshot(commandDto);
-      await match.ExecuteCommand(command);
+      var command = FromSnapshot(commandDto);
+      match.ExecuteCommand(command);
     }
 
     return match;
   }
-
-  public static async Task<Match> FromSnapshot(MatchSnapshot matchSmapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
-    await Task.WhenAll(matchSmapshot.Teams.Select(p => FromSnapshot(p, repo, ct)))
-  );
 
   public static async Task<Team> FromSnapshot(TeamSnapshot teamSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
     teamSnapshot.Name,
@@ -67,4 +67,12 @@ public static class MatchSnapshotConverter {
       })),
       playerSnapshot.BaseAP
   );
+
+  public static ICommand FromSnapshot(CommandSnapshot commandSnapshot) {
+    if (!_commandRegistry.TryGetValue(commandSnapshot.CommandId, out var factory)) {
+      throw new InvalidOperationException($"No implementation found for {commandSnapshot.CommandId}");
+    }
+
+    return factory(commandSnapshot.Payload);
+  }
 }

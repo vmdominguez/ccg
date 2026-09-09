@@ -39,13 +39,7 @@
   "CommandLog": [
     {
       "CommandId": "start_match",
-      "Version": 1,
-      "Payload": {
-        "Type": "vmd.ccg.Core.Match.Commands.StartMatchCommand",
-        "Data": {
-          "Id": "start_match"
-        }
-      }
+      "Payload": {}
     }
   ]
 }
