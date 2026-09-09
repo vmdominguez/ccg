@@ -8,6 +8,11 @@ public static class ModuleInitializer {
   public static void Init() {
     DiffTools.UseOrder(DiffTool.DiffEngineViewer);
     VerifierSettings.IgnoreTrailingNewline();
+    VerifierSettings.DontIgnoreEmptyCollections();
+    VerifierSettings.AddExtraSettings(_ =>
+      _.DefaultValueHandling = Argon.DefaultValueHandling.Include
+    );
+    VerifierSettings.RegisterFileConverter<Core.Match.Match>(MatchConverter.Convert);
     VerifyImageSharp.Initialize();
     FixtureGenerator.MaybeRegenerate();
   }

@@ -1,0 +1,149 @@
+using vmd.ccg.Core.Match;
+using vmd.ccg.Core.Match.Events;
+using System.Collections;
+using System.Reflection;
+
+namespace vmd.ccg.Core.Test;
+
+/// <summary>
+/// Static class for converting <see cref="Core.Match.Match"/> into a Verify snapshot-friendly data structure.
+/// The point is to deduplicate domain objects in the snapshot and instead serialize them once and refer to them
+/// by snapshot-local ids everywhere else.
+/// </summary>
+public static class MatchConverter {
+  interface IVerification { string Id { get; } }
+  sealed record CardDefinitionVerification(string Id, CardDefinition Definition) : IVerification;
+  sealed record CardInstanceVerification(string Id, Guid InstanceId, string DefinitionId, int CurrentCost) : IVerification;
+  sealed record PlayerVerification(
+    string Id,
+    int PlayerId,
+    string Name,
+    int AP,
+    IReadOnlyList<string> Deck,
+    IReadOnlyList<CardInstanceVerification> Hand
+  ) : IVerification;
+  sealed record TeamVerification(
+    string Id,
+    string Name,
+    IReadOnlyList<PlayerVerification> Players,
+    int Score
+  ) : IVerification;
+  sealed record MatchLogEntryVerification(
+    string CommandId,
+    IReadOnlyList<EventVerification> Events
+  );
+  sealed record EventVerification(
+    string Type,
+    object Args
+  );
+  sealed record MatchVerification(
+    IReadOnlyList<CardDefinitionVerification> Cards,
+    IReadOnlyList<TeamVerification> Teams,
+    IReadOnlyList<MatchLogEntryVerification> Log,
+    bool Started,
+    int Turn,
+    string CurrentTeam
+  );
+
+  interface IVerificationCollection { string GetId(object domainObject); }
+  /// <summary>
+  /// Data structure tracking domain objects and their snapshot-local ids.
+  /// </summary>
+  /// <typeparam name="TDomain">The type of the domain object.</typeparam>
+  /// <typeparam name="TVerification">The domain object's correspoinding snapshot record type.</typeparam>
+  /// <param name="factory">A function to convert a domain object into its snapshot record.</param>
+  private class VerificationCollection<TDomain, TVerification>(Func<int, TDomain, TVerification> factory)
+    : IVerificationCollection
+    where TDomain : notnull
+    where TVerification : IVerification {
+    private readonly Dictionary<TDomain, TVerification> _map = [];
+
+    public IReadOnlyList<TVerification> Verifications => [.. _map.Values];
+
+    public string GetId(TDomain domainObject) {
+      return Convert(domainObject).Id;
+    }
+
+    string IVerificationCollection.GetId(object domainObject) {
+      return GetId((TDomain)domainObject);
+    }
+
+    public TVerification Convert(TDomain domainObject) {
+      if (_map.TryGetValue(domainObject, out var existingVerification)) {
+        return existingVerification;
+      }
+
+      var verification = factory(_map.Count + 1, domainObject);
+      _map[domainObject] = verification;
+      return verification;
+    }
+  }
+
+  public static ConversionResult Convert(Core.Match.Match match, IReadOnlyDictionary<string, object> _) {
+    VerificationCollection<CardDefinition, CardDefinitionVerification> cardDefinitions
+      = new((i, d) => new CardDefinitionVerification($"Card_{i}", d));
+    VerificationCollection<CardInstance, CardInstanceVerification> cardInstances
+      = new((i, c) => new CardInstanceVerification($"CardInstance_{i}", c.Id, cardDefinitions.GetId(c.Definition), c.CurrentCost));
+    VerificationCollection<Player, PlayerVerification> players
+      = new((i, p) => new PlayerVerification(
+          $"Player_{i}",
+          p.Id,
+          p.Name,
+          p.AP,
+          [.. p.deck.Select(cardDefinitions.GetId)],
+          [.. p.Hand.Select(cardInstances.Convert)]
+        ));
+    VerificationCollection<Team, TeamVerification> teams
+      = new((i, t) => new TeamVerification($"Team_{i}", t.Name, [.. t.Players.Values.Select(players.Convert)], t.Score));
+
+    var collections = new Dictionary<Type, IVerificationCollection> {
+      [typeof(CardDefinition)] = cardDefinitions,
+      [typeof(CardInstance)] = cardInstances,
+      [typeof(Player)] = players,
+      [typeof(Team)] = teams,
+    };
+
+    var teamVerifications = match.Teams.Select(teams.Convert).ToList();
+    var logVerifications = match.Log.Select(entry => new MatchLogEntryVerification(
+      entry.Command.Id,
+      [.. entry.Events.Select(evt => ConvertEvent(evt, collections))]
+    )).ToList();
+
+    return new(
+      info: new MatchVerification(
+        [.. cardDefinitions.Verifications],
+        teamVerifications,
+        logVerifications,
+        match.Started,
+        match.Turn,
+        teams.GetId(match.CurrentTeam)
+      ),
+      targets: []
+    );
+  }
+
+  private static EventVerification ConvertEvent(
+    IEvent evt,
+    IReadOnlyDictionary<Type, IVerificationCollection> collections
+  ) {
+    var args = evt.GetType()
+      .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+      .ToDictionary(property => property.Name, property => ConvertValue(property.GetValue(evt), collections));
+
+    return new EventVerification(evt.GetType().Name, args);
+  }
+
+  private static object? ConvertValue(
+    object? value,
+    IReadOnlyDictionary<Type, IVerificationCollection> collections
+  ) {
+    return value switch {
+      null => null,
+      IEnumerable enumerable when value is not string => enumerable
+        .Cast<object?>()
+        .Select(item => ConvertValue(item, collections))
+        .ToList(),
+      _ => collections.TryGetValue(value.GetType(), out var collection) ? collection.GetId(value) : value,
+    };
+  }
+}

@@ -24,7 +24,7 @@ public class Player(int id, string name, IEnumerable<CardDefinition> initialCard
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>
-  internal Stack<CardDefinition> deck = new(initialCards);
+  internal readonly Stack<CardDefinition> deck = new(initialCards);
   public int DeckCount => deck.Count;
 
   /// <summary>

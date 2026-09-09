@@ -39,7 +39,8 @@
   CommandLog: [
     {
       CommandId: start_match,
-      Version: 1
+      Version: 1,
+      Payload: 
     }
   ]
 }

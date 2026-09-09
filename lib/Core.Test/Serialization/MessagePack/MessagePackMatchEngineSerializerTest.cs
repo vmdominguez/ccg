@@ -30,12 +30,12 @@ public class MessagePackMatchEngineSerializerTest() {
 
     var repo = new TestCardRepository(TestUtils.FixtureTestCardIds);
 
-    var matchSnapshot = await MessagePackMatchSerializer.Deserialize(
+    var match = await MessagePackMatchSerializer.Deserialize(
       bytes,
       repo,
       TestContext.Current.CancellationToken
     );
 
-    await Verify(matchSnapshot);
+    await Verify(match);
   }
 }

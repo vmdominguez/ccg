@@ -1,49 +1,72 @@
 ﻿{
-  Teams: [
+  Cards: [
     {
-      Name: Team 1,
-      Players: {
-        0: {
-          Name: Player 1,
-          StartAP: 4,
-          DeckCount: 3
-        }
+      Id: Card_1,
+      Definition: {
+        Id: Guid_1,
+        Name: Card 1,
+        BaseCost: 1
       }
     },
     {
-      Name: Team 2,
-      Players: {
-        1: {
-          Id: 1,
-          Name: Player 2,
-          StartAP: 3,
-          DeckCount: 3
-        }
+      Id: Card_2,
+      Definition: {
+        Id: Guid_2,
+        Name: Card 2,
+        BaseCost: 2
+      }
+    },
+    {
+      Id: Card_3,
+      Definition: {
+        Id: Guid_3,
+        Name: Card 3,
+        BaseCost: 3
       }
     }
   ],
-  CurrentTeam: {
-    Name: Team 1,
-    Players: {
-      0: {
-        Name: Player 1,
-        StartAP: 4,
-        DeckCount: 3
-      }
-    }
-  },
-  Players: {
-    0: {
-      Name: Player 1,
-      StartAP: 4,
-      DeckCount: 3
+  Teams: [
+    {
+      Id: Team_1,
+      Name: Team 1,
+      Players: [
+        {
+          Id: Player_1,
+          PlayerId: 0,
+          Name: Player 1,
+          AP: 0,
+          Deck: [
+            Card_1,
+            Card_2,
+            Card_1
+          ],
+          Hand: []
+        }
+      ],
+      Score: 0
     },
-    1: {
-      Id: 1,
-      Name: Player 2,
-      StartAP: 3,
-      DeckCount: 3
+    {
+      Id: Team_2,
+      Name: Team 2,
+      Players: [
+        {
+          Id: Player_2,
+          PlayerId: 1,
+          Name: Player 2,
+          AP: 0,
+          Deck: [
+            Card_3,
+            Card_2,
+            Card_1
+          ],
+          Hand: []
+        }
+      ],
+      Score: 0
     }
-  },
-  Started: false
+  ],
+  Log: [],
+  Started: false,
+  Turn: 0,
+  CurrentTeam: Team_1
 }
