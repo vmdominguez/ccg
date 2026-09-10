@@ -5,8 +5,6 @@ using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 
 public static class TestUtils {
-  static readonly Random rnd = new();
-
   // static test ids to use for fixture generation/validation
   private static readonly string[] _fixtureTestCardIds = [
     "b50701a1-f915-4b46-8b35-70621dd861ff",
@@ -20,34 +18,21 @@ public static class TestUtils {
     "fe38de10-a976-4ead-811a-e0d2e9665b06",
     "75df874c-656f-4b7a-ba3f-852ffa162f87",
   ];
-  public static IReadOnlyCollection<string> FixtureTestCardIds => _fixtureTestCardIds;
+  public static IReadOnlyList<string> FixtureTestCardIds => _fixtureTestCardIds;
 
-  public static List<CardDefinition> GenerateTestCards(int count) {
-    List<CardDefinition> cards = [];
-    for (int i = 0; i < count; i++) {
-      cards.Add(new CardDefinition(Guid.NewGuid(), $"Card {i}", rnd.Next(1, 4)));
-    }
-    return cards;
-  }
+  public static IEnumerable<WorkCardDefinition> GenerateTestCards(IEnumerable<Guid> ids)
+    => ids.Select((id, index) => new WorkCardDefinition(id, $"Card {index + 1}", index + 1, new WallVector(2, 2)));
 
-  public static IEnumerable<CardDefinition> GenerateTestCards(IEnumerable<string> ids)
-    => ids.Select((id, index) => new CardDefinition(Guid.Parse(id), $"Card {index + 1}", index + 1));
+  public static IEnumerable<WorkCardDefinition> GenerateTestCards(IEnumerable<string> ids)
+    => GenerateTestCards(ids.Select(Guid.Parse));
 
-  public static Core.Match.Match CreateMatch(int cardCount = 10)
-    => new(
-      new Team(
-        "Team 1",
-        new Player(0, "player 1", GenerateTestCards(cardCount))
-      ),
-      new Team(
-        "Team 2",
-        new Player(1, "player 2", GenerateTestCards(cardCount))
-      )
-    );
+  public static IEnumerable<WorkCardDefinition> GenerateTestCards(int count = 5)
+    => GenerateTestCards(Enumerable.Range(1, count).Select(_ => Guid.NewGuid()));
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-new.json")]
   public static Core.Match.Match CreateNewMatchFixture() =>
     new(
+      new WallVector(5, 5),
       new Team(
         "Team 1",
         new Player(0, "Player 1", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
@@ -60,8 +45,9 @@ public static class TestUtils {
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-started.json")]
   [FixtureGeneration(FixtureSerializerKind.MessagePack, "match-started.msgpack")]
-  public static async Task<Core.Match.Match> CreateMatchStartedFixture() {
-    var matchEngine = new Core.Match.Match(
+  public static Core.Match.Match CreateMatchStartedFixture() {
+    var match = new Core.Match.Match(
+      new WallVector(5, 5),
       new Team(
         "Team 1",
         new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
@@ -72,15 +58,17 @@ public static class TestUtils {
       )
     );
 
-    matchEngine.ExecuteCommand(new StartMatchCommand());
-    return matchEngine;
+    match.ExecuteCommand(new StartMatchCommand());
+    match.ExecuteCommand(new PlayCardCommand(99, 2, new PlayWorkCardArgs(new WallVector(1, 1))));
+
+    return match;
   }
 }
 
 public class TestCardRepository(IEnumerable<string> guids) :
   Dictionary<Guid, CardDefinition>(
     guids
-      .Select((guid, i) => new CardDefinition(Guid.Parse(guid), $"Card {i + 1}", i + 1))
+      .Select((guid, i) => new WorkCardDefinition(Guid.Parse(guid), $"Card {i + 1}", i + 1, new WallVector(2, 2)))
       .ToDictionary(c => c.Id, c => (CardDefinition)c)
     ),
   IReadOnlyCardRepository {

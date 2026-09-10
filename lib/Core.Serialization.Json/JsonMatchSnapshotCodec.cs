@@ -36,10 +36,46 @@ public class JsonMatchSnapshotCodec(Encoding? encoding = null) : IMatchSnapshotC
     }
   }
 
+  private static object ConvertJsonValue(object value) {
+    if (value is not JsonElement element) {
+      return value;
+    }
+
+    return element.ValueKind switch {
+      JsonValueKind.Object => element.EnumerateObject()
+        .ToDictionary(property => property.Name, property => ConvertJsonValue(property.Value)),
+      JsonValueKind.Array => element.EnumerateArray()
+        .Select(item => ConvertJsonValue(item))
+        .ToList(),
+      JsonValueKind.String => element.GetString()!,
+      JsonValueKind.Number when element.TryGetInt32(out var integer) => integer,
+      JsonValueKind.Number when element.TryGetInt64(out var longValue) => longValue,
+      JsonValueKind.Number => element.GetDouble(),
+      JsonValueKind.True => true,
+      JsonValueKind.False => false,
+      JsonValueKind.Null => null!,
+      _ => throw new JsonException($"Unsupported JSON value kind: {element.ValueKind}")
+    };
+  }
+
   public MatchSnapshot Deserialize(ReadOnlySpan<byte> bytes) {
     string json = Encoding.GetString(bytes);
-    return JsonSerializer.Deserialize<MatchSnapshot>(json, options)
+    var snapshot = JsonSerializer.Deserialize<MatchSnapshot>(json, options)
       ?? throw new InvalidOperationException("JSON deserialized as null value");
+
+    var commandLog = snapshot.CommandLog.Select(command =>
+      command with {
+        Payload = command.Payload.Keys.Cast<object?>().OfType<object>().ToDictionary(
+          key => ConvertJsonValue(key),
+          key => {
+            var @value = command.Payload[key];
+            return @value is null ? null : ConvertJsonValue(@value);
+          }
+        )
+      }
+    );
+
+    return snapshot with { CommandLog = commandLog };
   }
 
   public byte[] Serialize(MatchSnapshot snapshot) {

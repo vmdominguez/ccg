@@ -1,207 +1,63 @@
 ﻿{
-  Cards: [
-    {
-      Id: Card_1,
-      Definition: {
-        Id: Guid_1,
-        Name: Card 2,
-        BaseCost: 2
-      }
-    },
-    {
-      Id: Card_2,
-      Definition: {
-        Id: Guid_2,
-        Name: Card 1,
-        BaseCost: 1
-      }
-    },
-    {
-      Id: Card_3,
-      Definition: {
-        Id: Guid_3,
-        Name: Card 5,
-        BaseCost: 5
-      }
-    },
-    {
-      Id: Card_4,
-      Definition: {
-        Id: Guid_4,
-        Name: Card 4,
-        BaseCost: 4
-      }
-    },
-    {
-      Id: Card_5,
-      Definition: {
-        Id: Guid_5,
-        Name: Card 3,
-        BaseCost: 3
-      }
-    },
-    {
-      Id: Card_6,
-      Definition: {
-        Id: Guid_6,
-        Name: Card 7,
-        BaseCost: 7
-      }
-    },
-    {
-      Id: Card_7,
-      Definition: {
-        Id: Guid_7,
-        Name: Card 6,
-        BaseCost: 6
-      }
-    },
-    {
-      Id: Card_8,
-      Definition: {
-        Id: Guid_8,
-        Name: Card 10,
-        BaseCost: 10
-      }
-    },
-    {
-      Id: Card_9,
-      Definition: {
-        Id: Guid_9,
-        Name: Card 9,
-        BaseCost: 9
-      }
-    },
-    {
-      Id: Card_10,
-      Definition: {
-        Id: Guid_10,
-        Name: Card 8,
-        BaseCost: 8
-      }
-    }
-  ],
+  Version: 1,
+  WallSize: {
+    X: 5,
+    Y: 5
+  },
   Teams: [
     {
-      Id: Team_1,
       Name: Team 1,
       Players: [
         {
-          Id: Player_1,
           PlayerId: 99,
           Name: player 1,
-          AP: 0,
-          Deck: [
-            Card_1,
-            Card_2
+          InitialCards: [
+            Guid_1,
+            Guid_2,
+            Guid_3,
+            Guid_4,
+            Guid_5
           ],
-          Hand: [
-            {
-              Id: CardInstance_1,
-              InstanceId: Guid_11,
-              DefinitionId: Card_3,
-              CurrentCost: 5
-            },
-            {
-              Id: CardInstance_2,
-              InstanceId: Guid_12,
-              DefinitionId: Card_4,
-              CurrentCost: 4
-            },
-            {
-              Id: CardInstance_3,
-              InstanceId: Guid_13,
-              DefinitionId: Card_5,
-              CurrentCost: 3
-            }
-          ]
+          BaseAP: 3
         }
-      ],
-      Score: 0
+      ]
     },
     {
-      Id: Team_2,
       Name: Team 2,
       Players: [
         {
-          Id: Player_2,
           PlayerId: 34,
           Name: player 2,
-          AP: 0,
-          Deck: [
-            Card_6,
-            Card_7
+          InitialCards: [
+            Guid_6,
+            Guid_7,
+            Guid_8,
+            Guid_9,
+            Guid_10
           ],
-          Hand: [
-            {
-              Id: CardInstance_4,
-              InstanceId: Guid_14,
-              DefinitionId: Card_8,
-              CurrentCost: 10
-            },
-            {
-              Id: CardInstance_5,
-              InstanceId: Guid_15,
-              DefinitionId: Card_9,
-              CurrentCost: 9
-            },
-            {
-              Id: CardInstance_6,
-              InstanceId: Guid_16,
-              DefinitionId: Card_10,
-              CurrentCost: 8
-            }
-          ]
-        }
-      ],
-      Score: 0
-    }
-  ],
-  Log: [
-    {
-      CommandId: start_match,
-      Events: [
-        {
-          Type: MatchStartedEvent,
-          Args: {
-            Description: Match started
-          }
-        },
-        {
-          Type: CardsDrawnEvent,
-          Args: {
-            Cards: [
-              CardInstance_1,
-              CardInstance_2,
-              CardInstance_3
-            ],
-            Description: player 1 drew 3 cards,
-            Player: Player_1
-          }
-        },
-        {
-          Type: CardsDrawnEvent,
-          Args: {
-            Cards: [
-              CardInstance_4,
-              CardInstance_5,
-              CardInstance_6
-            ],
-            Description: player 2 drew 3 cards,
-            Player: Player_2
-          }
-        },
-        {
-          Type: TurnStartedEvent,
-          Args: {
-            Description: Team 1 started their turn.,
-            Team: Team_1
-          }
+          BaseAP: 5
         }
       ]
     }
   ],
-  Started: true,
-  Turn: 0,
-  CurrentTeam: Team_1
+  CommandLog: [
+    {
+      CommandId: start_match,
+      Payload: {}
+    },
+    {
+      CommandId: play_card,
+      Payload: {
+        playerId: 99,
+        cardIndex: 2,
+        argsId: work,
+        args: {
+          position: {
+            x: 1,
+            y: 1
+          }
+        }
+      }
+    }
+  ]
 }

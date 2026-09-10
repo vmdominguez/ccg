@@ -15,6 +15,7 @@ public class Match {
   internal int CurrentTeamIndex { get; private set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
   public IReadOnlyDictionary<int, Player> Players { get; }
+  public Wall Wall { get; }
   /// <summary>
   /// Indicates whether the match has started.
   /// </summary>
@@ -27,7 +28,7 @@ public class Match {
   public IReadOnlyList<MatchLogEntry> Log => _log;
   public event EventHandler<MatchLogEntry>? CommandExecuted;
 
-  public Match(IEnumerable<Team> teams) {
+  public Match(WallVector wallSize, IEnumerable<Team> teams) {
     if (teams.Count() < 2) {
       throw new ArgumentException($"{nameof(teams)} must have length >= 2", nameof(teams));
     }
@@ -38,8 +39,9 @@ public class Match {
 
     Teams = [.. teams];
     Players = teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
+    Wall = new Wall(wallSize);
   }
-  public Match(params Team[] teams) : this((IEnumerable<Team>)teams) { }
+  public Match(WallVector wallSize, params Team[] teams) : this(wallSize, (IEnumerable<Team>)teams) { }
 
   /// <summary>
   /// Executes the given command against the match.

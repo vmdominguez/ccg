@@ -15,11 +15,9 @@ public class JsonMatchEngineSerializerToJsonTest {
   }
 
   [Fact]
-  public async Task GivenMatchStarted_ToJson_MatchesSnapshot() {
-    var json = Serializer.ToJson(
-      await TestUtils.CreateMatchStartedFixture()
-    );
+  public Task GivenMatchStarted_ToJson_MatchesSnapshot() {
+    var json = Serializer.ToJson(TestUtils.CreateMatchStartedFixture());
 
-    await VerifyJson(json);
+    return VerifyJson(json);
   }
 }

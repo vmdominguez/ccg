@@ -5,11 +5,12 @@ namespace vmd.ccg.Core.Match.Actions;
 internal sealed record StartTurnAction : IAction {
   public void Resolve(IResolutionContext context) {
     context.PublishEvent(new TurnStartedEvent(context.Match.CurrentTeam));
-    // on the first turn, the first team does _not_ draw a card
-    if (context.Match.Turn != 0 || context.Match.CurrentTeamIndex != 0) {
-      foreach (var player in context.Match.CurrentTeam.Players.Values) {
+    foreach (var player in context.Match.CurrentTeam.Players.Values) {
+      // on the first turn, the first team does _not_ draw a card
+      if (context.Match.Turn != 0 || context.Match.CurrentTeamIndex != 0) {
         context.EnqueueAction(new DrawCardsAction(player, 1));
       }
+      context.EnqueueAction(new SetPlayerAPAction(player, player.BaseAP));
     }
   }
 }

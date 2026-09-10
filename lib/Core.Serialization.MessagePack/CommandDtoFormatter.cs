@@ -1,3 +1,4 @@
+using System.Collections;
 using MessagePack;
 using MessagePack.Formatters;
 
@@ -11,7 +12,7 @@ public sealed class CommandDtoFormatter : IMessagePackFormatter<CommandSnapshot?
     }
 
     var commandId = reader.ReadString() ?? throw new InvalidOperationException("CommandDto command ID was null.");
-    var payload = MessagePackSerializer.Deserialize<IDictionary<string, object>>(ref reader, options)
+    var payload = MessagePackSerializer.Deserialize<IDictionary>(ref reader, options)
       ?? throw new InvalidOperationException("Command payload was null.");
 
     return new CommandSnapshot(commandId, payload);

@@ -1,5 +1,9 @@
 ﻿{
   Version: 1,
+  WallSize: {
+    X: 5,
+    Y: 5
+  },
   Teams: [
     {
       Name: Team 1,
@@ -40,6 +44,20 @@
     {
       CommandId: start_match,
       Payload: {}
+    },
+    {
+      CommandId: play_card,
+      Payload: {
+        playerId: 99,
+        cardIndex: 2,
+        argsId: work,
+        args: {
+          position: {
+            x: 1,
+            y: 1
+          }
+        }
+      }
     }
   ]
 }

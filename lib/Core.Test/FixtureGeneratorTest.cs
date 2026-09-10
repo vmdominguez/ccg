@@ -1,5 +1,3 @@
-using vmd.ccg.Core.Match.Commands;
-
 namespace vmd.ccg.Core.Test;
 
 public class FixtureGeneratorTest {
@@ -39,11 +37,5 @@ public class FixtureGeneratorTest {
       Environment.SetEnvironmentVariable("FIXTURE_OUTPUT_DIR", null);
       Directory.Delete(tempDir, recursive: true);
     }
-  }
-
-  public static Core.Match.Match GenerateMatchStartedFixtureForTest() {
-    var matchEngine = TestUtils.CreateMatch(5);
-    matchEngine.ExecuteCommand(new StartMatchCommand());
-    return matchEngine;
   }
 }

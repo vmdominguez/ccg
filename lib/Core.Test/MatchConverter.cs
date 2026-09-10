@@ -14,7 +14,7 @@ namespace vmd.ccg.Core.Test;
 public static class MatchConverter {
   interface IVerification { string Id { get; } }
   sealed record CardDefinitionVerification(string Id, CardDefinition Definition) : IVerification;
-  sealed record CardInstanceVerification(string Id, Guid InstanceId, string DefinitionId, int CurrentCost) : IVerification;
+  sealed record CardInstanceVerification(string Id, string DefinitionId, int CurrentCost) : IVerification;
   sealed record PlayerVerification(
     string Id,
     int PlayerId,
@@ -29,6 +29,17 @@ public static class MatchConverter {
     IReadOnlyList<PlayerVerification> Players,
     int Score
   ) : IVerification;
+  sealed record WorkPlacementVerification(
+    string Id,
+    string Team,
+    string Player,
+    string Work,
+    WallVector Position
+  ) : IVerification;
+  sealed record WallVerification(
+    WallVector Size,
+    IReadOnlyList<WorkPlacementVerification> Works
+  );
   sealed record MatchLogEntryVerification(
     string CommandId,
     IReadOnlyList<EventVerification> Events
@@ -40,6 +51,7 @@ public static class MatchConverter {
   sealed record MatchVerification(
     IReadOnlyList<CardDefinitionVerification> Cards,
     IReadOnlyList<TeamVerification> Teams,
+    WallVerification Wall,
     IReadOnlyList<MatchLogEntryVerification> Log,
     bool Started,
     int Turn,
@@ -84,27 +96,37 @@ public static class MatchConverter {
     VerificationCollection<CardDefinition, CardDefinitionVerification> cardDefinitions
       = new((i, d) => new CardDefinitionVerification($"Card_{i}", d));
     VerificationCollection<CardInstance, CardInstanceVerification> cardInstances
-      = new((i, c) => new CardInstanceVerification($"CardInstance_{i}", c.Id, cardDefinitions.GetId(c.Definition), c.CurrentCost));
+      = new((i, c) => new CardInstanceVerification($"CardInstance_{i}", cardDefinitions.GetId(c.Definition), c.CurrentCost));
     VerificationCollection<Player, PlayerVerification> players
       = new((i, p) => new PlayerVerification(
           $"Player_{i}",
           p.Id,
           p.Name,
           p.AP,
-          [.. p.deck.Select(cardDefinitions.GetId)],
+          [.. p.Deck.Select(cardDefinitions.GetId)],
           [.. p.Hand.Select(cardInstances.Convert)]
         ));
     VerificationCollection<Team, TeamVerification> teams
       = new((i, t) => new TeamVerification($"Team_{i}", t.Name, [.. t.Players.Values.Select(players.Convert)], t.Score));
+    VerificationCollection<WorkPlacement, WorkPlacementVerification> workPlacements
+      = new((i, p) => new WorkPlacementVerification(
+          $"WorkPlacement_{i}",
+          teams.GetId(p.Team),
+          players.GetId(p.Player),
+          cardDefinitions.GetId(p.Work),
+          p.Position
+        ));
 
     var collections = new Dictionary<Type, IVerificationCollection> {
       [typeof(CardDefinition)] = cardDefinitions,
       [typeof(CardInstance)] = cardInstances,
       [typeof(Player)] = players,
       [typeof(Team)] = teams,
+      [typeof(WorkPlacement)] = workPlacements,
     };
 
     var teamVerifications = match.Teams.Select(teams.Convert).ToList();
+    var wallVerification = new WallVerification(match.Wall.Size, [.. match.Wall.Works.Select(workPlacements.Convert)]);
     var logVerifications = match.Log.Select(entry => new MatchLogEntryVerification(
       entry.Command.Id,
       [.. entry.Events.Select(evt => ConvertEvent(evt, collections))]
@@ -114,6 +136,7 @@ public static class MatchConverter {
       info: new MatchVerification(
         [.. cardDefinitions.Verifications],
         teamVerifications,
+        wallVerification,
         logVerifications,
         match.Started,
         match.Turn,
@@ -140,6 +163,13 @@ public static class MatchConverter {
   ) {
     return value switch {
       null => null,
+      IDictionary dictionary => dictionary
+        .Keys
+        .Cast<object>()
+        .ToDictionary(
+          key => ConvertValue(key, collections)!,
+          key => ConvertValue(dictionary[key], collections)
+        ),
       IEnumerable enumerable when value is not string => enumerable
         .Cast<object?>()
         .Select(item => ConvertValue(item, collections))

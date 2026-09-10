@@ -26,22 +26,29 @@ public class Player(int id, string name, IEnumerable<CardDefinition> initialCard
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>
-  internal readonly Stack<CardDefinition> deck = new(initialCards);
-  public int DeckCount => deck.Count;
+  private readonly Stack<CardDefinition> _deck = new(initialCards);
+  internal IReadOnlyCollection<CardDefinition> Deck => _deck;
+  public int DeckCount => _deck.Count;
 
   /// <summary>
   /// Draw a single card from the top of the deck.
   /// </summary>
   /// <returns>The drawn card.</returns>
   /// <exception cref="InvalidOperationException" />
-
   internal CardInstance Draw() {
-    if (deck.Count == 0) {
+    if (_deck.Count == 0) {
       throw new InvalidOperationException("Deck is empty");
     }
-    var cardDefinition = deck.Pop();
+    var cardDefinition = _deck.Pop();
     var cardInstance = new CardInstance(cardDefinition);
     _hand.Add(cardInstance);
     return cardInstance;
   }
+
+  /// <summary>
+  /// Removes a card from the player's hand.
+  /// </summary>
+  /// <param name="cardIndex">The index within the player's hand of the card to remove.</param>
+  /// <returns>true if item is successfully removed; otherwise, false. This method also returns false if item was not found in the player's hand.</returns>
+  internal bool Remove(CardInstance card) => _hand.Remove(card);
 }

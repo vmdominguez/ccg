@@ -8,13 +8,15 @@ using vmd.ccg.Core.Match.Commands;
 /// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
 /// </summary>
 public static class MatchSnapshotConverter {
-  private static readonly Dictionary<string, Func<IDictionary<string, object>, ICommand>> _commandRegistry = new() {
+  private static readonly Dictionary<string, FromDictionary<ICommand>> _commandRegistry = new() {
     [StartMatchCommand.CommandId] = StartMatchCommand.FromDictionary,
+    [PlayCardCommand.CommandId] = PlayCardCommand.FromDictionary,
   };
-  public static IReadOnlyDictionary<string, Func<IDictionary<string, object>, ICommand>> CommandRegistry => _commandRegistry;
+  public static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
 
   public static MatchSnapshot ToSnapshot(Match match) => new(
     1,
+    match.Wall.Size,
     match.Teams.Select(ToSnapshot),
     match.Log.Select(ToSnapshot)
   );
@@ -39,7 +41,10 @@ public static class MatchSnapshotConverter {
     IReadOnlyCardRepository repo,
     CancellationToken ct = default
   ) {
-    var match = new Match(await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct))));
+    var match = new Match(
+      matchSnapshot.WallSize,
+      await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct)))
+    );
 
     foreach (var commandDto in matchSnapshot.CommandLog) {
       var command = FromSnapshot(commandDto);

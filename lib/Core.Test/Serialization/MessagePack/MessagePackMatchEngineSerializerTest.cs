@@ -15,27 +15,36 @@ public class MessagePackMatchEngineSerializerTest() {
 
 
   [Fact]
-  public async Task GivenMatchStarted_WhenSerialized_MatchesSnapshot() {
+  public Task GivenMatchStarted_WhenSerialized_MatchesSnapshot() {
     var bytes = MessagePackMatchSerializer.Serialize(
-      await TestUtils.CreateMatchStartedFixture()
+      TestUtils.CreateMatchStartedFixture()
     );
 
-    await Verify(Convert.ToBase64String(bytes));
+    return Verify(Convert.ToBase64String(bytes));
   }
 
   [Fact]
-  public async Task GivenMatchStarted_WhenDeserialized_MatchesSnapshot() {
+  public Task GivenMatchStarted_WhenDeserialized_MatchesSnapshot() {
     var path = Path.Combine(FixtureGenerator.RuntimeFixturePath, "match-started.msgpack");
     var bytes = File.ReadAllBytes(path);
 
-    var repo = new TestCardRepository(TestUtils.FixtureTestCardIds);
+    var matchSnapshot = MessagePackMatchSerializer.FromMessagePack(bytes, TestContext.Current.CancellationToken);
+
+    return Verify(matchSnapshot);
+  }
+
+  [Fact]
+  public async Task GivenMatchStarted_WhenDeserializedToMatch_ReplaysCommandLog() {
+    var path = Path.Combine(FixtureGenerator.RuntimeFixturePath, "match-started.msgpack");
+    var bytes = File.ReadAllBytes(path);
 
     var match = await MessagePackMatchSerializer.Deserialize(
       bytes,
-      repo,
+      new TestCardRepository(TestUtils.FixtureTestCardIds),
       TestContext.Current.CancellationToken
     );
 
-    await Verify(match);
+    Assert.True(match.Started);
+    Assert.Equal(2, match.Log.Count);
   }
 }

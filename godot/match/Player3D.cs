@@ -136,7 +136,6 @@ public partial class Player3D : Node3D {
     List<Node3D> handCards = [];
     foreach (var cardDefinition in _player.Hand) {
       var card = _cardScene.Instantiate<Node3D>();
-      card.Name = $"Card_{cardDefinition.Id}";
       card.Set("card_data", CardData.From(cardDefinition));
       Cards.AddChild(card);
       handCards.Add(card);

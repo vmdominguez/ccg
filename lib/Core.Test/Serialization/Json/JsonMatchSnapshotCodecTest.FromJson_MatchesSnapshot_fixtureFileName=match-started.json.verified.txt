@@ -1,0 +1,63 @@
+﻿{
+  Version: 1,
+  WallSize: {
+    X: 5,
+    Y: 5
+  },
+  Teams: [
+    {
+      Name: Team 1,
+      Players: [
+        {
+          PlayerId: 99,
+          Name: player 1,
+          InitialCards: [
+            Guid_1,
+            Guid_2,
+            Guid_3,
+            Guid_4,
+            Guid_5
+          ],
+          BaseAP: 3
+        }
+      ]
+    },
+    {
+      Name: Team 2,
+      Players: [
+        {
+          PlayerId: 34,
+          Name: player 2,
+          InitialCards: [
+            Guid_6,
+            Guid_7,
+            Guid_8,
+            Guid_9,
+            Guid_10
+          ],
+          BaseAP: 5
+        }
+      ]
+    }
+  ],
+  CommandLog: [
+    {
+      CommandId: start_match,
+      Payload: {}
+    },
+    {
+      CommandId: play_card,
+      Payload: {
+        playerId: 99,
+        cardIndex: 2,
+        argsId: work,
+        args: {
+          position: {
+            x: 1,
+            y: 1
+          }
+        }
+      }
+    }
+  ]
+}

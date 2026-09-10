@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
+using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 
 namespace vmd.ccg.Cards;
@@ -21,10 +22,11 @@ public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
       return ValueTask.FromResult(value);
     }
 
-    var card = new CardDefinition(
+    var card = new WorkCardDefinition(
       id,
       $"Card {cards.Count + 1}",
-      Random.Shared.Next(1, 5)
+      cards.Count + 1,
+      new WallVector(1, 1)
     );
     cards[id] = card;
 

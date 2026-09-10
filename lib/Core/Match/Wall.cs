@@ -1,6 +1,8 @@
+using vmd.ccg.Core.Cards;
+
 namespace vmd.ccg.Core.Match;
 
-public record WorkPlacement(Team Team, Work Work, WallVector Position);
+public record WorkPlacement(Team Team, Player Player, WorkCardDefinition Work, WallVector Position);
 
 public class Wall(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
@@ -8,7 +10,7 @@ public class Wall(WallVector size) {
   private readonly List<WorkPlacement> _works = [];
   public IReadOnlyList<WorkPlacement> Works => _works;
 
-  public bool CanPlace(Work work, WallVector position)
+  public bool CanPlace(WorkCardDefinition work, WallVector position)
     => (position + work.Size) <= Size;
 
   /// <summary>

@@ -34,15 +34,15 @@ public sealed class MessagePackMatchSerializer : IMatchSnapshotCodec {
     return MatchSnapshotConverter.FromSnapshot(dto, repo, ct);
   }
 
-  private static byte[] ToMessagePack(MatchSnapshot snapshot)
+  public static byte[] ToMessagePack(MatchSnapshot snapshot)
     => MessagePackSerializer.Serialize(snapshot, options);
-  private static MatchSnapshot FromMessagePack(
+  public static MatchSnapshot FromMessagePack(
     byte[] bytes,
     CancellationToken ct = default
   ) => MessagePackSerializer.Deserialize<MatchSnapshot>(bytes, options, ct);
 
-  byte[] IMatchSnapshotCodec.Serialize(MatchSnapshot snapshot) => ToMessagePack(snapshot);
+  public byte[] Serialize(MatchSnapshot snapshot) => ToMessagePack(snapshot);
 
-  MatchSnapshot IMatchSnapshotCodec.Deserialize(ReadOnlySpan<byte> bytes) =>
+  public MatchSnapshot Deserialize(ReadOnlySpan<byte> bytes) =>
     FromMessagePack(bytes.ToArray());
 }

@@ -1,0 +1,40 @@
+﻿{
+  Version: 1,
+  WallSize: {
+    X: 5,
+    Y: 5
+  },
+  Teams: [
+    {
+      Name: Team 1,
+      Players: [
+        {
+          PlayerId: 0,
+          Name: Player 1,
+          InitialCards: [
+            Guid_1,
+            Guid_2,
+            Guid_1
+          ],
+          BaseAP: 4
+        }
+      ]
+    },
+    {
+      Name: Team 2,
+      Players: [
+        {
+          PlayerId: 1,
+          Name: Player 2,
+          InitialCards: [
+            Guid_1,
+            Guid_2,
+            Guid_3
+          ],
+          BaseAP: 3
+        }
+      ]
+    }
+  ],
+  CommandLog: []
+}

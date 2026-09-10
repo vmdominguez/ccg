@@ -1,3 +1,4 @@
+using System.Collections;
 using vmd.ccg.Core.Match.Actions;
 
 namespace vmd.ccg.Core.Match.Commands;
@@ -8,5 +9,5 @@ namespace vmd.ccg.Core.Match.Commands;
 public interface ICommand {
   string Id { get; }
   internal IEnumerable<IAction> ProduceActions(Match match);
-  internal IDictionary<string, object> ToDictionary();
+  internal IDictionary ToDictionary();
 }

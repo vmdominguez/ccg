@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace vmd.ccg.Core.Serialization;
 
 public record PlayerSnapshot(
@@ -14,11 +16,12 @@ public record TeamSnapshot(
 
 public record CommandSnapshot(
   string CommandId,
-  IDictionary<string, object> Payload
+  IDictionary Payload
 );
 
 public record MatchSnapshot(
   int Version,
+  WallVector WallSize,
   IEnumerable<TeamSnapshot> Teams,
   IEnumerable<CommandSnapshot> CommandLog
 );

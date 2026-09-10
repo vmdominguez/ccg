@@ -3,6 +3,10 @@
     {
       Id: Card_1,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_1,
         Name: Card 2,
         BaseCost: 2
@@ -11,6 +15,10 @@
     {
       Id: Card_2,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_2,
         Name: Card 1,
         BaseCost: 1
@@ -19,6 +27,10 @@
     {
       Id: Card_3,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_3,
         Name: Card 5,
         BaseCost: 5
@@ -27,6 +39,10 @@
     {
       Id: Card_4,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_4,
         Name: Card 4,
         BaseCost: 4
@@ -35,49 +51,73 @@
     {
       Id: Card_5,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_5,
-        Name: Card 3,
-        BaseCost: 3
+        Name: Card 2,
+        BaseCost: 2
       }
     },
     {
       Id: Card_6,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_6,
-        Name: Card 7,
-        BaseCost: 7
+        Name: Card 1,
+        BaseCost: 1
       }
     },
     {
       Id: Card_7,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_7,
-        Name: Card 6,
-        BaseCost: 6
+        Name: Card 5,
+        BaseCost: 5
       }
     },
     {
       Id: Card_8,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_8,
-        Name: Card 10,
-        BaseCost: 10
+        Name: Card 4,
+        BaseCost: 4
       }
     },
     {
       Id: Card_9,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_9,
-        Name: Card 9,
-        BaseCost: 9
+        Name: Card 3,
+        BaseCost: 3
       }
     },
     {
       Id: Card_10,
       Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
         Id: Guid_10,
-        Name: Card 8,
-        BaseCost: 8
+        Name: Card 3,
+        BaseCost: 3
       }
     }
   ],
@@ -98,21 +138,13 @@
           Hand: [
             {
               Id: CardInstance_1,
-              InstanceId: Guid_11,
               DefinitionId: Card_3,
               CurrentCost: 5
             },
             {
               Id: CardInstance_2,
-              InstanceId: Guid_12,
               DefinitionId: Card_4,
               CurrentCost: 4
-            },
-            {
-              Id: CardInstance_3,
-              InstanceId: Guid_13,
-              DefinitionId: Card_5,
-              CurrentCost: 3
             }
           ]
         }
@@ -129,27 +161,24 @@
           Name: player 2,
           AP: 0,
           Deck: [
-            Card_6,
-            Card_7
+            Card_5,
+            Card_6
           ],
           Hand: [
             {
+              Id: CardInstance_3,
+              DefinitionId: Card_7,
+              CurrentCost: 5
+            },
+            {
               Id: CardInstance_4,
-              InstanceId: Guid_14,
               DefinitionId: Card_8,
-              CurrentCost: 10
+              CurrentCost: 4
             },
             {
               Id: CardInstance_5,
-              InstanceId: Guid_15,
               DefinitionId: Card_9,
-              CurrentCost: 9
-            },
-            {
-              Id: CardInstance_6,
-              InstanceId: Guid_16,
-              DefinitionId: Card_10,
-              CurrentCost: 8
+              CurrentCost: 3
             }
           ]
         }
@@ -157,6 +186,24 @@
       Score: 0
     }
   ],
+  Wall: {
+    Size: {
+      X: 5,
+      Y: 5
+    },
+    Works: [
+      {
+        Id: WorkPlacement_1,
+        Team: Team_1,
+        Player: Player_1,
+        Work: Card_10,
+        Position: {
+          X: 1,
+          Y: 1
+        }
+      }
+    ]
+  },
   Log: [
     {
       CommandId: start_match,
@@ -173,7 +220,7 @@
             Cards: [
               CardInstance_1,
               CardInstance_2,
-              CardInstance_3
+              CardInstance_6
             ],
             Description: player 1 drew 3 cards,
             Player: Player_1
@@ -183,9 +230,9 @@
           Type: CardsDrawnEvent,
           Args: {
             Cards: [
+              CardInstance_3,
               CardInstance_4,
-              CardInstance_5,
-              CardInstance_6
+              CardInstance_5
             ],
             Description: player 2 drew 3 cards,
             Player: Player_2
@@ -196,6 +243,40 @@
           Args: {
             Description: Team 1 started their turn.,
             Team: Team_1
+          }
+        },
+        {
+          Type: PlayerAPChangedEvent,
+          Args: {
+            AP: 3,
+            Delta: 3,
+            Description: player 1 AP set to 3 (+3),
+            Player: Player_1
+          }
+        }
+      ]
+    },
+    {
+      CommandId: play_card,
+      Events: [
+        {
+          Type: CardPlayedEvent,
+          Args: {
+            Card: CardInstance_6,
+            Cost: 3,
+            Description: player 1 played Card 3 (3 AP),
+            Player: Player_1
+          }
+        },
+        {
+          Type: WorkPlacedEvent,
+          Args: {
+            Description: player 1 placed Card 3 at (1,1),
+            Placement: WorkPlacement_1,
+            Player: Player_1,
+            ScoreChanges: {
+              Team_1: 4
+            }
           }
         }
       ]
