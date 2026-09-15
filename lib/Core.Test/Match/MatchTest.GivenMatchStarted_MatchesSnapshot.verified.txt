@@ -186,24 +186,33 @@
       Score: 0
     }
   ],
-  Wall: {
-    Size: {
-      X: 5,
-      Y: 5
-    },
-    Works: [
-      {
-        Id: WorkPlacement_1,
-        Team: Team_1,
-        Player: Player_1,
-        Work: Card_10,
-        Position: {
-          X: 1,
-          Y: 1
+  Wall: [
+    {
+      Size: {
+        X: 5,
+        Y: 5
+      },
+      Works: [
+        {
+          Id: WorkPlacement_1,
+          Team: Team_1,
+          Player: Player_1,
+          Work: Card_10,
+          Position: {
+            X: 1,
+            Y: 1
+          }
         }
-      }
-    ]
-  },
+      ]
+    },
+    {
+      Size: {
+        X: 2,
+        Y: 2
+      },
+      Works: []
+    }
+  ],
   Log: [
     {
       CommandId: start_match,
@@ -271,12 +280,13 @@
         {
           Type: WorkPlacedEvent,
           Args: {
-            Description: player 1 placed Card 3 at (1,1),
+            Description: player 1 placed Card 3 at (1,1) in wall section 0,
             Placement: WorkPlacement_1,
             Player: Player_1,
             ScoreChanges: {
               Team_1: 4
-            }
+            },
+            WallSectionIndex: 0
           }
         }
       ]

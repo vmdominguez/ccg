@@ -36,7 +36,7 @@ public static class MatchConverter {
     string Work,
     WallVector Position
   ) : IVerification;
-  sealed record WallVerification(
+  sealed record WallSectionVerification(
     WallVector Size,
     IReadOnlyList<WorkPlacementVerification> Works
   );
@@ -51,7 +51,7 @@ public static class MatchConverter {
   sealed record MatchVerification(
     IReadOnlyList<CardDefinitionVerification> Cards,
     IReadOnlyList<TeamVerification> Teams,
-    WallVerification Wall,
+    IReadOnlyList<WallSectionVerification> Wall,
     IReadOnlyList<MatchLogEntryVerification> Log,
     bool Started,
     int Turn,
@@ -126,7 +126,7 @@ public static class MatchConverter {
     };
 
     var teamVerifications = match.Teams.Select(teams.Convert).ToList();
-    var wallVerification = new WallVerification(match.Wall.Size, [.. match.Wall.Works.Select(workPlacements.Convert)]);
+    var wallVerification = match.Wall.Select(section => new WallSectionVerification(section.Size, [.. section.Works.Select(workPlacements.Convert)])).ToList();
     var logVerifications = match.Log.Select(entry => new MatchLogEntryVerification(
       entry.Command.Id,
       [.. entry.Events.Select(evt => ConvertEvent(evt, collections))]

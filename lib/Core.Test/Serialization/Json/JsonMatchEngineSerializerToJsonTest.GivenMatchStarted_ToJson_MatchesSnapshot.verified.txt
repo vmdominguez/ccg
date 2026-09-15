@@ -1,9 +1,15 @@
 ﻿{
   Version: 1,
-  WallSize: {
-    X: 5,
-    Y: 5
-  },
+  WallSectionSizes: [
+    {
+      X: 5,
+      Y: 5
+    },
+    {
+      X: 2,
+      Y: 2
+    }
+  ],
   Teams: [
     {
       Name: Team 1,
@@ -52,6 +58,7 @@
         cardIndex: 2,
         argsId: work,
         args: {
+          wallSectionIndex: 0,
           position: {
             x: 1,
             y: 1

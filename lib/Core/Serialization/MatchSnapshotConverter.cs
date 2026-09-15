@@ -16,7 +16,7 @@ public static class MatchSnapshotConverter {
 
   public static MatchSnapshot ToSnapshot(Match match) => new(
     1,
-    match.Wall.Size,
+    match.Wall.Select(section => section.Size),
     match.Teams.Select(ToSnapshot),
     match.Log.Select(ToSnapshot)
   );
@@ -42,7 +42,7 @@ public static class MatchSnapshotConverter {
     CancellationToken ct = default
   ) {
     var match = new Match(
-      matchSnapshot.WallSize,
+      matchSnapshot.WallSectionSizes,
       await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct)))
     );
 

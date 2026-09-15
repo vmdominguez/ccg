@@ -5,16 +5,17 @@ using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Core.Cards;
 
-public record PlayWorkCardArgs(WallVector Position) : IPlayCardArgs {
+public record PlayWorkCardArgs(int WallSectionIndex, WallVector Position) : IPlayCardArgs {
   public const string ArgsId = "work";
   public string Id => ArgsId;
 
   IDictionary IPlayCardArgs.ToDictionary() => new Dictionary<string, object>() {
+    ["wallSectionIndex"] = WallSectionIndex,
     ["position"] = Position.ToDictionary(),
   };
 
   internal static PlayWorkCardArgs FromDictionary(IDictionary d)
-    => new(WallVector.FromDictionary(d.Get<IDictionary>("position")));
+    => new(d.Get<int>("wallSectionIndex"), WallVector.FromDictionary(d.Get<IDictionary>("position")));
 }
 
 public record WorkCardDefinition : CardDefinition {
@@ -44,12 +45,15 @@ public record WorkCardDefinition : CardDefinition {
   }
 
   internal override void Play(IResolutionContext context, Player player, IPlayCardArgs args) {
-    if (args is not PlayWorkCardArgs) {
+    if (args is not PlayWorkCardArgs playWorkCardArgs) {
       throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(Play)} called with incompatible args of type {args.GetType()}");
     }
+    if (playWorkCardArgs.WallSectionIndex >= context.Match.Wall.Count) {
+      throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
+    }
 
-    var placement = new WorkPlacement(context.Match.CurrentTeam, player, this, ((PlayWorkCardArgs)args).Position);
-    var scoreChanges = context.Match.Wall.Place(placement);
-    context.PublishEvent(new WorkPlacedEvent(player, placement, scoreChanges));
+    var placement = new WorkPlacement(context.Match.CurrentTeam, player, this, playWorkCardArgs.Position);
+    var scoreChanges = context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
+    context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement, scoreChanges));
   }
 }

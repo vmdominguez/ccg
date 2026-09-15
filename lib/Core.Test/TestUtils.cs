@@ -47,7 +47,7 @@ public static class TestUtils {
   [FixtureGeneration(FixtureSerializerKind.MessagePack, "match-started.msgpack")]
   public static Core.Match.Match CreateMatchStartedFixture() {
     var match = new Core.Match.Match(
-      new WallVector(5, 5),
+      [new WallVector(5, 5), new WallVector(2, 2)],
       new Team(
         "Team 1",
         new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
@@ -59,7 +59,7 @@ public static class TestUtils {
     );
 
     match.ExecuteCommand(new StartMatchCommand());
-    match.ExecuteCommand(new PlayCardCommand(99, 2, new PlayWorkCardArgs(new WallVector(1, 1))));
+    match.ExecuteCommand(new PlayCardCommand(99, 2, new PlayWorkCardArgs(0, new WallVector(1, 1))));
 
     return match;
   }

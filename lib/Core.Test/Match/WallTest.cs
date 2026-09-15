@@ -7,7 +7,7 @@ namespace vmd.ccg.Core.Test.Match;
 public class WallTest {
   [Fact]
   public void GivenNewWall_CanPlace_ReturnsExpectedValues() {
-    var wall = new Wall(new WallVector(4, 4));
+    var wall = new WallSection(new WallVector(4, 4));
     var work = new WorkCardDefinition(Guid.NewGuid(), "TestWork", 1, new WallVector(2, 2));
 
     wall.CanPlace(work, new WallVector(0, 0)).Should().BeTrue();
@@ -21,7 +21,7 @@ public class WallTest {
 
   [Fact]
   public void GivenNewWall_WhenWorksPlaced_ReturnsExpectedScoreDeltas() {
-    var wall = new Wall(new WallVector(4, 4));
+    var wall = new WallSection(new WallVector(4, 4));
     wall.Works.Should().BeEmpty();
 
     var team1 = new Team("Test Team 1");

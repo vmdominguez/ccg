@@ -25,14 +25,14 @@ public class MatchSnapshotConverterTest {
 
     var snapshot = new MatchSnapshot(
       1,
-      new WallVector(2, 2),
+      [new WallVector(2, 2), new WallVector(3, 3)],
       [
         new TeamSnapshot("Team 1", [new PlayerSnapshot(1, "Player 1", cardIds[..(cardIds.Count / 2)], 3)]),
         new TeamSnapshot("Team 2", [new PlayerSnapshot(2, "Player 2", cardIds[(cardIds.Count / 2)..], 3)]),
       ],
       [
         new CommandSnapshot(StartMatchCommand.CommandId, (new StartMatchCommand() as ICommand).ToDictionary()),
-        new CommandSnapshot(PlayCardCommand.CommandId, (new PlayCardCommand(1, 2, new PlayWorkCardArgs(new WallVector(0, 0))) as ICommand).ToDictionary()),
+        new CommandSnapshot(PlayCardCommand.CommandId, (new PlayCardCommand(1, 2, new PlayWorkCardArgs(1, new WallVector(0, 0))) as ICommand).ToDictionary()),
       ]
     );
 

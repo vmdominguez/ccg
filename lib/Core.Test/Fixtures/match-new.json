@@ -1,9 +1,11 @@
 {
   "Version": 1,
-  "WallSize": {
-    "X": 5,
-    "Y": 5
-  },
+  "WallSectionSizes": [
+    {
+      "X": 5,
+      "Y": 5
+    }
+  ],
   "Teams": [
     {
       "Name": "Team 1",

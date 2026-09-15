@@ -4,7 +4,7 @@ namespace vmd.ccg.Core.Match;
 
 public record WorkPlacement(Team Team, Player Player, WorkCardDefinition Work, WallVector Position);
 
-public class Wall(WallVector size) {
+public class WallSection(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
   public WallVector Size => size;
   private readonly List<WorkPlacement> _works = [];

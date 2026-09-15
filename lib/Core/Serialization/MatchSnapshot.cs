@@ -21,7 +21,7 @@ public record CommandSnapshot(
 
 public record MatchSnapshot(
   int Version,
-  WallVector WallSize,
+  IEnumerable<WallVector> WallSectionSizes,
   IEnumerable<TeamSnapshot> Teams,
   IEnumerable<CommandSnapshot> CommandLog
 );

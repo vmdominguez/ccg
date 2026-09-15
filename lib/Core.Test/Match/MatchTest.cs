@@ -19,7 +19,7 @@ public class MatchTest {
     Assert.Throws<InvalidOperationException>(() => match.ExecuteCommand(new PlayCardCommand(
       match.CurrentTeam.Players.Keys.First(),
       4,
-      new PlayWorkCardArgs(new WallVector(0, 0))
+      new PlayWorkCardArgs(0, new WallVector(0, 0))
     )));
   }
 
