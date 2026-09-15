@@ -1,0 +1,197 @@
+[gd_scene format=3 uid="uid://cg5cdyur3vkts"]
+
+[ext_resource type="Shader" uid="uid://cfwyepbydd2fw" path="res://match/walls/braga/braga_sky.gdshader" id="1_1vm7d"]
+[ext_resource type="Shader" uid="uid://bg6wrdnccwlfc" path="res://match/walls/braga/braga_clouds.gdshader" id="2_r5gok"]
+[ext_resource type="Texture2D" uid="uid://bimyxsqbhdice" path="res://match/walls/braga/braga_clouds_noise.tres" id="3_l20ye"]
+[ext_resource type="Texture2D" uid="uid://vmnabc5ac7b4" path="res://match/walls/braga/wall-braga-background.png" id="3_r5gok"]
+[ext_resource type="Texture2D" uid="uid://bt8qrfex5od1b" path="res://match/walls/braga/wall-braga-grass-1.png" id="6_ndcn1"]
+[ext_resource type="Shader" uid="uid://dxbv0lxxe4q7" path="res://match/walls/braga/braga_grass.gdshader" id="6_r5gok"]
+[ext_resource type="Texture2D" uid="uid://gvphbt5jr2ce" path="res://match/walls/braga/wall-braga-grass-2.png" id="7_de75s"]
+[ext_resource type="Texture2D" uid="uid://c64idauk4137i" path="res://match/walls/braga/wall-braga-grass-3.png" id="8_3o4ih"]
+[ext_resource type="Texture2D" uid="uid://d0laytdu4uyiw" path="res://match/walls/braga/wall-braga-grass-4.png" id="9_qwe2t"]
+[ext_resource type="Texture2D" uid="uid://cwywcm17nw7a8" path="res://match/walls/braga/wall-braga-foreground.png" id="10_i8dgq"]
+[ext_resource type="Texture2D" uid="uid://dcql21suhlwqx" path="res://match/walls/braga/wall-braga-overlay.png" id="11_ns3lv"]
+[ext_resource type="Texture2D" uid="uid://bab6ab6yqjjmt" path="res://match/walls/braga/wall-braga-shadows.png" id="12_37t54"]
+[ext_resource type="Texture2D" uid="uid://b0aq2b5i2dyt2" path="res://match/walls/braga/wall-braga-lights.png" id="13_i3pol"]
+[ext_resource type="Shader" uid="uid://ddj0fwl13uy1a" path="res://match/walls/braga/braga_lighting.gdshader" id="13_r5gok"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4ra8q"]
+shader = ExtResource("1_1vm7d")
+shader_parameter/color_a = Color(0.52156866, 0.34117648, 0.5294118, 1)
+shader_parameter/color_b = Color(0.8392157, 0.69411767, 0.7921569, 1)
+shader_parameter/direction = Vector2(-1, 1)
+shader_parameter/speed = 0.1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gssf1"]
+shader = ExtResource("2_r5gok")
+shader_parameter/cloud_direction = Vector2(-0.005, 0.002)
+shader_parameter/cloud_color = Color(1, 0.71000004, 0.78733325, 0.54509807)
+shader_parameter/cloud_scale = 1.0
+shader_parameter/cloud_density = 0.5
+shader_parameter/cloud_softness = 0.15
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r7te8"]
+shader = ExtResource("6_r5gok")
+shader_parameter/wind_amplitude = 0.005
+shader_parameter/wind_speed = 1.5
+shader_parameter/wind_frequency = 4.0
+shader_parameter/broad_wind_strength = 0.7
+shader_parameter/local_wind_strength = 0.3
+shader_parameter/grass_start_uv_y = 0.72
+shader_parameter/grass_end_uv_y = 0.63
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_uvjsy"]
+blend_mode = 2
+
+[sub_resource type="Gradient" id="Gradient_r5gok"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_r7te8"]
+gradient = SubResource("Gradient_r5gok")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.8696581, 0.82905984)
+
+[sub_resource type="Curve" id="Curve_de75s"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 0.4), 0.0, 0.0, 0, 0, Vector2(0.3, 0.7), 0.0, 0.0, 0, 0, Vector2(0.6, 0.5), 0.0, 0.0, 0, 0, Vector2(0.85, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 6
+
+[sub_resource type="CurveTexture" id="CurveTexture_ndcn1"]
+curve = SubResource("Curve_de75s")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_r5gok"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(200, 350, 1)
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+angular_velocity_min = -15.000016
+angular_velocity_max = 14.999984
+gravity = Vector3(0, -1, 0)
+scale_min = 0.25
+scale_max = 0.7
+color = Color(0.8392157, 0.69411767, 0.7921569, 1)
+alpha_curve = SubResource("CurveTexture_ndcn1")
+turbulence_enabled = true
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mihup"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(900, 200, 1)
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 3.0
+initial_velocity_max = 10.0
+angular_velocity_min = -15.000016
+angular_velocity_max = 14.999984
+gravity = Vector3(0, -1, 0)
+scale_min = 0.25
+scale_max = 0.7
+color = Color(0.8392157, 0.69411767, 0.7921569, 1)
+alpha_curve = SubResource("CurveTexture_ndcn1")
+turbulence_enabled = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1vm7d"]
+shader = ExtResource("13_r5gok")
+shader_parameter/blend_mode = 2
+shader_parameter/transparency = 0.350000016625
+shader_parameter/noise_texture = ExtResource("3_l20ye")
+shader_parameter/speed = Vector2(-0.005, 0.002)
+shader_parameter/effect_strength = 0.5
+shader_parameter/time_scale = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xhl7j"]
+shader = ExtResource("13_r5gok")
+shader_parameter/blend_mode = 0
+shader_parameter/transparency = 1.0
+shader_parameter/noise_texture = ExtResource("3_l20ye")
+shader_parameter/speed = Vector2(-0.005, 0.002)
+shader_parameter/effect_strength = 0.50000002375
+shader_parameter/time_scale = 1.0
+
+[node name="Braga" type="Node2D" unique_id=1473752043]
+
+[node name="Sky" type="ColorRect" parent="." unique_id=918123130]
+material = SubResource("ShaderMaterial_4ra8q")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Clouds" type="TextureRect" parent="." unique_id=1333361886]
+material = SubResource("ShaderMaterial_gssf1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_l20ye")
+
+[node name="Background" type="Sprite2D" parent="." unique_id=2037723408]
+position = Vector2(960, 540)
+texture = ExtResource("3_r5gok")
+
+[node name="Grass1" type="Sprite2D" parent="." unique_id=1263221567]
+material = SubResource("ShaderMaterial_r7te8")
+position = Vector2(960, 540)
+texture = ExtResource("6_ndcn1")
+
+[node name="Grass2" type="Sprite2D" parent="." unique_id=1590869433]
+material = SubResource("ShaderMaterial_r7te8")
+position = Vector2(960, 540)
+texture = ExtResource("7_de75s")
+
+[node name="Grass3" type="Sprite2D" parent="." unique_id=2027804565]
+material = SubResource("ShaderMaterial_r7te8")
+position = Vector2(960, 540)
+texture = ExtResource("8_3o4ih")
+
+[node name="Grass4" type="Sprite2D" parent="." unique_id=514014257]
+material = SubResource("ShaderMaterial_r7te8")
+position = Vector2(960, 540)
+texture = ExtResource("9_qwe2t")
+
+[node name="Foreground" type="Sprite2D" parent="." unique_id=1083428447]
+position = Vector2(960, 540)
+texture = ExtResource("10_i8dgq")
+
+[node name="WallOverlay" type="Sprite2D" parent="." unique_id=114739779]
+self_modulate = Color(1, 1, 1, 0.18431373)
+material = SubResource("CanvasItemMaterial_uvjsy")
+position = Vector2(960, 540)
+texture = ExtResource("11_ns3lv")
+
+[node name="DustWindow" type="GPUParticles2D" parent="." unique_id=51405252]
+position = Vector2(1718, 469)
+amount = 60
+texture = SubResource("GradientTexture2D_r7te8")
+lifetime = 6.0
+randomness = 0.4
+process_material = SubResource("ParticleProcessMaterial_r5gok")
+
+[node name="DustCeiling" type="GPUParticles2D" parent="." unique_id=151611242]
+position = Vector2(962, 258)
+amount = 180
+texture = SubResource("GradientTexture2D_r7te8")
+lifetime = 6.0
+randomness = 0.4
+process_material = SubResource("ParticleProcessMaterial_mihup")
+
+[node name="Shadows" type="Sprite2D" parent="." unique_id=647097505]
+material = SubResource("ShaderMaterial_1vm7d")
+position = Vector2(960, 540)
+texture = ExtResource("12_37t54")
+
+[node name="Lights" type="Sprite2D" parent="." unique_id=589206615]
+material = SubResource("ShaderMaterial_xhl7j")
+position = Vector2(960, 540)
+texture = ExtResource("13_i3pol")
