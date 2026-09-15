@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using vmd.ccg.Cards;
+using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 
-namespace vmd.ccg.Match;
+namespace vmd.ccg.Godot.Match;
 
 [Tool]
 [GlobalClass]

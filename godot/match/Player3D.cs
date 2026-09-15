@@ -1,10 +1,10 @@
-namespace vmd.ccg.Match;
+namespace vmd.ccg.Godot.Match;
 
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Godot;
-using vmd.ccg.Cards;
+using global::Godot;
+using vmd.ccg.Godot.Cards;
 
 [GlobalClass]
 [Tool]
@@ -85,7 +85,7 @@ public partial class Player3D : Node3D {
     Update();
   }
 
-  internal async void OnCardsDrawn(int playerId, Godot.Collections.Array<CardData> cardData, TaskBarrier barrier) {
+  internal async void OnCardsDrawn(int playerId, global::Godot.Collections.Array<CardData> cardData, TaskBarrier barrier) {
     if (playerId != Player.Id) {
       return;
     }
@@ -113,7 +113,7 @@ public partial class Player3D : Node3D {
     Hand.Connect("card_added", onCardAddedCallable);
 
     try {
-      Hand.Call("add_cards", new Godot.Collections.Array<Node3D>(cardNodes));
+      Hand.Call("add_cards", new global::Godot.Collections.Array<Node3D>(cardNodes));
     }
     catch {
       barrier.Done();
@@ -140,7 +140,7 @@ public partial class Player3D : Node3D {
       Cards.AddChild(card);
       handCards.Add(card);
     }
-    var clearedCardNodes = Hand.Call("set_cards", new Godot.Collections.Array<Node3D>(handCards.ToArray()))
+    var clearedCardNodes = Hand.Call("set_cards", new global::Godot.Collections.Array<Node3D>(handCards.ToArray()))
       .AsGodotArray<Node3D>();
     foreach (var cleared in clearedCardNodes) {
       cleared.QueueFree();

@@ -7,7 +7,7 @@ using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 
-namespace vmd.ccg.Cards;
+namespace vmd.ccg.Godot.Cards;
 
 
 /// <summary>

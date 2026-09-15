@@ -1,10 +1,10 @@
-namespace vmd.ccg.Match;
+namespace vmd.ccg.Godot.Match;
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Godot;
+using global::Godot;
 using vmd.ccg.Core.Match.Commands;
 
 [Tool]

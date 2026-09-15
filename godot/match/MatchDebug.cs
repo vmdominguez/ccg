@@ -4,13 +4,13 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using vmd.ccg.Cards;
+using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.MessagePack;
 
-namespace vmd.ccg.Match;
+namespace vmd.ccg.Godot.Match;
 
 public static class MatchDebug {
   public static List<WorkCardDefinition> GenerateTestCardDefinitions(int count) {

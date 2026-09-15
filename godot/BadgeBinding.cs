@@ -1,6 +1,6 @@
 using Godot;
 
-namespace vmd.ccg;
+namespace vmd.ccg.Godot;
 
 [Tool]
 [GlobalClass]

@@ -5,7 +5,7 @@
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>vmd.ccg</RootNamespace>
+    <RootNamespace>vmd.ccg.Godot</RootNamespace>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 </Project>

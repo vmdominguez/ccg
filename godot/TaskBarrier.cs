@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 
-namespace vmd.ccg;
+namespace vmd.ccg.Godot;
 
 /// <summary>
 /// Utility to synchronize on a group of (possibly asynchronous) tasks.

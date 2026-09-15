@@ -1,6 +1,6 @@
-namespace vmd.ccg.Cards;
+namespace vmd.ccg.Godot.Cards;
 
-using Godot;
+using global::Godot;
 using vmd.ccg.Core.Match;
 
 /// <summary>

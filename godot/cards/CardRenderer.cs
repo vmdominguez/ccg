@@ -1,6 +1,6 @@
 using Godot;
 
-namespace vmd.ccg.Cards;
+namespace vmd.ccg.Godot.Cards;
 
 [Tool]
 [GlobalClass]
