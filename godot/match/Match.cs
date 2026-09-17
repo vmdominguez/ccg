@@ -7,10 +7,11 @@ using global::Godot;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Match.Walls;
 
 [Tool]
 public partial class Match : Node2D {
-  public record MatchContext(Core.Match.Match Match, int PerspectivePlayerId);
+  public record MatchContext(Core.Match.Match Match, PackedScene WallScene, int PerspectivePlayerId);
 
   private readonly CancellationTokenSource _cts = new();
 
@@ -32,6 +33,7 @@ public partial class Match : Node2D {
       }
     }
   }
+  public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/Hand");
 
   [ExportCategory("Debug")]
@@ -41,13 +43,13 @@ public partial class Match : Node2D {
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
       var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
-      Context = new(match, match.Teams[0].Players.Keys.First());
+      Context = new(match, MatchDebug.LoadDebugWallScene(), match.Teams[0].Players.Keys.First());
     }
 
     if (Context == null) {
       if (Debug) {
         var match = MatchDebug.CreateMatch();
-        Context = new(match, match.Teams[0].Players.Keys.First());
+        Context = new(match, MatchDebug.LoadDebugWallScene(), match.Teams[0].Players.Keys.First());
       }
       else {
         throw new InvalidOperationException($"{nameof(Match)} requires {nameof(Match)} to be assigned.");
@@ -72,6 +74,14 @@ public partial class Match : Node2D {
       Hand.SetCards([]);
       return;
     }
+
+    foreach (var child in WallContainer.GetChildren()) {
+      child.Free();
+    }
+    var wall = Context.WallScene.Instantiate<Wall>();
+    wall.Owner = null;
+    wall.SetSections(Context.Match.Wall);
+    WallContainer.AddChild(wall);
 
     var player = Context.Match.Players[Context.PerspectivePlayerId];
     Hand.PlayerAP = player.AP;

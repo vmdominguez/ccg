@@ -9,6 +9,8 @@
 script = ExtResource("1_bfv77")
 Debug = true
 
+[node name="WallContainer" type="Node2D" parent="." unique_id=1593764459]
+
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=783229761]
 
 [node name="UI" type="Control" parent="UILayer" unique_id=1806770082]

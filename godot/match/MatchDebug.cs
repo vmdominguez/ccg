@@ -41,4 +41,7 @@ public static class MatchDebug {
     var bytes = FileAccess.GetFileAsBytes("res://testdata/match-started.msgpack");
     return MessagePackMatchSerializer.Deserialize(bytes, new TestCardRepository(), token);
   }
+
+  public static PackedScene LoadDebugWallScene() =>
+    GD.Load<PackedScene>("res://match/walls/braga/braga.tscn");
 }
