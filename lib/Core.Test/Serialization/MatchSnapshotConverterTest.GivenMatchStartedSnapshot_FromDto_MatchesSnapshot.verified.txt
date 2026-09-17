@@ -159,7 +159,7 @@
           Id: Player_2,
           PlayerId: 2,
           Name: Player 2,
-          AP: 0,
+          AP: 3,
           Deck: [
             Card_5,
             Card_6
@@ -224,6 +224,15 @@
           }
         },
         {
+          Type: PlayerAPChangedEvent,
+          Args: {
+            AP: 3,
+            Delta: 3,
+            Description: Player 1 AP set to 3 (+3),
+            Player: Player_1
+          }
+        },
+        {
           Type: CardsDrawnEvent,
           Args: {
             Cards: [
@@ -233,6 +242,15 @@
             ],
             Description: Player 1 drew 3 cards,
             Player: Player_1
+          }
+        },
+        {
+          Type: PlayerAPChangedEvent,
+          Args: {
+            AP: 3,
+            Delta: 3,
+            Description: Player 2 AP set to 3 (+3),
+            Player: Player_2
           }
         },
         {
@@ -252,15 +270,6 @@
           Args: {
             Description: Team 1 started their turn.,
             Team: Team_1
-          }
-        },
-        {
-          Type: PlayerAPChangedEvent,
-          Args: {
-            AP: 3,
-            Delta: 3,
-            Description: Player 1 AP set to 3 (+3),
-            Player: Player_1
           }
         }
       ]

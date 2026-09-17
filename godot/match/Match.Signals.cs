@@ -65,9 +65,10 @@ public partial class Match {
       switch (@event) {
         // group consecutive like events of certain types
         case CardsDrawnEvent:
+        case PlayerAPChangedEvent:
           while (remainingEvents.Count > 0) {
             var nextEvent = remainingEvents.Peek();
-            if (nextEvent.GetType() != @event.GetType()) {
+            if (nextEvent is not (CardsDrawnEvent or PlayerAPChangedEvent)) {
               break;
             }
             group.Add(remainingEvents.Dequeue());

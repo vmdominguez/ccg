@@ -13,6 +13,7 @@ internal sealed record StartMatchAction : IAction {
 
     foreach (var team in context.Match.Teams) {
       foreach (var player in team.Players.Values) {
+        context.EnqueueAction(new SetPlayerAPAction(player, player.BaseAP));
         context.EnqueueAction(new DrawCardsAction(player, 3));
       }
     }
