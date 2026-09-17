@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://kbuypp1fnr0j"]
+
+[ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match2D.cs" id="1_bfv77"]
+[ext_resource type="PackedScene" uid="uid://cbvuwyrnsgbml" path="res://match/hand_2d.tscn" id="1_qjwkr"]
+[ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="3_45syu"]
+[ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
+
+[node name="Match" type="Node2D" unique_id=1647729154]
+script = ExtResource("1_bfv77")
+Debug = true
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=783229761]
+
+[node name="UI" type="Control" parent="UILayer" unique_id=1806770082]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Hand" parent="UILayer/UI" unique_id=672744652 instance=ExtResource("1_qjwkr")]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+grow_vertical = 0
+
+[node name="CenterContainer" type="CenterContainer" parent="UILayer/UI" unique_id=161365437]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterMessage" type="Label" parent="UILayer/UI/CenterContainer" unique_id=1798055706]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_45syu")
+theme_override_font_sizes/font_size = 64
+script = ExtResource("4_k8j4r")
+
+[connection signal="MatchStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_match_started"]
+[connection signal="TurnStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_turn_started"]

@@ -24,7 +24,7 @@ public static class MatchDebug {
   public static IEnumerable<CardInstance> GenerateTestCardInstances(int count)
     => GenerateTestCardDefinitions(count).Select(definition => new CardInstance(definition));
 
-  public static Core.Match.Match CreateMatchEngine(int cardCount = 10)
+  public static Core.Match.Match CreateMatch(int cardCount = 10)
     => new(
       new WallVector(5, 5),
       new Team(

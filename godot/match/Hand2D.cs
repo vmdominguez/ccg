@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
+using System.Threading.Tasks;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -15,10 +16,11 @@ public partial class Hand2D : Control {
   private const float HoveredCardScale = 1.5f;
   private const float HoverPositionOffset = 150f;
   private const float MoveAwayPositionOffset = 50f;
+  private const float CardAddDelay = .2f;
 
   public override void _Ready() {
     if (Engine.IsEditorHint()) {
-      SetCards(Enumerable.Range(0, 4).Select(i => TestCardRepository.GetNextTestCard(i)), true);
+      SetCards(Enumerable.Range(0, 4).Select(i => TestCardRepository.GetNextTestCard(i)));
     }
 
     UpdateCardGlowStates();
@@ -41,39 +43,61 @@ public partial class Hand2D : Control {
 
   #region Add/Remove Cards
   /// <summary>
+  /// Instantiates and add cards with the given <see cref="CardData"/> to the hand.
+  /// </summary>
+  /// <returns>The <see cref="Tween"/> used to position the hand when adding the cards.</returns>
+  public async Task AddCards(IEnumerable<CardData> cardDefinitions) {
+    List<Card2D> cards = [];
+    Tween tween = null;
+    // add each card with a delay
+    foreach (var cardDefinition in cardDefinitions) {
+      if (tween is not null) {
+        await ToSignal(GetTree().CreateTimer(CardAddDelay), Timer.SignalName.Timeout);
+      }
+      cards.AddRange(AddCardsInternal([cardDefinition]));
+      tween = ArrangeCardsAnimated();
+    }
+    AttachListeners(cards);
+
+    if (tween is not null) {
+      await ToSignal(tween, Tween.SignalName.Finished);
+    }
+  }
+
+  /// <summary>
   /// Instantiates and adds a card with the given <see cref="CardData"/> to the hand.
   /// </summary>
   /// <returns>The <see cref="Tween"/> used to position the hand when adding the card.</returns>
   public Tween AddCard(CardData cardDefinition) {
-    var cards = AddCards([cardDefinition]);
+    var cards = AddCardsInternal([cardDefinition]);
     AttachListeners(cards);
     var tween = ArrangeCardsAnimated();
     return tween;
   }
+
 
   /// <summary>
   /// Frees all cards in the hand (<b>not</b> animated).
   /// </summary>
   private void ClearCards() {
     foreach (var child in GetChildren()) {
-      child.QueueFree();
+      child.Free();
     }
   }
 
   /// <summary>
   /// Instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
-  private List<Card2D> AddCards(IEnumerable<CardData> cardData, bool preview = false) {
+  private List<Card2D> AddCardsInternal(IEnumerable<CardData> cardData) {
     List<Card2D> cards = [];
 
     foreach (var data in cardData) {
       // create a slot control with a "base" transform so that cards can animate
       // independently and then return to this base transform
-      var slot = new Control();
-      if (preview) {
-        slot.Owner = null;
-      }
-      slot.PivotOffsetRatio = new Vector2(0.5f, 0.5f);
+      var slot = new Control() {
+        Owner = null,
+        PivotOffsetRatio = new Vector2(0.5f, 0.5f),
+      };
 
       var card = Card2D.From(data);
       card.Glow = data.CurrentCost <= PlayerAP;
@@ -93,13 +117,14 @@ public partial class Hand2D : Control {
   }
 
   /// <summary>
-  /// Clears existing cards and then instantiates and adds cards to the hand (<b>not</b> animated).
+  /// Clears existing cards and then instantiates and adds cards to the hand and arranges (<b>not</b> animated).
   /// Event listeners are attached to the created cards.
   /// </summary>
-  private List<Card2D> SetCards(IEnumerable<CardData> cardData, bool preview) {
+  public List<Card2D> SetCards(IEnumerable<CardData> cardData) {
     ClearCards();
-    var cards = AddCards(cardData, preview);
+    var cards = AddCardsInternal(cardData);
     AttachListeners(cards);
+    ArrangeCards();
     return cards;
   }
   #endregion

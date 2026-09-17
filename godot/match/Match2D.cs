@@ -1,0 +1,96 @@
+namespace vmd.ccg.Godot.Match;
+
+using System;
+using System.Linq;
+using System.Threading;
+using global::Godot;
+using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Godot.Cards;
+
+[Tool]
+public partial class Match2D : Node2D {
+  public record MatchContext(Core.Match.Match Match, int PerspectivePlayerId);
+
+  private readonly CancellationTokenSource _cts = new();
+
+  private MatchContext _ctx;
+  public MatchContext Context {
+    get => _ctx;
+    set {
+      if (!value.Match.Teams.Any(t => t.Players.ContainsKey(value.PerspectivePlayerId))) {
+        throw new ArgumentOutOfRangeException(nameof(Context), $"{nameof(Context)}.{nameof(Context.PerspectivePlayerId)} must be an id of a player within {nameof(Context)}.{nameof(MatchContext.Match)}");
+      }
+
+      _ctx?.Match.CommandExecuted -= OnCommandExecuted;
+
+      _ctx = value;
+      value.Match.CommandExecuted += OnCommandExecuted;
+
+      if (IsNodeReady()) {
+        UpdateMatchContext();
+      }
+    }
+  }
+  public Hand2D Hand => GetNode<Hand2D>("UILayer/UI/Hand");
+
+  [ExportCategory("Debug")]
+  [Export]
+  public bool Debug { get; set; } = false;
+
+  public override async void _Ready() {
+    if (Engine.IsEditorHint()) {
+      var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
+      Context = new(match, match.Teams[0].Players.Keys.First());
+    }
+
+    if (Context == null) {
+      if (Debug) {
+        var match = MatchDebug.CreateMatch();
+        Context = new(match, match.Teams[0].Players.Keys.First());
+      }
+      else {
+        throw new InvalidOperationException($"{nameof(Match2D)} requires {nameof(Match)} to be assigned.");
+      }
+    }
+
+    UpdateMatchContext();
+
+    if (!Context.Match.Started) {
+      await ToSignal(GetTree().CreateTimer(1), SceneTreeTimer.SignalName.Timeout);
+      Context.Match.ExecuteCommand(new StartMatchCommand());
+    }
+  }
+
+  public override void _ExitTree() {
+    _ctx?.Match.CommandExecuted -= OnCommandExecuted;
+    _cts.Cancel();
+  }
+
+  private void UpdateMatchContext() {
+    if (Context is null) {
+      Hand.SetCards([]);
+      return;
+    }
+
+    var player = Context.Match.Players[Context.PerspectivePlayerId];
+    Hand.PlayerAP = player.AP;
+    Hand.SetCards(player.Hand.Select(CardData.From));
+  }
+
+  private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
+    if (@event.Player.Id == Context.PerspectivePlayerId) {
+      Hand.PlayerAP = @event.AP;
+    }
+  }
+
+  private async void OnCardsDrawn(CardsDrawnEvent @event, TaskBarrier barrier) {
+    if (@event.Player.Id != Context.PerspectivePlayerId) {
+      return;
+    }
+
+    barrier.Add();
+    await Hand.AddCards(@event.Cards.Select(CardData.From));
+    barrier.Done();
+  }
+}
