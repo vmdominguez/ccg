@@ -6,7 +6,7 @@ using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Godot.Match;
 
-public partial class Match2D {
+public partial class Match {
   [Signal] public delegate void MatchStartedEventHandler(TaskBarrier barrier);
   [Signal]
   public delegate void TurnStartedEventHandler(

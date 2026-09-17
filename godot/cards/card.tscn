@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dfqs2erhce3s7"]
 
-[ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card2D.cs" id="1_v1b4m"]
+[ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card.cs" id="1_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
 [ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
@@ -35,7 +35,7 @@ corner_radius_bottom_left = 10
 shadow_color = Color(1, 1, 1, 1)
 shadow_size = 1
 
-[node name="Card2D" type="Control" unique_id=764178915]
+[node name="Card" type="Control" unique_id=764178915]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 250.0

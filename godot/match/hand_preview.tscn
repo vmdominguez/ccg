@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bcclim212wttg"]
 
-[ext_resource type="PackedScene" uid="uid://cbvuwyrnsgbml" path="res://match/hand_2d.tscn" id="1_32w2p"]
-[ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://match/hand_2d_preview.gd" id="1_dsvbd"]
+[ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://match/hand_preview.gd" id="1_j4vdk"]
+[ext_resource type="PackedScene" uid="uid://cbvuwyrnsgbml" path="res://match/hand.tscn" id="2_0md65"]
 
 [sub_resource type="Theme" id="Theme_dsvbd"]
 default_font_size = 48
 
-[node name="Hand2DPreview" type="Node2D" unique_id=1705124177]
-script = ExtResource("1_dsvbd")
+[node name="HandPreview" type="Node2D" unique_id=1705124177]
+script = ExtResource("1_j4vdk")
 
 [node name="HandLayer" type="CanvasLayer" parent="." unique_id=993705915]
 
@@ -21,7 +21,7 @@ theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 100
 
-[node name="Hand2D" parent="HandLayer/MarginContainer" unique_id=672744652 instance=ExtResource("1_32w2p")]
+[node name="Hand" parent="HandLayer/MarginContainer" unique_id=672744652 instance=ExtResource("2_0md65")]
 layout_mode = 2
 size_flags_vertical = 8
 

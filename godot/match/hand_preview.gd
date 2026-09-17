@@ -1,6 +1,6 @@
 extends Node2D
 
-@onready var hand: Hand2D = $HandLayer/MarginContainer/Hand2D
+@onready var hand: Hand = $HandLayer/MarginContainer/Hand
 
 var card_count := 0
 

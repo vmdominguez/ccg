@@ -9,7 +9,7 @@ using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
 
 [Tool]
-public partial class Match2D : Node2D {
+public partial class Match : Node2D {
   public record MatchContext(Core.Match.Match Match, int PerspectivePlayerId);
 
   private readonly CancellationTokenSource _cts = new();
@@ -32,7 +32,7 @@ public partial class Match2D : Node2D {
       }
     }
   }
-  public Hand2D Hand => GetNode<Hand2D>("UILayer/UI/Hand");
+  public Hand Hand => GetNode<Hand>("UILayer/UI/Hand");
 
   [ExportCategory("Debug")]
   [Export]
@@ -50,7 +50,7 @@ public partial class Match2D : Node2D {
         Context = new(match, match.Teams[0].Players.Keys.First());
       }
       else {
-        throw new InvalidOperationException($"{nameof(Match2D)} requires {nameof(Match)} to be assigned.");
+        throw new InvalidOperationException($"{nameof(Match)} requires {nameof(Match)} to be assigned.");
       }
     }
 

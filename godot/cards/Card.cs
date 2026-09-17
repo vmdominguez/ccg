@@ -4,17 +4,17 @@ namespace vmd.ccg.Godot.Cards;
 
 [Tool]
 [GlobalClass]
-public partial class Card2D : Control {
-  private static readonly PackedScene _scene = GD.Load<PackedScene>("res://cards/card_2d.tscn");
+public partial class Card : Control {
+  private static readonly PackedScene _scene = GD.Load<PackedScene>("res://cards/card.tscn");
 
-  public static Card2D From(CardData cardData) {
-    var card = _scene.Instantiate<Card2D>();
+  public static Card From(CardData cardData) {
+    var card = _scene.Instantiate<Card>();
     card.CardData = cardData;
     return card;
   }
 
-  [Signal] public delegate void HoveredEventHandler(Card2D card);
-  [Signal] public delegate void UnhoveredEventHandler(Card2D card);
+  [Signal] public delegate void HoveredEventHandler(Card card);
+  [Signal] public delegate void UnhoveredEventHandler(Card card);
 
   private CardData _cardData;
   [Export]
