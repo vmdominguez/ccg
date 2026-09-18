@@ -14,7 +14,7 @@ public partial class Hand : Control {
   private const double PositionTweenDuration = 0.43;
   private const double RotationTweenDuration = 0.30;
   private const float HoveredCardScale = 1.5f;
-  private const float HoverPositionOffset = 150f;
+  private const float HoverPositionOffset = 280f;
   private const float MoveAwayPositionOffset = 50f;
   private const float CardAddDelay = .2f;
 
@@ -151,13 +151,29 @@ public partial class Hand : Control {
   /// Arranges the cards in the hand (<b>not</b> animated).
   /// </summary>
   private void ArrangeCards() {
-    foreach (var (slot, transform) in GetCardLayout()) {
+    var layout = GetCardLayout().ToList();
+    foreach (var (slot, transform) in layout) {
       slot.Position = new Vector2(transform.Position.X, transform.Position.Y);
       slot.Rotation = transform.Rotation;
       slot.ZIndex = 0;
       var card = slot.GetChild<Card>(0);
       card.Position = Vector2.Zero;
       card.Rotation = 0;
+    }
+
+    if (Engine.IsEditorHint() && layout.Count > 0) {
+      var hoveredIndex = 0;
+      ApplyImmediateHoverTransform(layout[hoveredIndex].Item1.GetChild<Card>(0));
+
+      for (var index = 0; index < layout.Count; index++) {
+        var (slot, _) = layout[index];
+        if (index < hoveredIndex) {
+          slot.Position = new Vector2(slot.Position.X - MoveAwayPositionOffset, slot.Position.Y);
+        }
+        else if (index > hoveredIndex) {
+          slot.Position = new Vector2(slot.Position.X + MoveAwayPositionOffset, slot.Position.Y);
+        }
+      }
     }
   }
 

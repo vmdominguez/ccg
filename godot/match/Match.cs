@@ -34,7 +34,7 @@ public partial class Match : Node2D {
     }
   }
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
-  public Hand Hand => GetNode<Hand>("UILayer/UI/Hand");
+  public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
 
   [ExportCategory("Debug")]
   [Export]
