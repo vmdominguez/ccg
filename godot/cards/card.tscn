@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
 [ext_resource type="Script" uid="uid://0m4pwp1ibvke" path="res://cards/CardRenderer.cs" id="3_pawsq"]
+[ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
 
 [sub_resource type="Resource" id="Resource_4ra8q"]
 script = ExtResource("2_v1b4m")
@@ -91,13 +92,15 @@ mouse_filter = 2
 margin = 5
 font_size = 24
 
-[node name="Hitbox" type="Control" parent="." unique_id=2057511475]
+[node name="Hitbox" type="Control" parent="." unique_id=2057511475 node_paths=PackedStringArray("Card")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("6_nwj5s")
+Card = NodePath("..")
 
 [connection signal="mouse_entered" from="Hitbox" to="." method="OnHitboxMouseEntered"]
 [connection signal="mouse_exited" from="Hitbox" to="." method="OnHitboxMouseExited"]

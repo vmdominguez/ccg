@@ -16,6 +16,7 @@ public partial class Hand : Control {
   private const float HoveredCardScale = 1.5f;
   private const float HoverPositionOffset = 280f;
   private const float MoveAwayPositionOffset = 50f;
+  private const float TargetingPositionOffset = 250f;
   private const float CardAddDelay = .2f;
 
   public override void _Ready() {
@@ -40,6 +41,11 @@ public partial class Hand : Control {
 
   private IEnumerable<Control> GetCardSlots() => GetChildren().OfType<Control>();
   private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
+  private int GetIndex(Card card) => GetCardSlots()
+    .Index()
+    .Where(element => element.Item.GetChild(0) == card)
+    .Select(e => e.Index)
+    .FirstOrDefault(-1);
 
   #region Add/Remove Cards
   /// <summary>
@@ -132,6 +138,9 @@ public partial class Hand : Control {
   #region Layout
   private IEnumerable<(Control, Transform)> GetCardLayout() {
     var cardSlots = GetCardSlots();
+    var layoutCardSlots = cardSlots
+      // exclude the dragged card; we'll add its transform manually
+      .Where(slot => slot.GetChild(0) != _draggedCard);
     var transforms = Layout.LayoutHorizontal(
       new LayoutConstraints(
         AvailableWidth: Size.X,
@@ -139,11 +148,27 @@ public partial class Hand : Control {
         Arc: (float)Math.PI / 4,
         Radius: Size.X
       ),
-      cardSlots.Select(pivot => pivot.Size.X)
+      layoutCardSlots.Select(pivot => pivot.Size.X)
     );
 
-    for (var i = 0; i < cardSlots.Count() && i < transforms.Length; i++) {
-      yield return (cardSlots.ElementAt(i), transforms[i]);
+    var draggedCardIndex = GetIndex(_draggedCard);
+    for (var i = 0; i < cardSlots.Count(); i++) {
+      Transform transform;
+      if (i == draggedCardIndex) {
+        transform = new(new System.Numerics.Vector2(
+          (Size.X - _draggedCard.Size.X) / 2,
+          -TargetingPositionOffset
+        ));
+      }
+      else if (draggedCardIndex >= 0) {
+        // account for the skipped slot
+        transform = transforms[i < draggedCardIndex ? i : i - 1];
+      }
+      else {
+        transform = transforms[i];
+      }
+
+      yield return (cardSlots.ElementAt(i), transform);
     }
   }
 
@@ -178,6 +203,7 @@ public partial class Hand : Control {
   }
 
   private Card _hoveredCard;
+  private Card _draggedCard;
   private Tween _layoutTween;
 
   private Tween ArrangeCardsAnimated() {
@@ -209,6 +235,9 @@ public partial class Hand : Control {
         else {
           targetPosition.X += MoveAwayPositionOffset;
         }
+      }
+      if (card == _draggedCard) {
+        targetZIndex = 1;
       }
 
       slot.ZIndex = targetZIndex;
@@ -246,6 +275,39 @@ public partial class Hand : Control {
     ArrangeCardsAnimated();
   }
 
+  private void OnCardDragStarted(Card card) {
+    _draggedCard = card;
+    _hoveredCard = null;
+    DetachListeners(GetCards());
+
+    ArrangeCardsAnimated();
+  }
+
+  private void OnCardDragEnded(bool successful) {
+    if (_draggedCard is null) {
+      GD.PushWarning($"{nameof(OnCardDragEnded)} called but {nameof(_draggedCard)} is null");
+      return;
+    }
+
+    _draggedCard = null;
+    AttachListeners(GetCards());
+
+    ArrangeCardsAnimated();
+  }
+
+  public override void _Notification(int what) {
+    switch ((long)what) {
+      case NotificationDragEnd:
+        if (_draggedCard is null) {
+          // this might be another drag that we don't need to worry about
+          return;
+        }
+        var viewport = GetViewport();
+        OnCardDragEnded(viewport.GuiIsDragSuccessful());
+        break;
+    }
+  }
+
   private void ApplyImmediateHoverTransform(Card card) {
     foreach (var (pivot, transform) in GetCardLayout()) {
       if (pivot.GetChild<Card>(0) != card) {
@@ -269,6 +331,15 @@ public partial class Hand : Control {
       // see https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html#no-automatic-disconnection-a-custom-signal
       card.Connect(Card.SignalName.Hovered, Callable.From<Card>(OnCardHovered));
       card.Connect(Card.SignalName.Unhovered, Callable.From<Card>(OnCardUnhovered));
+      card.Connect(Card.SignalName.DragStarted, Callable.From<Card>(OnCardDragStarted));
+    }
+  }
+
+  private void DetachListeners(IEnumerable<Card> cards) {
+    foreach (var card in cards) {
+      card.Disconnect(Card.SignalName.Hovered, Callable.From<Card>(OnCardHovered));
+      card.Disconnect(Card.SignalName.Unhovered, Callable.From<Card>(OnCardUnhovered));
+      card.Disconnect(Card.SignalName.DragStarted, Callable.From<Card>(OnCardDragStarted));
     }
   }
 

@@ -15,6 +15,9 @@ public partial class Card : Control {
 
   [Signal] public delegate void HoveredEventHandler(Card card);
   [Signal] public delegate void UnhoveredEventHandler(Card card);
+  [Signal] public delegate void DragStartedEventHandler(Card card);
+
+  private CardHitbox Hitbox => GetNode<CardHitbox>("Hitbox");
 
   private CardData _cardData;
   [Export]
