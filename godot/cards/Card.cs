@@ -1,4 +1,5 @@
 using Godot;
+using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot.Cards;
 
@@ -35,6 +36,19 @@ public partial class Card : Control {
     set {
       _cardRenderer = value;
       value?.UpdateCardControls(this, CardData);
+    }
+  }
+  public int HandIndex {
+    get {
+      var current = GetParent();
+      while (current is not null) {
+        if (current is Hand hand) {
+          return hand.GetIndex(this);
+        }
+        current = current.GetParent();
+      }
+
+      return -1;
     }
   }
 

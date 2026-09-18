@@ -19,8 +19,8 @@ internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs
     if (!player.Remove(card)) {
       throw new Exception($"Could not remove {card.Definition.Name} from {player.Name}'s hand");
     }
-    player.AP -= card.CurrentCost;
-    context.PublishEvent(new CardPlayedEvent(player, card, card.CurrentCost));
+    context.EnqueueAction(new SetPlayerAPAction(player, player.AP - card.CurrentCost));
+    context.PublishEvent(new CardPlayedEvent(player, card, CardIndex, card.CurrentCost));
 
     card.Definition.Play(context, player, Args);
   }

@@ -41,7 +41,7 @@ public partial class Hand : Control {
 
   private IEnumerable<Control> GetCardSlots() => GetChildren().OfType<Control>();
   private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
-  private int GetIndex(Card card) => GetCardSlots()
+  public int GetIndex(Card card) => GetCardSlots()
     .Index()
     .Where(element => element.Item.GetChild(0) == card)
     .Select(e => e.Index)
@@ -81,6 +81,11 @@ public partial class Hand : Control {
     return tween;
   }
 
+  public void RemoveCard(int index) {
+    // TODO: animate this
+    GetChild(index).Free();
+    ArrangeCardsAnimated();
+  }
 
   /// <summary>
   /// Frees all cards in the hand (<b>not</b> animated).

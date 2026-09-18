@@ -281,6 +281,7 @@
           Type: CardPlayedEvent,
           Args: {
             Card: CardInstance_6,
+            CardIndex: 2,
             Cost: 3,
             Description: player 1 played Card 3 (3 AP),
             Player: Player_1
@@ -296,6 +297,15 @@
               Team_1: 4
             },
             WallSectionIndex: 0
+          }
+        },
+        {
+          Type: PlayerAPChangedEvent,
+          Args: {
+            AP: 0,
+            Delta: -3,
+            Description: player 1 AP set to 0 (-3),
+            Player: Player_1
           }
         }
       ]

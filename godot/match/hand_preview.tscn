@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://match/hand_preview.gd" id="1_j4vdk"]
 [ext_resource type="PackedScene" uid="uid://cbvuwyrnsgbml" path="res://match/hand.tscn" id="2_0md65"]
+[ext_resource type="Script" uid="uid://cfl25kry8t8wh" path="res://match/hand_preview_drag_target.gd" id="3_0md65"]
 
 [sub_resource type="Theme" id="Theme_dsvbd"]
 default_font_size = 48
@@ -62,6 +63,30 @@ vertical_alignment = 1
 [node name="IncrementAPButton" type="Button" parent="UI/VBoxContainer/HBoxContainer" unique_id=1555657219]
 layout_mode = 2
 text = ">"
+
+[node name="DragTarget" type="ColorRect" parent="UI" unique_id=681729762]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -400.0
+offset_bottom = 400.0
+grow_horizontal = 0
+script = ExtResource("3_0md65")
+
+[node name="CenterContainer" type="CenterContainer" parent="UI/DragTarget" unique_id=838118356]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DragFeedbackLabel" type="Label" parent="UI/DragTarget/CenterContainer" unique_id=284085180]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 48
+text = "Drag cards here"
 
 [connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="_add_card"]
 [connection signal="pressed" from="UI/VBoxContainer/HBoxContainer/DecrementAPButton" to="." method="_on_decrement_ap_button_pressed"]

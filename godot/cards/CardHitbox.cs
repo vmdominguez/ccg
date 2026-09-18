@@ -20,8 +20,9 @@ public partial class CardHitbox : Control {
     SetDragPreview(p);
 
     Card.EmitSignal(Card.SignalName.DragStarted, Card);
+
     return new Dictionary() {
-      {"card", Card},
+      {"card_index", Card.HandIndex},
     };
   }
 }

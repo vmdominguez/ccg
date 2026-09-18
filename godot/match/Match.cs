@@ -35,6 +35,7 @@ public partial class Match : Node2D {
   }
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
+  public Wall Wall => GetNode("WallContainer").GetChild<Wall>(0);
 
   [ExportCategory("Debug")]
   [Export]
@@ -101,6 +102,24 @@ public partial class Match : Node2D {
 
     barrier.Add();
     await Hand.AddCards(@event.Cards.Select(CardData.From));
+    barrier.Done();
+  }
+
+  private void OnCardPlayed(CardPlayedEvent @event) {
+    if (@event.Player.Id != Context.PerspectivePlayerId) {
+      return;
+    }
+
+    Hand.RemoveCard(@event.CardIndex);
+  }
+
+  private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
+    if (@event.Player.Id != Context.PerspectivePlayerId) {
+      return;
+    }
+
+    barrier.Add();
+    await Wall[@event.WallSectionIndex].AddPlacement(@event.Placement);
     barrier.Done();
   }
 }

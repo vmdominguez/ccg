@@ -1,5 +1,5 @@
 namespace vmd.ccg.Core.Match.Events;
 
-public record CardPlayedEvent(Player Player, CardInstance Card, int Cost) : IEvent {
+public record CardPlayedEvent(Player Player, CardInstance Card, int CardIndex, int Cost) : IEvent {
   public string Description => $"{Player.Name} played {Card.Definition.Name} ({Cost} AP)";
 }

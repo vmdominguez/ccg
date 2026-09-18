@@ -30,14 +30,15 @@ public partial class Wall : Node2D {
       var parent = GetNode(anchor);
       var wallSection = new WallSection() {
         Owner = null,
+        WallSectionIndex = i,
         WallSectionSize = section.Size.ToGodot(),
       };
-      foreach (var placement in section.Works) {
-        wallSection.AddPlacement(placement.Position, placement.Work);
-      }
+      wallSection.SetPlacements(section.Works);
       parent.AddChild(wallSection);
 
       i++;
     }
   }
+
+  public WallSection this[int i] => GetNode(SectionAnchors[i]).GetChild<WallSection>(0);
 }

@@ -105,6 +105,12 @@ public partial class Match {
       case CardsDrawnEvent e:
         OnCardsDrawn(e, barrier);
         break;
+      case CardPlayedEvent e:
+        OnCardPlayed(e);
+        break;
+      case WorkPlacedEvent e:
+        OnWorkPlaced(e, barrier);
+        break;
     }
   }
 }

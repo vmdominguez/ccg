@@ -16,7 +16,7 @@ public static class MatchDebug {
   public static List<WorkCardDefinition> GenerateTestCardDefinitions(int count) {
     List<WorkCardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(1, 1)));
+      cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(2, 2)));
     }
     return cards;
   }
@@ -26,7 +26,7 @@ public static class MatchDebug {
 
   public static Core.Match.Match CreateMatch(int cardCount = 10)
     => new(
-      new WallVector(5, 5),
+      new WallVector(6, 2),
       new Team(
         "Team 1",
         new Player(0, "player 1", GenerateTestCardDefinitions(cardCount))
