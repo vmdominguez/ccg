@@ -39,7 +39,21 @@ public partial class Hand : Control {
     }
   }
 
-  private IEnumerable<Control> GetCardSlots() => GetChildren().OfType<Control>();
+  private Control Cards {
+    get {
+      var node = GetNodeOrNull<Control>("Cards");
+      if (node is null) {
+        node = new Control() {
+          Owner = null,
+          Name = "Cards",
+        };
+        node.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(node);
+      }
+      return node;
+    }
+  }
+  private IEnumerable<Control> GetCardSlots() => Cards.GetChildren().OfType<Control>();
   private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
   public int GetIndex(Card card) => GetCardSlots()
     .Index()
@@ -83,7 +97,7 @@ public partial class Hand : Control {
 
   public void RemoveCard(int index) {
     // TODO: animate this
-    GetChild(index).Free();
+    Cards.GetChild(index).Free();
     ArrangeCardsAnimated();
   }
 
@@ -91,7 +105,11 @@ public partial class Hand : Control {
   /// Frees all cards in the hand (<b>not</b> animated).
   /// </summary>
   private void ClearCards() {
-    foreach (var child in GetChildren()) {
+    if (GetNodeOrNull("Cards") is null) {
+      return;
+    }
+
+    foreach (var child in Cards.GetChildren()) {
       child.Free();
     }
   }
@@ -120,7 +138,7 @@ public partial class Hand : Control {
       slot.Position = new Vector2(startPosition.X, 0);
 
       slot.AddChild(card);
-      AddChild(slot);
+      Cards.AddChild(slot);
       cards.Add(card);
     }
 
