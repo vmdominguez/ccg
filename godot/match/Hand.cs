@@ -68,20 +68,17 @@ public partial class Hand : Control {
   /// <returns>The <see cref="Tween"/> used to position the hand when adding the cards.</returns>
   public async Task AddCards(IEnumerable<CardData> cardDefinitions) {
     List<Card> cards = [];
-    Tween tween = null;
     // add each card with a delay
     foreach (var cardDefinition in cardDefinitions) {
-      if (tween is not null) {
+      if (cards.Count > 0) {
         await ToSignal(GetTree().CreateTimer(CardAddDelay), Timer.SignalName.Timeout);
       }
       cards.AddRange(AddCardsInternal([cardDefinition]));
-      tween = ArrangeCardsAnimated();
+      ArrangeCardsAnimated();
     }
     AttachListeners(cards);
 
-    if (tween is not null) {
-      await ToSignal(tween, Tween.SignalName.Finished);
-    }
+    await WaitForLayout();
   }
 
   /// <summary>
@@ -91,8 +88,8 @@ public partial class Hand : Control {
   public Tween AddCard(CardData cardDefinition) {
     var cards = AddCardsInternal([cardDefinition]);
     AttachListeners(cards);
-    var tween = ArrangeCardsAnimated();
-    return tween;
+    ArrangeCardsAnimated();
+    return _layoutTween;
   }
 
   public void RemoveCard(int index) {
@@ -229,7 +226,7 @@ public partial class Hand : Control {
   private Card _draggedCard;
   private Tween _layoutTween;
 
-  private Tween ArrangeCardsAnimated() {
+  private void ArrangeCardsAnimated() {
     _layoutTween?.Kill();
     var tween = CreateTween();
     _layoutTween = tween;
@@ -275,8 +272,46 @@ public partial class Hand : Control {
       tween.Parallel().TweenProperty(card, "rotation", 0.0f, RotationTweenDuration)
         .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
     }
+  }
 
-    return tween;
+  private async Task WaitForLayout() {
+    while (_layoutTween is { } tween) {
+      // our initial layout tween has been killed and no new one has been set
+      if (!tween.IsValid()) {
+        if (ReferenceEquals(_layoutTween, tween)) {
+          return;
+        }
+        continue;
+      }
+
+      var finished = false;
+      var finishedHandler = Callable.From(() => finished = true);
+
+      tween.Connect(Tween.SignalName.Finished, finishedHandler);
+      try {
+        // poll process_frame so a killed tween can interrupt the signal wait
+        while (!finished && tween.IsValid() && ReferenceEquals(_layoutTween, tween)) {
+          await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+      }
+      finally {
+        if (tween.IsValid() && tween.IsConnected(Tween.SignalName.Finished, finishedHandler)) {
+          tween.Disconnect(Tween.SignalName.Finished, finishedHandler);
+        }
+      }
+
+      // the current tween finished normally, so the layout is settled
+      if (finished && ReferenceEquals(_layoutTween, tween)) {
+        return;
+      }
+
+      // the current tween was killed without being replaced; there is nothing left to wait for
+      if (!tween.IsValid() && ReferenceEquals(_layoutTween, tween)) {
+        return;
+      }
+
+      // a replacement tween is now current; continue and wait for it
+    }
   }
 
   private void OnCardHovered(Card card) {
