@@ -15,9 +15,12 @@ public partial class CardRenderer : Resource {
 
     var face = card.GetNodeOrNull<Control>(Face);
     face?.Set("card_data", cardData);
-    foreach (var binding in BadgeBindings) {
-      var badge = card.GetNode(binding.Badge);
-      badge.Set("value", (int)cardData.Get(binding.CardDataProperty));
+
+    if (BadgeBindings is not null) {
+      foreach (var binding in BadgeBindings) {
+        var badge = card.GetNode(binding.Badge);
+        badge.Set("value", (int)cardData.Get(binding.CardDataProperty));
+      }
     }
   }
 }

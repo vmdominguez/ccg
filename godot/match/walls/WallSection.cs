@@ -28,8 +28,18 @@ public partial class WallSection : Control {
   public Vector2 CellSize => Size / WallSectionSize;
 
   private readonly Dictionary<WallVector, Work> _placements = [];
+  private Control Works => this.EnsureNode<Control>("Works", node => MoveChild(node, 0));
+  // TODO make this look better
+  private ColorRect TargetRect => this.EnsureNode<ColorRect>(
+    name: "TargetRect",
+    initialize: node => {
+      node.Color = new Color(Colors.Aquamarine, 0.3f);
+      node.Visible = false;
+    },
+    fullRect: false
+  );
 
-  public Task AddPlacement(Core.Match.WorkPlacement placement) {
+  public Task AddPlacement(WorkPlacement placement) {
     // TODO: animate this
     AddPlacementInternal(placement);
     return Task.CompletedTask;
@@ -47,7 +57,7 @@ public partial class WallSection : Control {
       Position = CellSize * placement.Position.ToGodot(),
       Size = CellSize * placement.Work.Size.ToGodot(),
     };
-    AddChild(work);
+    Works.AddChild(work);
     _placements.Add(placement.Position, work);
   }
 
@@ -64,13 +74,21 @@ public partial class WallSection : Control {
     }
   }
 
+  public override void _Notification(int what) {
+    switch ((long)what) {
+      case NotificationMouseExitSelf:
+        TargetRect.Visible = false;
+        break;
+    }
+  }
+
   #region drag and drop
   public override bool _CanDropData(Vector2 atPosition, Variant data) {
     var parsed = ParseDropData(atPosition, data);
     if (parsed is null) {
       return false;
     }
-    var (matchContext, _, cardInstance, workCardDefinition, placementPosition) = parsed.Value;
+    var (dict, matchContext, _, cardInstance, workCardDefinition, placementPosition) = parsed.Value;
 
     if (WallSectionIndex < 0 || WallSectionIndex >= matchContext.Match.Wall.Count) {
       GD.PushWarning($"Match wall does not have a section at index ${WallSectionIndex}");
@@ -79,8 +97,22 @@ public partial class WallSection : Control {
 
     // - player has enough AP
     // - the work fits in on the wall section at the placement position
-    return matchContext.Match.Players[matchContext.PerspectivePlayerId].AP >= cardInstance.CurrentCost
+    var canDrop = matchContext.Match.Players[matchContext.PerspectivePlayerId].AP >= cardInstance.CurrentCost
       && matchContext.Match.Wall[WallSectionIndex].CanPlace(workCardDefinition, placementPosition);
+
+    if (canDrop) {
+      TargetRect.Position = placementPosition.ToGodot() * CellSize;
+      TargetRect.Size = workCardDefinition.Size.ToGodot() * CellSize;
+    }
+    TargetRect.Visible = canDrop;
+
+    // update drop data so it can be used for other UI elements
+    dict["can_drop"] = new global::Godot.Collections.Dictionary() {
+      {"position", GlobalPosition + atPosition},
+      {"can_drop", canDrop},
+    };
+
+    return canDrop;
   }
 
   public override void _DropData(Vector2 atPosition, Variant data) {
@@ -88,7 +120,7 @@ public partial class WallSection : Control {
     if (parsed is null) {
       return;
     }
-    var (matchContext, cardIndex, _, _, placementPosition) = parsed.Value;
+    var (_, matchContext, cardIndex, _, _, placementPosition) = parsed.Value;
 
     matchContext.Match.ExecuteCommand(new PlayCardCommand(
       matchContext.PerspectivePlayerId,
@@ -97,7 +129,13 @@ public partial class WallSection : Control {
     ));
   }
 
-  private (Match.MatchContext, int, CardInstance, WorkCardDefinition, WallVector)? ParseDropData(Vector2 atPosition, Variant data) {
+  private (
+    global::Godot.Collections.Dictionary,
+    Match.MatchContext,
+    int, CardInstance,
+    WorkCardDefinition,
+    WallVector
+  )? ParseDropData(Vector2 atPosition, Variant data) {
     if (data.VariantType != Variant.Type.Dictionary) {
       return null;
     }
@@ -127,7 +165,7 @@ public partial class WallSection : Control {
       return null;
     }
 
-    return (matchContext, cardIndex, card, workCardDefinition, (atPosition / CellSize).ToWallVectorFloor());
+    return (dict, matchContext, cardIndex, card, workCardDefinition, (atPosition / CellSize).ToWallVectorFloor());
   }
   #endregion
 }

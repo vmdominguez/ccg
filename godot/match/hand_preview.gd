@@ -10,11 +10,12 @@ func _add_card() -> void:
 	var card_data := TestCardRepository.GetNextTestCard(card_index)
 
 	var tween := hand.AddCard(card_data)
-	tween.finished.connect(
-		func():
-			print("card %s added" % card_index),
-		CONNECT_ONE_SHOT
-	)
+	if tween:
+		tween.finished.connect(
+			func():
+				print("card %s added" % card_index),
+			CONNECT_ONE_SHOT
+		)
 
 @onready var decrement_player_ap_button: Button = $UI/VBoxContainer/HBoxContainer/DecrementAPButton
 @onready var increment_player_ap_button: Button = $UI/VBoxContainer/HBoxContainer/IncrementAPButton

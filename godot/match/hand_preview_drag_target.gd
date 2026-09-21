@@ -2,7 +2,8 @@ extends ColorRect
 
 @onready var label: Label = $CenterContainer/DragFeedbackLabel
 
-func _can_drop_data(_at_position: Vector2, _data: Variant) -> bool:
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+	data["can_drop"] = {"position": global_position + at_position, "can_drop": true}
 	return true
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:

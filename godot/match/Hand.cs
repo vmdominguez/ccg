@@ -28,31 +28,8 @@ public partial class Hand : Control {
     ArrangeCards();
   }
 
-  private int _playerAp = 0;
-  public int PlayerAP {
-    get => _playerAp;
-    set {
-      _playerAp = value;
-      if (IsNodeReady()) {
-        UpdateCardGlowStates();
-      }
-    }
-  }
-
-  private Control Cards {
-    get {
-      var node = GetNodeOrNull<Control>("Cards");
-      if (node is null) {
-        node = new Control() {
-          Owner = null,
-          Name = "Cards",
-        };
-        node.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(node);
-      }
-      return node;
-    }
-  }
+  #region Card Accessors
+  private Control Cards => this.EnsureNode<Control>("Cards", node => MoveChild(node, 0));
   private IEnumerable<Control> GetCardSlots() => Cards.GetChildren().OfType<Control>();
   private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
   public int GetIndex(Card card) => GetCardSlots()
@@ -60,6 +37,7 @@ public partial class Hand : Control {
     .Where(element => element.Item.GetChild(0) == card)
     .Select(e => e.Index)
     .FirstOrDefault(-1);
+  #endregion
 
   #region Add/Remove Cards
   /// <summary>
@@ -228,10 +206,16 @@ public partial class Hand : Control {
 
   private void ArrangeCardsAnimated() {
     _layoutTween?.Kill();
+
+    var layout = GetCardLayout().ToList();
+    if (layout.Count == 0) {
+      _layoutTween = null;
+      return;
+    }
+
     var tween = CreateTween();
     _layoutTween = tween;
 
-    var layout = GetCardLayout().ToList();
     var hoveredIndex = _hoveredCard is null
       ? -1
       : layout.FindIndex(entry => entry.Item1.GetChild<Card>(0) == _hoveredCard);
@@ -338,16 +322,18 @@ public partial class Hand : Control {
     _hoveredCard = null;
     DetachListeners(GetCards());
 
+    Arrow.StartTargeting(card);
     ArrangeCardsAnimated();
   }
 
-  private void OnCardDragEnded(bool successful) {
+  private void OnCardDragEnded() {
     if (_draggedCard is null) {
       GD.PushWarning($"{nameof(OnCardDragEnded)} called but {nameof(_draggedCard)} is null");
       return;
     }
 
     _draggedCard = null;
+    Arrow.StopTargeting();
     AttachListeners(GetCards());
 
     ArrangeCardsAnimated();
@@ -363,9 +349,34 @@ public partial class Hand : Control {
           // this might be another drag that we don't need to worry about
           return;
         }
-        var viewport = GetViewport();
-        OnCardDragEnded(viewport.GuiIsDragSuccessful());
+        OnCardDragEnded();
         break;
+    }
+  }
+
+  public override void _Process(double delta) {
+    // update the targeting arrow
+    if (_draggedCard is not null && Arrow is not null) {
+      var canDrop = false;
+      // check drag data to see if we're on a valid drop target
+      var viewport = GetViewport();
+      var dragData = viewport.GuiGetDragData();
+      if (dragData.VariantType == Variant.Type.Dictionary) {
+        var dict = dragData.AsGodotDictionary();
+        if (dict.TryGetValue("can_drop", out var canDropDictVariant)
+          && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
+          var canDropDict = canDropDictVariant.AsGodotDictionary();
+          if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
+            && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
+            && canDropDict.TryGetValue("position", out var positionVariant)
+            && positionVariant.VariantType == Variant.Type.Vector2) {
+            var canDropAtGlobalPosition = positionVariant.AsVector2();
+            canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
+          }
+        }
+      }
+
+      Arrow.UpdateTarget(canDrop);
     }
   }
 
@@ -386,6 +397,26 @@ public partial class Hand : Control {
   }
   #endregion
 
+  #region Player AP
+  private int _playerAp = 0;
+  public int PlayerAP {
+    get => _playerAp;
+    set {
+      _playerAp = value;
+      if (IsNodeReady()) {
+        UpdateCardGlowStates();
+      }
+    }
+  }
+
+  private void UpdateCardGlowStates() {
+    foreach (var card in GetCards()) {
+      card.Glow = card.CardData?.CurrentCost <= PlayerAP;
+    }
+  }
+  #endregion
+
+  #region Event/Signal Handling
   private void AttachListeners(IEnumerable<Card> cards) {
     foreach (var card in cards) {
       // using Connect to get automatic disconnection,
@@ -403,10 +434,5 @@ public partial class Hand : Control {
       card.Disconnect(Card.SignalName.DragStarted, Callable.From<Card>(OnCardDragStarted));
     }
   }
-
-  private void UpdateCardGlowStates() {
-    foreach (var card in GetCards()) {
-      card.Glow = card.CardData.CurrentCost <= PlayerAP;
-    }
-  }
+  #endregion
 }

@@ -13,12 +13,6 @@ public partial class CardHitbox : Control {
       return default;
     }
 
-    var p = new ColorRect() {
-      Color = Colors.Aquamarine,
-      Size = new Vector2(20, 20),
-    };
-    SetDragPreview(p);
-
     Card.EmitSignal(Card.SignalName.DragStarted, Card);
 
     return new Dictionary() {
