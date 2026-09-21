@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://kbuypp1fnr0j"]
 
 [ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match.cs" id="1_bfv77"]
-[ext_resource type="PackedScene" uid="uid://cbvuwyrnsgbml" path="res://match/hand.tscn" id="1_qjwkr"]
+[ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="2_45syu"]
 [ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="3_45syu"]
 [ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
 
@@ -32,9 +32,11 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_bottom = 100
 
-[node name="Hand" parent="UILayer/UI/MarginContainer" unique_id=672744652 instance=ExtResource("1_qjwkr")]
+[node name="Hand" type="Control" parent="UILayer/UI/MarginContainer" unique_id=710144910]
 layout_mode = 2
 size_flags_vertical = 8
+script = ExtResource("2_45syu")
+metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
 [node name="CenterContainer" type="CenterContainer" parent="UILayer/UI" unique_id=161365437]
 layout_mode = 1

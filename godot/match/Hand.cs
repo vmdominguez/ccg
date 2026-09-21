@@ -302,6 +302,9 @@ public partial class Hand : Control {
 
   public override void _Notification(int what) {
     switch ((long)what) {
+      case NotificationResized:
+        ArrangeCards();
+        break;
       case NotificationDragEnd:
         if (_draggedCard is null) {
           // this might be another drag that we don't need to worry about
