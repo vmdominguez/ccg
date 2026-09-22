@@ -26,6 +26,8 @@ public partial class Hand : Control {
 
     UpdateCardGlowStates();
     ArrangeCards();
+
+    UpdateTargetingArrowPreview();
   }
 
   #region Card Accessors

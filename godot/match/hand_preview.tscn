@@ -47,10 +47,12 @@ theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 100
 
-[node name="Hand" type="Control" parent="HandLayer/MarginContainer" unique_id=1128393388]
+[node name="Hand" type="Control" parent="HandLayer/MarginContainer" unique_id=1128393388 node_paths=PackedStringArray("TargetingArrowPreviewEndpoint")]
 layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("2_0md65")
+EnableTargetingArrowPreview = true
+TargetingArrowPreviewEndpoint = NodePath("../../DragTarget/CenterContainer/DragFeedbackLabel")
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1956962570]

@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using vmd.ccg.Godot.Cards;
 
@@ -6,6 +7,61 @@ namespace vmd.ccg.Godot.Match;
 public partial class Hand {
 
   public TargetingArrow Arrow => this.EnsureNode<TargetingArrow>("TargetingArrow", node => node.ZIndex = 1);
+
+  [ExportCategory("Preview")]
+  [ExportGroup("Targeting Arrow")]
+  private bool _enableTargetingArrowPreview = false;
+  [Export]
+  public bool EnableTargetingArrowPreview {
+    get => _enableTargetingArrowPreview;
+    set {
+      _enableTargetingArrowPreview = value;
+      UpdateTargetingArrowPreview();
+    }
+  }
+
+  private Control _targetingArrowPreviewEndpoint;
+  [Export]
+  public Control TargetingArrowPreviewEndpoint {
+    get => _targetingArrowPreviewEndpoint;
+    set {
+      _targetingArrowPreviewEndpoint = value;
+      UpdateTargetingArrowPreview();
+    }
+  }
+
+  private bool _targetingArrowPreviewEndpointIsValid = false;
+  [Export]
+  public bool TargetingArrowPreviewEndpointIsValid {
+    get => _targetingArrowPreviewEndpointIsValid;
+    set {
+      _targetingArrowPreviewEndpointIsValid = value;
+      UpdateTargetingArrowPreview();
+    }
+  }
+
+  private void UpdateTargetingArrowPreview() {
+    if (!Engine.IsEditorHint()) {
+      return;
+    }
+
+    if (EnableTargetingArrowPreview) {
+      if (TargetingArrowPreviewEndpoint is null) {
+        GD.PushWarning("Targeting arrow preview enabled but no endpoint set");
+        return;
+      }
+      var card = GetCards().FirstOrDefault();
+      if (card is null) {
+        GD.PushWarning("Targeting arrow preview enabled but no cards available");
+      }
+
+      Arrow.StartTargeting(card);
+      Arrow.UpdateTarget(TargetingArrowPreviewEndpointIsValid, TargetingArrowPreviewEndpoint.GlobalPosition - Arrow.GlobalPosition);
+    }
+    else {
+      Arrow.StopTargeting();
+    }
+  }
 
   [Tool]
   public partial class TargetingArrow : Control {
@@ -26,11 +82,19 @@ public partial class Hand {
       _isTargeting = true;
       Visible = true;
 
-      source.Connect(CanvasItem.SignalName.ItemRectChanged, Callable.From(QueueRedraw));
+      var callable = Callable.From(QueueRedraw);
+      if (IsInstanceValid(source) && !source.IsConnected(CanvasItem.SignalName.ItemRectChanged, callable)) {
+        source.Connect(CanvasItem.SignalName.ItemRectChanged, callable);
+      }
     }
 
-    public void UpdateTarget(bool isValid) {
-      _endPoint = GetLocalMousePosition();
+    public void UpdateTarget(bool isValid, Vector2? atPosition = null) {
+      if (atPosition.HasValue) {
+        _endPoint = atPosition.Value;
+      }
+      else {
+        _endPoint = GetLocalMousePosition();
+      }
       _isValidTarget = isValid;
       QueueRedraw();
     }
