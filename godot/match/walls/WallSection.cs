@@ -30,13 +30,15 @@ public partial class WallSection : Control {
   private readonly Dictionary<WallVector, Work> _placements = [];
   private Control Works => this.EnsureNode<Control>("Works", node => MoveChild(node, 0));
   // TODO make this look better
-  private ColorRect TargetRect => this.EnsureNode<ColorRect>(
+  private WallSectionTargetRect TargetRect => this.EnsureNode(
     name: "TargetRect",
-    initialize: node => {
-      node.Color = new Color(Colors.Aquamarine, 0.3f);
-      node.Visible = false;
-    },
-    fullRect: false
+    factory: () => {
+      var targetRectScene = GD.Load<PackedScene>("res://match/walls/wall_section_target_rect.tscn");
+      var targetRect = targetRectScene.Instantiate<WallSectionTargetRect>();
+      // targetRect.Color = new Color(Colors.Aquamarine, 0.3f);
+      targetRect.Visible = false;
+      return targetRect;
+    }
   );
 
   public Task AddPlacement(WorkPlacement placement) {

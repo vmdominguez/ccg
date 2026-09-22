@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://cvt5eosbsjs3k"]
+
+[ext_resource type="Script" uid="uid://bddnkcucop4ow" path="res://match/walls/WallSectionTargetRect.cs" id="1_k0lrs"]
+[ext_resource type="Texture2D" uid="uid://daarbsa4vc1yh" path="res://art/img/target-corner-1.png" id="1_sjiaf"]
+
+[node name="WallSectionTargetRect" type="Control" unique_id=733333421]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 256.0
+offset_bottom = 256.0
+mouse_filter = 2
+script = ExtResource("1_k0lrs")
+
+[node name="TopLeft" type="TextureRect" parent="." unique_id=170867060]
+custom_maximum_size = Vector2(128, 128)
+layout_mode = 1
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+texture = ExtResource("1_sjiaf")
+expand_mode = 3
+
+[node name="TopRight" type="TextureRect" parent="." unique_id=490319945]
+custom_maximum_size = Vector2(128, 128)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -126.5
+offset_right = 1.5
+offset_bottom = 128.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("1_sjiaf")
+expand_mode = 3
+flip_h = true
+
+[node name="BottomRight" type="TextureRect" parent="." unique_id=29993447]
+custom_maximum_size = Vector2(128, 128)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -128.0
+offset_top = -128.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("1_sjiaf")
+expand_mode = 3
+flip_h = true
+flip_v = true
+
+[node name="BottomLeft" type="TextureRect" parent="." unique_id=1039052013]
+custom_maximum_size = Vector2(128, 128)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -126.5
+offset_right = 128.0
+offset_bottom = 1.5
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("1_sjiaf")
+expand_mode = 3
+flip_v = true
