@@ -65,12 +65,19 @@ public partial class Hand {
 
   [Tool]
   public partial class TargetingArrow : Control {
-    private Color validColor = Colors.Green;
-    private Color invalidColor = Colors.Red;
-    private const float StrokeWidth = 8.0f;
+    // use the palette's first and second colors for valid/invalid
+    // TODO: can i do this with a theme?
+    private static readonly ColorPalette palette = GD.Load<ColorPalette>("res://palette.tres");
+    private static readonly Color ValidColor = palette.Colors.Length >= 1 ? palette.Colors[0] : Colors.Green;
+    private static readonly Color InvalidColor = palette.Colors.Length >= 2 ? palette.Colors[1] : Colors.Red;
+    private const float StrokeWidth = 12.0f;
     private const float SourceYOffset = 0.2f;
-    private Texture2D arrowHeadTexture; // Optional custom head texture
-
+    private static readonly Texture2D ArrowHeadTexture = GD.Load<Texture2D>("res://art/img/arrow-head.svg");
+    private static readonly Vector2 ArrowHeadSize = new(128f, 128f);
+    private const float ArrowHeadRotationOffset = Mathf.Pi / 2;
+    private static readonly Vector2 ArrowHeadPositionOffset = new(0.5f, 0.2f);
+    private static readonly Vector2 StartControlScale = new(-0.5f, 0.2f);
+    private static readonly Vector2 EndControlScale = new(-0.5f, -0.2f);
 
     private Card _source;
     private Vector2 _endPoint;
@@ -112,17 +119,48 @@ public partial class Hand {
     public override void _Draw() {
       if (!_isTargeting) return;
 
-      Color currentColor = _isValidTarget ? validColor : invalidColor;
+      Color currentColor = _isValidTarget ? ValidColor : InvalidColor;
 
       var sourceLocalPos = _source.GlobalPosition - GlobalPosition;
       var startPos = sourceLocalPos + new Vector2(_source.Size.X / 2, _source.Size.Y * SourceYOffset);
 
-      // Draw the body stroke (straight or curved via points)
-      // For a simple straight line (extendable to quadratic bezier paths):
-      DrawLine(startPos, _endPoint, currentColor, StrokeWidth, true);
+      // we'll use a Curve2D to get points for a curved line
+      var curve = new Curve2D();
+      // our control points will be based on the direct line between the start and end points
+      var direction = _endPoint - startPos;
+      if (direction.LengthSquared() < 1.0f) {
+        return;
+      }
 
-      // Draw Arrow Head aligned to the end direction
-      DrawArrowHead(startPos, _endPoint, currentColor);
+      Vector2[] points;
+      // if the line would curve back on itself, just draw a straight line
+      if (Mathf.Abs(direction.Y) <= 1.0f) {
+        points = [startPos, _endPoint];
+      }
+      else {
+        curve.AddPoint(startPos, @out: direction * StartControlScale);
+        curve.AddPoint(_endPoint, @in: direction * EndControlScale);
+        points = curve.Tessellate();
+      }
+      if (points.Length < 2) {
+        return;
+      }
+
+      DrawArrowLine(points, currentColor);
+      DrawArrowHead(points[^2], points[^1], currentColor);
+    }
+
+    private void DrawArrowLine(Vector2[] points, Color color) {
+      // we'll draw segments of the line by linearly interpolating the width
+      for (var i = 0; i < points.Length - 1; i++) {
+        if (points[i].DistanceSquaredTo(points[i + 1]) < 1.0f) {
+          continue;
+        }
+
+        var t = (float)(i + 0.5f) / (points.Length - 1);
+        var width = Mathf.Lerp(0f, StrokeWidth, t);
+        DrawLine(points[i], points[i + 1], color, width, true);
+      }
     }
 
     private void DrawArrowHead(Vector2 start, Vector2 end, Color color) {
@@ -130,27 +168,17 @@ public partial class Hand {
       if (direction.LengthSquared() < 1.0f) return;
       direction = direction.Normalized();
 
-      float rotationAngle = direction.Angle();
+      float rotationAngle = direction.Angle() + ArrowHeadRotationOffset;
 
       // Save transform context or draw rotated polygon/texture
       DrawSetTransform(end, rotationAngle, Vector2.One);
 
-      if (arrowHeadTexture != null) {
-        // Center texture at the end point tip
-        Vector2 texSize = arrowHeadTexture.GetSize();
-        DrawTextureRect(arrowHeadTexture, new Rect2(-texSize.X, -texSize.Y / 2f, texSize.X, texSize.Y), false, color);
-      }
-      else {
-        // Fallback procedural triangle head (consistent size independent of length)
-        var headPoints = new Vector2[]
-        {
-        new (0, 0),             // Tip
-        new (-24, -12),         // Top wing
-        new (-18, 0),           // Inner notch (optional styling)
-        new (-24, 12)           // Bottom wing
-        };
-        DrawPolygon(headPoints, [color]);
-      }
+      DrawTextureRect(
+        ArrowHeadTexture,
+        new Rect2(-ArrowHeadSize.X * ArrowHeadPositionOffset.X, -ArrowHeadSize.Y * ArrowHeadPositionOffset.Y / 2f, ArrowHeadSize.X, ArrowHeadSize.Y),
+        false,
+        color
+      );
 
       // Reset transform so it doesn't mess up subsequent draws
       DrawSetTransform(Vector2.Zero, 0, Vector2.One);
