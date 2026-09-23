@@ -14,6 +14,7 @@ namespace vmd.ccg.Godot.Match.Walls;
 public partial class WallSection : Control {
   private const float PositionWorkCardHeightRatio = 0.8f;
   private const float PositionWorkCardDuration = 0.3f;
+  private const float PaintWorkDuration = 0.5f;
 
   public int WallSectionIndex { get; set; } = -1;
   private Vector2 _wallSectionSize = Vector2.One;
@@ -45,36 +46,49 @@ public partial class WallSection : Control {
   );
 
   public async Task AddPlacement(Card card, WorkPlacement placement) {
-    // move the card to the placement position
-    card.Reparent(this, keepGlobalTransform: true);
+    /* Move the card to the placement position */
+
+    card.Reparent(Works, keepGlobalTransform: true);
     var placementRect = GetPlacementRect(placement);
     var targetCardHeight = placementRect.Size.Y * PositionWorkCardHeightRatio;
     var targetCardScale = targetCardHeight / card.Size.Y;
     var targetCardPosition = placementRect.Position
       + new Vector2(placementRect.Size.X - card.Size.X * targetCardScale, placementRect.Size.Y - targetCardHeight) / 2;
 
-    var tween = CreateTween();
-    tween.Parallel().TweenProperty(card, "position", targetCardPosition, PositionWorkCardDuration)
+    var positionWorkCardTween = CreateTween();
+    positionWorkCardTween.Parallel().TweenProperty(card, "position", targetCardPosition, PositionWorkCardDuration)
       .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-    tween.Parallel().TweenProperty(card, "scale", Vector2.One * targetCardScale, PositionWorkCardDuration)
+    positionWorkCardTween.Parallel().TweenProperty(card, "scale", Vector2.One * targetCardScale, PositionWorkCardDuration)
       .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-    tween.Parallel().TweenProperty(card, "rotation", 0.0f, PositionWorkCardDuration)
+    positionWorkCardTween.Parallel().TweenProperty(card, "rotation", 0.0f, PositionWorkCardDuration)
       .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
 
-    await ToSignal(tween, Tween.SignalName.Finished);
+    await ToSignal(positionWorkCardTween, Tween.SignalName.Finished);
+
+
+    var work = AddPlacementInternal(placement);
+
+
+    /* "Paint" the work over the card */
+
+    var paintWorkTween = CreateTween();
+    paintWorkTween.Parallel().TweenProperty(work, "Progress", 1f, PaintWorkDuration)
+      .SetTrans(Tween.TransitionType.Linear);
+    paintWorkTween.Parallel().TweenProperty(card, "modulate:a", 0, PaintWorkDuration)
+      .SetTrans(Tween.TransitionType.Linear);
+
+    await ToSignal(paintWorkTween, Tween.SignalName.Finished);
+
     card.QueueFree();
-
-    // TODO: animate this
-    AddPlacementInternal(placement);
   }
 
-  public void SetPlacements(IEnumerable<WorkPlacement> placements) {
+  public void SetPlacements(IEnumerable<Core.Match.WorkPlacement> placements) {
     foreach (var placement in placements) {
       AddPlacementInternal(placement);
     }
   }
 
-  private void AddPlacementInternal(WorkPlacement placement) {
+  private Work AddPlacementInternal(WorkPlacement placement) {
     var placementRect = GetPlacementRect(placement);
     var work = new Work(placement.Work) {
       Owner = null,
@@ -83,6 +97,7 @@ public partial class WallSection : Control {
     };
     Works.AddChild(work);
     _placements.Add(placement.Position, work);
+    return work;
   }
 
   public override void _Ready() {
