@@ -72,10 +72,13 @@ public partial class Hand : Control {
     return _layoutTween;
   }
 
-  public void RemoveCard(int index) {
-    // TODO: animate this
-    Cards.GetChild(index).Free();
+  public Card RemoveCard(int index, Node newParent) {
+    var slot = GetCardSlots().ElementAt(index);
+    var card = slot.GetChild<Card>(0);
+    card.Reparent(newParent, keepGlobalTransform: true);
+    slot.Free();
     ArrangeCardsAnimated();
+    return card;
   }
 
   /// <summary>

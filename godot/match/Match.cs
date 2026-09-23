@@ -1,9 +1,11 @@
 namespace vmd.ccg.Godot.Match;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using global::Godot;
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
@@ -105,12 +107,16 @@ public partial class Match : Node2D {
     barrier.Done();
   }
 
+  private readonly Dictionary<CardDefinition, Card> _pendingPlayedCards = [];
+
   private void OnCardPlayed(CardPlayedEvent @event) {
     if (@event.Player.Id != Context.PerspectivePlayerId) {
       return;
     }
 
-    Hand.RemoveCard(@event.CardIndex);
+    // reparent to our pending played card zone so the card doesn't lose its positioning
+    var card = Hand.RemoveCard(@event.CardIndex, this);
+    _pendingPlayedCards[@event.Card.Definition] = card;
   }
 
   private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
@@ -118,8 +124,14 @@ public partial class Match : Node2D {
       return;
     }
 
-    barrier.Add();
-    await Wall[@event.WallSectionIndex].AddPlacement(@event.Placement);
-    barrier.Done();
+    if (_pendingPlayedCards.TryGetValue(@event.Placement.Work, out var card)) {
+      barrier.Add();
+      _pendingPlayedCards.Remove(@event.Placement.Work);
+      await Wall[@event.WallSectionIndex].AddPlacement(card, @event.Placement);
+      barrier.Done();
+    }
+    else {
+      GD.PushWarning($"Pending played card not found for work placement of {@event.Placement.Work.Name}");
+    }
   }
 }

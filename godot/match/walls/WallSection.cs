@@ -5,12 +5,15 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Godot.Cards;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
 [GlobalClass]
 [Tool]
 public partial class WallSection : Control {
+  private const float PositionWorkCardHeightRatio = 0.8f;
+  private const float PositionWorkCardDuration = 0.3f;
 
   public int WallSectionIndex { get; set; } = -1;
   private Vector2 _wallSectionSize = Vector2.One;
@@ -41,23 +44,42 @@ public partial class WallSection : Control {
     }
   );
 
-  public Task AddPlacement(WorkPlacement placement) {
+  public async Task AddPlacement(Card card, WorkPlacement placement) {
+    // move the card to the placement position
+    card.Reparent(this, keepGlobalTransform: true);
+    var placementRect = GetPlacementRect(placement);
+    var targetCardHeight = placementRect.Size.Y * PositionWorkCardHeightRatio;
+    var targetCardScale = targetCardHeight / card.Size.Y;
+    var targetCardPosition = placementRect.Position
+      + new Vector2(placementRect.Size.X - card.Size.X * targetCardScale, placementRect.Size.Y - targetCardHeight) / 2;
+
+    var tween = CreateTween();
+    tween.Parallel().TweenProperty(card, "position", targetCardPosition, PositionWorkCardDuration)
+      .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+    tween.Parallel().TweenProperty(card, "scale", Vector2.One * targetCardScale, PositionWorkCardDuration)
+      .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+    tween.Parallel().TweenProperty(card, "rotation", 0.0f, PositionWorkCardDuration)
+      .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+
+    await ToSignal(tween, Tween.SignalName.Finished);
+    card.QueueFree();
+
     // TODO: animate this
     AddPlacementInternal(placement);
-    return Task.CompletedTask;
   }
 
-  public void SetPlacements(IEnumerable<Core.Match.WorkPlacement> placements) {
+  public void SetPlacements(IEnumerable<WorkPlacement> placements) {
     foreach (var placement in placements) {
       AddPlacementInternal(placement);
     }
   }
 
-  private void AddPlacementInternal(Core.Match.WorkPlacement placement) {
+  private void AddPlacementInternal(WorkPlacement placement) {
+    var placementRect = GetPlacementRect(placement);
     var work = new Work(placement.Work) {
       Owner = null,
-      Position = CellSize * placement.Position.ToGodot(),
-      Size = CellSize * placement.Work.Size.ToGodot(),
+      Position = placementRect.Position,
+      Size = placementRect.Size,
     };
     Works.AddChild(work);
     _placements.Add(placement.Position, work);
@@ -75,6 +97,9 @@ public partial class WallSection : Control {
       work.Size = CellSize * work.Definition.Size.ToGodot();
     }
   }
+
+  private Rect2 GetPlacementRect(WorkPlacement placement)
+    => new(CellSize * placement.Position.ToGodot(), CellSize * placement.Work.Size.ToGodot());
 
   public override void _Notification(int what) {
     switch ((long)what) {
@@ -118,6 +143,8 @@ public partial class WallSection : Control {
   }
 
   public override void _DropData(Vector2 atPosition, Variant data) {
+    TargetRect.Visible = false;
+
     var parsed = ParseDropData(atPosition, data);
     if (parsed is null) {
       return;
