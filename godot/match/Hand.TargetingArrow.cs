@@ -6,7 +6,7 @@ namespace vmd.ccg.Godot.Match;
 
 public partial class Hand {
 
-  public TargetingArrow Arrow => this.EnsureNode<TargetingArrow>("TargetingArrow", node => node.ZIndex = 1);
+  public TargetingArrow Arrow => this.EnsureControlNode<TargetingArrow>("TargetingArrow", node => node.ZIndex = 1);
 
   [ExportCategory("Preview")]
   [ExportGroup("Targeting Arrow")]

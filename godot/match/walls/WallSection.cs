@@ -14,7 +14,7 @@ namespace vmd.ccg.Godot.Match.Walls;
 public partial class WallSection : Control {
   private const float PositionWorkCardHeightRatio = 0.8f;
   private const float PositionWorkCardDuration = 0.3f;
-  private const float PaintWorkDuration = 0.5f;
+  private const float PaintWorkDuration = 0.7f;
 
   public int WallSectionIndex { get; set; } = -1;
   private Vector2 _wallSectionSize = Vector2.One;
@@ -32,14 +32,12 @@ public partial class WallSection : Control {
   public Vector2 CellSize => Size / WallSectionSize;
 
   private readonly Dictionary<WallVector, Work> _placements = [];
-  private Control Works => this.EnsureNode<Control>("Works", node => MoveChild(node, 0));
-  // TODO make this look better
-  private WallSectionTargetRect TargetRect => this.EnsureNode(
+  private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
+  private WallSectionTargetRect TargetRect => this.EnsureControlNode(
     name: "TargetRect",
     factory: () => {
       var targetRectScene = GD.Load<PackedScene>("res://match/walls/wall_section_target_rect.tscn");
       var targetRect = targetRectScene.Instantiate<WallSectionTargetRect>();
-      // targetRect.Color = new Color(Colors.Aquamarine, 0.3f);
       targetRect.Visible = false;
       return targetRect;
     }

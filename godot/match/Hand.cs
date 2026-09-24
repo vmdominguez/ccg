@@ -31,7 +31,7 @@ public partial class Hand : Control {
   }
 
   #region Card Accessors
-  private Control Cards => this.EnsureNode<Control>("Cards", node => MoveChild(node, 0));
+  private Control Cards => this.EnsureControlNode<Control>("Cards", node => MoveChild(node, 0));
   private IEnumerable<Control> GetCardSlots() => Cards.GetChildren().OfType<Control>();
   private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
   public int GetIndex(Card card) => GetCardSlots()
