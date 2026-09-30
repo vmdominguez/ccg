@@ -1,2 +1,5 @@
 [*]
 charset = utf-8
+
+[addons/gdUnit4/src/dotnet/GdUnit4CSharpApi.cs]
+dotnet_diagnostic.CS8632.severity = none

@@ -16,7 +16,49 @@ dotnet husky install
 
 ### Tests
 
-Run tests with:
+The GdUnit4 C# tests require a Godot executable, configured via the `GODOT_BIN` environment variable:
 
 ```bash
-dotnet test
+GODOT_BIN=/path/to/godot dotnet test
+GODOT_BIN=/path/to/godot dotnet test godot # run only godot tests
+```
+
+> **Note:** Tests in `lib` do _not_ require Godot, so can be run simply via dotnet:
+> ```bash
+> dotnet test lib/Core.Test
+> ```
+
+#### runsettings
+
+Alternatively, configure the local executable path in a runsettings file before running them:
+
+```bash
+cp .runsettings.example .runsettings
+```
+
+Edit `.runsettings` and set `GODOT_BIN` to the path of the Godot Mono executable.
+
+Run the tests through `dotnet test` with:
+
+```bash
+dotnet test godot --settings .runsettings
+```
+
+To invoke VSTest directly, build the Godot project first and then pass the generated assembly and the same runsettings file:
+
+```bash
+dotnet build godot
+dotnet vstest godot/.godot/mono/temp/bin/Debug/ccg.dll --Settings:.runsettings
+```
+
+#### VS Code
+
+The Microsoft C# extension's Test Explorer uses the workspace setting below to load the runsettings file:
+
+```json
+{
+	"dotnet.unitTests.runSettingsPath": ".runsettings"
+}
+```
+
+Add this to `.vscode/settings.json`. Create and configure `.runsettings` as described above, then reload the VS Code window before running the tests from the Testing view.

@@ -1,0 +1,3 @@
+[submodule "gdunit4"]
+	path = godot/.gdunit4
+	url = https://github.com/MikeSchulze/gdUnit4

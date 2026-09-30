@@ -8,4 +8,20 @@
     <RootNamespace>vmd.ccg.Godot</RootNamespace>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
+  <!-- test dependencies -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/>
+    <PackageReference Include="DiffEngine" Version="20.2.0" />
+    <PackageReference Include="Verify" Version="31.28.0" />
+    <PackageReference Include="Verify.ImageSharp" Version="5.0.1" />
+  </ItemGroup>
+  <!-- gdUnit4 package dependencies -->
+  <ItemGroup>
+    <PackageReference Include="gdUnit4.api" Version="5.1.0-rc5"/>
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.1.1"/>
+    <PackageReference Include="gdUnit4.analyzers" Version="1.0.0">
+      <PrivateAssets>none</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>
