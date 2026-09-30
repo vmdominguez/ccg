@@ -51,7 +51,8 @@ public partial class Match : Node2D {
 
     if (Context == null) {
       if (Debug) {
-        var match = MatchDebug.CreateMatch();
+        // var match = MatchDebug.CreateMatch();
+        var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
         Context = new(match, MatchDebug.LoadDebugWallScene(), match.Teams[0].Players.Keys.First());
       }
       else {

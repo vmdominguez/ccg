@@ -44,7 +44,6 @@ public static class TestUtils {
     );
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-started.json")]
-  [FixtureGeneration(FixtureSerializerKind.MessagePack, "match-started.msgpack")]
   public static Core.Match.Match CreateMatchStartedFixture() {
     var match = new Core.Match.Match(
       [new WallVector(5, 5), new WallVector(2, 2)],

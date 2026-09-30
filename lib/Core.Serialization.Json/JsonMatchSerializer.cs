@@ -19,4 +19,10 @@ public sealed class JsonMatchSerializer(Encoding? encoding = null) {
 
     return MatchSnapshotConverter.FromSnapshot(dto, repo, ct);
   }
+
+  public static string ToJson(Match.Match match, Encoding? encoding = null)
+    => new JsonMatchSerializer(encoding).ToJson(match);
+
+  public static Task<Match.Match> FromJson(string json, IReadOnlyCardRepository repo, Encoding? encoding = null, CancellationToken ct = default)
+    => new JsonMatchSerializer(encoding).FromJson(json, repo, ct);
 }

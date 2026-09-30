@@ -8,7 +8,7 @@ using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Serialization.MessagePack;
+using vmd.ccg.Core.Serialization.Json;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -38,8 +38,8 @@ public static class MatchDebug {
     );
 
   public static Task<Core.Match.Match> LoadPreviewMatch(CancellationToken token = default) {
-    var bytes = FileAccess.GetFileAsBytes("res://testdata/match-started.msgpack");
-    return MessagePackMatchSerializer.Deserialize(bytes, new TestCardRepository(), token);
+    var json = FileAccess.GetFileAsString("res://testdata/match-started.json");
+    return JsonMatchSerializer.FromJson(json, new TestCardRepository(), ct: token);
   }
 
   public static PackedScene LoadDebugWallScene() =>

@@ -2,7 +2,6 @@ namespace vmd.ccg.Core.Test;
 
 public enum FixtureSerializerKind {
   Json,
-  MessagePack,
 }
 
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true, Inherited = false)]

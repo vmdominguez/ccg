@@ -1,6 +1,5 @@
 using System.Reflection;
 using vmd.ccg.Core.Serialization.Json;
-using vmd.ccg.Core.Serialization.MessagePack;
 
 namespace vmd.ccg.Core.Test;
 
@@ -47,11 +46,6 @@ public static class FixtureGenerator {
           var json = new JsonMatchSerializer().ToJson(match);
           File.WriteAllText(sourcePath, json);
           File.WriteAllText(runtimeTargetPath, json);
-          break;
-        case FixtureSerializerKind.MessagePack:
-          var bytes = MessagePackMatchSerializer.Serialize(match);
-          File.WriteAllBytes(sourcePath, bytes);
-          File.WriteAllBytes(runtimeTargetPath, bytes);
           break;
         default:
           throw new NotSupportedException($"Unsupported fixture serializer kind: {generation.Attribute.SerializerKind}");
