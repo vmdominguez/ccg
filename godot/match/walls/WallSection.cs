@@ -82,7 +82,8 @@ public partial class WallSection : Control {
 
   public void SetPlacements(IEnumerable<Core.Match.WorkPlacement> placements) {
     foreach (var placement in placements) {
-      AddPlacementInternal(placement);
+      var work = AddPlacementInternal(placement);
+      work.Progress = 1;
     }
   }
 

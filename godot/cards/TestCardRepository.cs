@@ -26,7 +26,7 @@ public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
       id,
       $"Card {cards.Count + 1}",
       cards.Count + 1,
-      new WallVector(1, 1)
+      new WallVector(2, 2)
     );
     cards[id] = card;
 
