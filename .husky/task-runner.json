@@ -2,6 +2,22 @@
    "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
    "tasks": [
       {
+         "name": "test-lib",
+         "group": "pre-commit",
+         "command": "dotnet",
+         "args": ["test", "lib/Core.Test"],
+         "filteringRule": "staged",
+         "include": ["lib/**", "ccg.slnx"]
+      },
+      {
+         "name": "test-godot",
+         "group": "pre-commit",
+         "command": "dotnet",
+         "args": ["test", "godot"],
+         "filteringRule": "staged",
+         "include": ["godot/**", "ccg.slnx"]
+      },
+      {
          "name": "dotnet-format",
          "group": "pre-commit",
          "command": "dotnet",
