@@ -37,6 +37,16 @@
         "godot/test/snapshots/match/TestHand*"
       ],
       "suites": ["vmd.ccg.Godot.Test.Match.TestHand"]
+    },
+    {
+      "patterns": [
+        "godot/match/Work.cs",
+        "godot/match/work_placement_paint_mask.gdshader",
+        "godot/test/match/walls/test_work*",
+        "godot/test/match/walls/TestWork*",
+        "godot/test/snapshots/match/walls/TestWork*"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.Walls.TestWork"]
     }
   ]
 }

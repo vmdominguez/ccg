@@ -16,8 +16,6 @@ public static class VerifyInitialization {
 }
 
 public static class TestSnapshots {
-  private const string SnapshotRoot = "../snapshots";
-
   public static async Task VerifyViewport(
     Viewport viewport,
     string snapshotGroup,
@@ -32,7 +30,7 @@ public static class TestSnapshots {
     using var image = SixLabors.ImageSharp.Image.Load(imageBuffer);
 
     var snapshotDirectory = Path.GetFullPath(
-      Path.Combine(Path.GetDirectoryName(sourceFile)!, SnapshotRoot, snapshotGroup));
+      Path.Combine(SnapshotRoot(), snapshotGroup));
     VerifySettings settings = null;
     if (ssimThreshold is { } threshold) {
       settings = new VerifySettings();
@@ -42,4 +40,7 @@ public static class TestSnapshots {
     using var verifier = new InnerVerifier(snapshotDirectory, snapshotName, settings);
     await verifier.Verify(image);
   }
+
+  private static string SnapshotRoot([CallerFilePath] string sourceFile = "") =>
+  Path.Combine(Path.GetDirectoryName(sourceFile), "snapshots");
 }
