@@ -37,13 +37,13 @@ public partial class TestCardRepository : Resource, IReadOnlyCardRepository {
     return ValueTask.FromResult(true);
   }
 
-  public static readonly IReadOnlyList<CardData> TestCards = [.. new []
-    {
+  public static readonly IReadOnlyList<string> TestCardPaths = [
       "res://testdata/samurai_no_bushi.tres",
       "res://testdata/i_flowers.tres",
       "res://testdata/long_name_card.tres",
-    }
-    .Select(GD.Load<CardData>)];
+  ];
+
+  public static readonly IReadOnlyList<CardData> TestCards = [.. TestCardPaths.Select(GD.Load<CardData>)];
 
   public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].Art;
 

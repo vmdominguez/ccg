@@ -19,6 +19,9 @@ public partial class Hand : Control {
   private const float TargetingPositionOffset = 250f;
   private const float CardAddDelay = .2f;
 
+  [Signal] public delegate void CardsAddedEventHandler(Card[] cards);
+  [Signal] public delegate void CardsArrangedEventHandler();
+
   public override void _Ready() {
     if (Engine.IsEditorHint()) {
       SetCards(Enumerable.Range(0, 4).Select(i => TestCardRepository.GetNextTestCard(i)));
@@ -31,9 +34,9 @@ public partial class Hand : Control {
   }
 
   #region Card Accessors
-  private Control Cards => this.EnsureControlNode<Control>("Cards", node => MoveChild(node, 0));
-  private IEnumerable<Control> GetCardSlots() => Cards.GetChildren().OfType<Control>();
-  private IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
+  public Control Cards => this.EnsureControlNode<Control>("Cards", node => MoveChild(node, 0));
+  public IEnumerable<Control> GetCardSlots() => Cards.GetChildren().OfType<Control>();
+  public IEnumerable<Card> GetCards() => GetCardSlots().Select(s => s.GetChild<Card>(0));
   public int GetIndex(Card card) => GetCardSlots()
     .Index()
     .Where(element => element.Item.GetChild(0) == card)
@@ -59,18 +62,9 @@ public partial class Hand : Control {
     AttachListeners(cards);
 
     await WaitForLayout();
+    EmitSignal(SignalName.CardsAdded, [.. cards]);
   }
-
-  /// <summary>
-  /// Instantiates and adds a card with the given <see cref="CardData"/> to the hand.
-  /// </summary>
-  /// <returns>The <see cref="Tween"/> used to position the hand when adding the card.</returns>
-  public Tween AddCard(CardData cardDefinition) {
-    var cards = AddCardsInternal([cardDefinition]);
-    AttachListeners(cards);
-    ArrangeCardsAnimated();
-    return _layoutTween;
-  }
+  public void AddCards(CardData[] cardDefinitions) => _ = AddCards((IEnumerable<CardData>)cardDefinitions);
 
   public Card RemoveCard(int index, Node newParent) {
     var slot = GetCardSlots().ElementAt(index);
@@ -220,6 +214,8 @@ public partial class Hand : Control {
 
     var tween = CreateTween();
     _layoutTween = tween;
+
+    tween.Connect(Tween.SignalName.Finished, Callable.From(() => EmitSignal(SignalName.CardsArranged)));
 
     var hoveredIndex = _hoveredCard is null
       ? -1

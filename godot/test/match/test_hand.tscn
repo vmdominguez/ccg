@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://bcclim212wttg"]
 
-[ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://match/hand_preview.gd" id="1_j4vdk"]
-[ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="2_0md65"]
-[ext_resource type="Script" uid="uid://cfl25kry8t8wh" path="res://match/hand_preview_drag_target.gd" id="3_0md65"]
+[ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://test/match/test_hand.gd" id="1_l4fu4"]
+[ext_resource type="Script" uid="uid://cfl25kry8t8wh" path="res://test/match/test_hand_drag_target.gd" id="2_l4fu4"]
+[ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="3_5wdae"]
 
 [sub_resource type="Theme" id="Theme_dsvbd"]
 default_font_size = 48
 
-[node name="HandPreview" type="Node2D" unique_id=1705124177]
-script = ExtResource("1_j4vdk")
+[node name="TestHand" type="Node2D" unique_id=1705124177]
+script = ExtResource("1_l4fu4")
 
 [node name="HandLayer" type="CanvasLayer" parent="." unique_id=993705915]
 
@@ -19,7 +19,7 @@ anchor_right = 1.0
 offset_left = -400.0
 offset_bottom = 400.0
 grow_horizontal = 0
-script = ExtResource("3_0md65")
+script = ExtResource("2_l4fu4")
 
 [node name="CenterContainer" type="CenterContainer" parent="HandLayer/DragTarget" unique_id=838118356]
 layout_mode = 1
@@ -50,7 +50,7 @@ theme_override_constants/margin_bottom = 100
 [node name="Hand" type="Control" parent="HandLayer/MarginContainer" unique_id=1128393388 node_paths=PackedStringArray("TargetingArrowPreviewEndpoint")]
 layout_mode = 2
 size_flags_vertical = 8
-script = ExtResource("2_0md65")
+script = ExtResource("3_5wdae")
 EnableTargetingArrowPreview = true
 TargetingArrowPreviewEndpoint = NodePath("../../DragTarget/CenterContainer/DragFeedbackLabel")
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
