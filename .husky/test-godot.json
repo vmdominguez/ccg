@@ -1,0 +1,42 @@
+{
+  "mappings": [
+    {
+      "patterns": [
+        "ccg.slnx",
+        "godot/*.cs",
+        "godot/test/VerifyInitialization.cs",
+        "godot/*.gd",
+        "godot/*.tscn",
+        "godot/*.tres",
+        "godot/*.csproj",
+        "godot/project.godot",
+        "godot/art/**",
+        "godot/materials/**",
+        "godot/shaders/**",
+        "godot/testdata/**",
+        "godot/addons/**",
+        "godot/gdunit4_testadapter_v5/**"
+      ],
+      "suites": ["*"]
+    },
+    {
+      "patterns": [
+        "godot/cards/**",
+        "godot/test/cards/**",
+        "godot/test/snapshots/cards/**"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Cards.TestCard"]
+    },
+    {
+      "patterns": [
+        "godot/cards/**",
+        "godot/match/Hand*.cs",
+        "godot/match/NodeExtensions.cs",
+        "godot/test/match/test_hand*",
+        "godot/test/match/TestHand*",
+        "godot/test/snapshots/match/TestHand*"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.TestHand"]
+    }
+  ]
+}

@@ -13,7 +13,7 @@
          "name": "test-godot",
          "group": "pre-commit",
          "command": "dotnet",
-         "args": ["test", "godot"],
+         "args": ["husky", "exec", ".husky/test-godot.csx"],
          "filteringRule": "staged",
          "include": ["godot/**", "ccg.slnx"]
       },
