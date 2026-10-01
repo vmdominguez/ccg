@@ -122,4 +122,32 @@ public class TestHand {
     // wait for one frame to avoid orphaned nodes
     await viewport.ToSignal(viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
   }
+
+  public static IEnumerable<object[]> PlayerAP => [
+    [0, System.Array.Empty<int>()],
+    [1, new int[] { 0 }],
+    [98, new int[] { 0, 1 }],
+  ];
+
+  [TestCase]
+  [DataPoint(nameof(PlayerAP))]
+  public async Task PlayerAP_AffectsGlowState(int playerAp, int[] expectedGlowCardIndices) {
+    hand.SetCards(TestCardRepository.TestCards);
+    hand.PlayerAP = playerAp;
+
+    var i = 0;
+    foreach (var card in hand.GetCards()) {
+      if (expectedGlowCardIndices.Contains(i)) {
+        AssertThat(card.Glow)
+          .OverrideFailureMessage($"Card at index {i} should be glowing")
+          .IsTrue();
+      }
+      else {
+        AssertThat(card.Glow)
+          .OverrideFailureMessage($"Card at index {i} should not be glowing")
+          .IsFalse();
+      }
+      i++;
+    }
+  }
 }
