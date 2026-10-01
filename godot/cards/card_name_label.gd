@@ -2,7 +2,7 @@
 class_name CardNameLabel
 extends Label
 
-@export var min_font_size := 10
+@export var min_font_size := 8
 @export var max_font_size: int
 @export var margin_x_ratio := 30.0 / 900.0
 @export var minimum_margin_x := 21
