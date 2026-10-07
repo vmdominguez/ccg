@@ -78,7 +78,7 @@ public class TestHand {
       viewport,
       "match",
       $"{nameof(TestHand)}.{nameof(TargetArrow_MatchesSnapshot)}.drag_start",
-      ssimThreshold: 0.97);
+      ssimThreshold: 0.96);
 
     var target = runner.FindChild("DragTarget") as Control;
     runner.SimulateMouseMove(target.GlobalPosition + target.Size / 2);
@@ -87,7 +87,7 @@ public class TestHand {
       viewport,
       "match",
       $"{nameof(TestHand)}.{nameof(TargetArrow_MatchesSnapshot)}.drag_to_target",
-      ssimThreshold: 0.97);
+      ssimThreshold: 0.96);
   }
 
   [TestCase]

@@ -47,6 +47,24 @@
         "godot/test/snapshots/match/walls/TestWork*"
       ],
       "suites": ["vmd.ccg.Godot.Test.Match.Walls.TestWork"]
+    },
+    {
+      "patterns": [
+        "godot/match/walls/WallSection.cs",
+        "godot/test/match/walls/TestWallSection.cs",
+        "godot/match/IMatch.cs",
+        "godot/match/MatchDebug.cs",
+        "godot/match/NodeExtensions.cs"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.Walls.TestWallSection"]
+    },
+    {
+      "patterns": [
+        "godot/match/walls/**",
+        "godot/test/match/walls/TestWallScene.cs",
+        "godot/match/MatchDebug.cs"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.Walls.TestWallScene"]
     }
   ]
 }

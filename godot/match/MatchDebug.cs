@@ -13,27 +13,38 @@ using vmd.ccg.Core.Serialization.Json;
 namespace vmd.ccg.Godot.Match;
 
 public static class MatchDebug {
-  public static List<WorkCardDefinition> GenerateTestCardDefinitions(int count) {
+  public static List<WorkCardDefinition> GenerateTestCardDefinitions(int count, bool random = false) {
     List<WorkCardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(2, 2)));
+      if (random) {
+        cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(2, 2)));
+      }
+      else {
+        var cardData = TestCardRepository.GetNextTestCard(i);
+        cards.Add(new WorkCardDefinition(Guid.NewGuid(), cardData.Name, cardData.CurrentCost, new WallVector(2, 2)));
+      }
     }
+
+    if (!random) {
+      cards.Reverse();
+    }
+
     return cards;
   }
 
-  public static IEnumerable<CardInstance> GenerateTestCardInstances(int count)
+  public static IEnumerable<CardInstance> GenerateTestCardInstances(int count, bool random = false)
     => GenerateTestCardDefinitions(count).Select(definition => new CardInstance(definition));
 
-  public static Core.Match.Match CreateMatch(int cardCount = 10)
+  public static Core.Match.Match CreateMatch(int cardCount = 10, bool randomCards = false)
     => new(
       new WallVector(6, 2),
       new Team(
         "Team 1",
-        new Player(0, "player 1", GenerateTestCardDefinitions(cardCount))
+        new Player(0, "player 1", GenerateTestCardDefinitions(cardCount, random: randomCards))
       ),
       new Team(
         "Team 2",
-        new Player(1, "player 2", GenerateTestCardDefinitions(cardCount))
+        new Player(1, "player 2", GenerateTestCardDefinitions(cardCount, random: randomCards))
       )
     );
 

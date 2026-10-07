@@ -9,10 +9,17 @@ uniform float cloud_scale : hint_range(0.1, 5.0) = 1.0;
 uniform float cloud_density : hint_range(0.0, 1.0) = 0.5;
 uniform float cloud_softness : hint_range(0.01, 0.5) = 0.15;
 
+uniform bool deterministic = false;
+uniform float time = 0.0;
+
+float get_time() {
+	return deterministic ? time : TIME;
+}
+
 void fragment() {
     vec2 uv = UV * cloud_scale;
 
-    uv += TIME * cloud_direction;
+    uv += get_time() * cloud_direction;
 
     float noise = texture(TEXTURE, fract(uv)).r;
 

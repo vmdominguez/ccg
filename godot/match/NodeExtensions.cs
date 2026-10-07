@@ -4,10 +4,10 @@ using Godot;
 namespace vmd.ccg.Godot.Match;
 
 public static class NodeExtensions {
-  public static Match.MatchContext GetMatchContext(this Node node) {
+  public static MatchContext GetMatchContext(this Node node) {
     Node current = node.GetParent();
     while (current is not null) {
-      if (current is Match match) {
+      if (current is IMatch match) {
         return match.Context;
       }
       current = current.GetParent();

@@ -18,18 +18,25 @@ uniform float effect_strength : hint_range(0.0, 1.0) = 0.5;
 // Overall intensity pulse speed
 uniform float time_scale = 1.0;
 
+uniform bool deterministic = false;
+uniform float time = 0.0;
+
+float get_time() {
+	return deterministic ? time : TIME;
+}
+
 void fragment() {
     // Get the original color of your painted layer
     vec4 original_color = texture(TEXTURE, UV);
     
     // Calculate moving UV coordinates for the noise texture
-    vec2 moving_uv = UV + (TIME * speed);
+    vec2 moving_uv = UV + (get_time() * speed);
     
     // Sample the noise texture (reads the grayscale value 0.0 to 1.0)
     float noise_value = texture(noise_texture, moving_uv).r;
     
     // Smoothly fluctuate the lighting over time to simulate shifting sky brightness
-    float sky_pulse = sin(TIME * time_scale) * 0.1 + 0.9;
+    float sky_pulse = sin(get_time() * time_scale) * 0.1 + 0.9;
     
     // The dynamic modifier combination of noise and pulse
     float modifier = noise_value * sky_pulse;

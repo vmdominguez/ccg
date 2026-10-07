@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using GdUnit4;
+using vmd.ccg.Core.Match;
+using vmd.ccg.Godot.Match;
+using vmd.ccg.Godot.Match.Walls;
+using static GdUnit4.Assertions;
+
+namespace vmd.ccg.Godot.Test.Match.Walls;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class TestWallScene {
+  public static IEnumerable<object[]> WallScenePaths => [
+    ["braga", "braga/braga.tscn", 1],
+  ];
+
+  [TestCase]
+  [DataPoint(nameof(WallScenePaths))]
+  public async Task WallScene_MatchesSnapshot(string wallName, string scenePath, int numSections) {
+    var runner = ISceneRunner.Load($"res://match/walls/{scenePath}");
+    var scene = runner.Scene();
+    AssertObject(scene).IsInstanceOf<Wall>();
+    var wall = scene as Wall;
+
+    var sections = Enumerable.Range(0, numSections)
+      .Select(_ => new Core.Match.WallSection(new Core.WallVector(1, 1)));
+    wall.SetSections(sections);
+    wall.EnableAnimation = false;
+
+    // place a work in each section
+    var match = MatchDebug.CreateMatch();
+    for (var i = 0; i < numSections; i++) {
+      wall[i].SetPlacements([new WorkPlacement(
+        match.CurrentTeam,
+        match.CurrentTeam.Players.First().Value,
+        new Core.Cards.WorkCardDefinition(Guid.NewGuid(), $"Test work {i}", 0, new Core.WallVector(1, 1)),
+        new Core.WallVector(0, 0)
+      )]);
+    }
+
+    await TestSnapshots.VerifyViewport(
+      wall.GetViewport(),
+      "match/walls",
+      $"{nameof(TestWallScene)}.{nameof(WallScene_MatchesSnapshot)}.{wallName}");
+  }
+}

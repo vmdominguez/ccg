@@ -14,6 +14,13 @@ uniform float grass_end_uv_y = 0.63;
 varying float sprite_seed;
 varying vec2 sprite_world_position;
 
+uniform bool deterministic = false;
+uniform float time = 0.0;
+
+float get_time() {
+	return deterministic ? time : TIME;
+}
+
 float rand(float x) {
     return fract(sin(x * 12.9898) * 43758.5453);
 }
@@ -24,8 +31,8 @@ void vertex() {
 
     sprite_world_position = world_pos;
 
-    // generate a stable seed for this sprite
-    sprite_seed = rand(world_pos.x + world_pos.y * 37.17);
+    // Bypass the position hash for reproducible snapshots.
+    sprite_seed = deterministic ? 0.0 : rand(world_pos.x + world_pos.y * 37.17);
 }
 
 void fragment() {
@@ -33,13 +40,13 @@ void fragment() {
     // per-sprite variation
     float phase = sprite_seed * 6.28318;
 
-    float speed = mix(
+    float speed = deterministic ? 1.0 : mix(
         0.8,
         1.2,
         rand(sprite_seed + 17.3)
     );
 
-    float strength = mix(
+    float strength = deterministic ? 1.0 : mix(
         0.7,
         1.3,
         rand(sprite_seed + 42.7)
@@ -48,13 +55,13 @@ void fragment() {
     // all grass responds to the same general
     // gust, but its phase varies across space
     float broad_wind = sin(
-        TIME * wind_speed +
+        get_time() * wind_speed +
         sprite_world_position.x * 0.03
     );
 
     float local_wind = sin(
         uv.y * wind_frequency +
-        TIME * wind_speed * speed +
+        get_time() * wind_speed * speed +
         phase
     );
 

@@ -174,7 +174,7 @@ public partial class WallSection : Control {
 
   private (
     global::Godot.Collections.Dictionary,
-    Match.MatchContext,
+    MatchContext,
     int, CardInstance,
     WorkCardDefinition,
     WallVector
@@ -195,7 +195,7 @@ public partial class WallSection : Control {
 
     var matchContext = this.GetMatchContext();
     if (matchContext is null) {
-      GD.PushWarning($"{nameof(Match.MatchContext)} not found");
+      GD.PushWarning($"{nameof(MatchContext)} not found");
       return null;
     }
 
