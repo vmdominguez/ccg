@@ -62,3 +62,14 @@ The Microsoft C# extension's Test Explorer uses the workspace setting below to l
 ```
 
 Add this to `.vscode/settings.json`. Create and configure `.runsettings` as described above, then reload the VS Code window before running the tests from the Testing view.
+
+#### Coverage
+
+Coverage is filtered by a data collector run settings in `coverage.runsettings`. **Ensure these filters are carried over into your local `.runsettings`.**.
+
+Example of collecting Cobertura coverage report from a test run and generating an HTML report from it:
+
+```bash
+dotnet test --collect:"Code Coverage;Format=Cobertura"
+dotnet tool run reportgenerator -reports:"**/TestResults/*/*.cobertura.xml" -targetdir:coverage-report -reporttypes:Html
+```

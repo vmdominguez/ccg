@@ -1,5 +1,7 @@
 .vscode
 /.runsettings
+/coverage-report
+TestResults/
 
 .DS_Store
 
