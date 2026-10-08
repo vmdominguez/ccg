@@ -23,7 +23,16 @@ public static class TestSnapshots {
     double? ssimThreshold = null,
     [CallerFilePath] string sourceFile = "") {
     await viewport.ToSignal(viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
-    await viewport.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+    if (DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized) {
+      // Claude:
+      // ProcessFrame continuations run before the frame's deferred-call flush, so queued
+      // CanvasItem redraws may not have reached the RenderingServer yet; wait one more frame.
+      await viewport.ToSignal(viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
+      RenderingServer.ForceDraw(swapBuffers: false);
+    }
+    else {
+      await viewport.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+    }
 
     using var godotImage = viewport.GetTexture().GetImage();
     var imageBuffer = godotImage.SavePngToBuffer();
