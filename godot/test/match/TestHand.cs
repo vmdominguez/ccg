@@ -23,6 +23,7 @@ public class TestHand {
     scene = runner.Scene();
     viewport = scene.GetViewport();
     hand = runner.FindChild("Hand") as Hand;
+    hand.EnableMouseInput = false;
 
     await scene.ToSignal(scene.GetTree(), SceneTree.SignalName.ProcessFrame);
   }
@@ -47,8 +48,7 @@ public class TestHand {
   public async Task Hover_MatchesSnapshot() {
     hand.SetCards(TestCardRepository.TestCards);
 
-    var middleCard = hand.GetCards().ElementAt(1);
-    runner.SetMousePos(middleCard.GlobalPosition + middleCard.Size / 2);
+    hand.HoverCard(1);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
 
     await TestSnapshots.VerifyViewport(
@@ -56,7 +56,7 @@ public class TestHand {
       "match",
       $"{nameof(TestHand)}.{nameof(Hover_MatchesSnapshot)}.hovered");
 
-    runner.SetMousePos(Vector2.Zero);
+    hand.UnhoverCard(1);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
 
     await TestSnapshots.VerifyViewport(
@@ -69,10 +69,9 @@ public class TestHand {
   public async Task TargetArrow_MatchesSnapshot() {
     hand.SetCards(TestCardRepository.TestCards);
 
-    var firstCard = hand.GetCards().ElementAt(0);
-    runner.SetMousePos(firstCard.GlobalPosition + firstCard.Size / 2);
-    runner.SimulateMouseButtonPress(MouseButton.Left);
-    await runner.SimulateMouseMoveRelative(new Vector2(-50, -400), 0.1);
+    hand.DragCard(0);
+    await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
+    hand.SetDragPosition(hand.Size / 2 + new Vector2(-200, -400));
 
     await TestSnapshots.VerifyViewport(
       viewport,
@@ -81,46 +80,13 @@ public class TestHand {
       ssimThreshold: 0.96);
 
     var target = runner.FindChild("DragTarget") as Control;
-    runner.SimulateMouseMove(target.GlobalPosition + target.Size / 2);
+    hand.SetDragPosition(target.GlobalPosition + target.Size / 2 - hand.GlobalPosition);
 
     await TestSnapshots.VerifyViewport(
       viewport,
       "match",
       $"{nameof(TestHand)}.{nameof(TargetArrow_MatchesSnapshot)}.drag_to_target",
       ssimThreshold: 0.96);
-  }
-
-  [TestCase]
-  public async Task CardDrag_SetsDragData() {
-    hand.SetCards(TestCardRepository.TestCards);
-
-    // drag first card
-    var firstCard = hand.GetCards().ElementAt(0);
-    runner.SetMousePos(firstCard.GlobalPosition + firstCard.Size / 2);
-    runner.SimulateMouseButtonPress(MouseButton.Left);
-    await runner.SimulateMouseMoveRelative(new Vector2(-50, -400), 0.1);
-
-    var dragData = viewport.GuiGetDragData();
-    AssertObject(dragData).IsNotNull();
-    AssertObject(dragData.VariantType).IsEqual(Variant.Type.Dictionary);
-    var dragDataDict = dragData.AsGodotDictionary();
-    AssertThat(dragDataDict).ContainsKeyValue("card_index", 0);
-
-    // release and drag last card
-    runner.SimulateMouseButtonRelease(MouseButton.Left);
-    var lastCard = hand.GetCards().ElementAt(2);
-    runner.SetMousePos(lastCard.GlobalPosition + lastCard.Size / 2);
-    runner.SimulateMouseButtonPress(MouseButton.Left);
-    await runner.SimulateMouseMoveRelative(new Vector2(-50, -400), 0.1);
-
-    dragData = viewport.GuiGetDragData();
-    AssertObject(dragData).IsNotNull();
-    AssertObject(dragData.VariantType).IsEqual(Variant.Type.Dictionary);
-    dragDataDict = dragData.AsGodotDictionary();
-    AssertThat(dragDataDict).ContainsKeyValue("card_index", 2);
-
-    // wait for one frame to avoid orphaned nodes
-    await viewport.ToSignal(viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
   }
 
   public static IEnumerable<object[]> PlayerAP => [

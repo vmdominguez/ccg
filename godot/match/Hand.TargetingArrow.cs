@@ -105,6 +105,7 @@ public partial class Hand {
       _isValidTarget = isValid;
       QueueRedraw();
     }
+    public void UpdateTarget(Vector2 atPosition) => UpdateTarget(_isValidTarget, atPosition);
 
     public void StopTargeting() {
       var callable = Callable.From(QueueRedraw);

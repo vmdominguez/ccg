@@ -42,6 +42,18 @@ public partial class Hand : Control {
     .Where(element => element.Item.GetChild(0) == card)
     .Select(e => e.Index)
     .FirstOrDefault(-1);
+  public Card GetCard(int index) {
+    if (index < 0) {
+      throw new ArgumentOutOfRangeException(nameof(index), $"{nameof(index)} cannot be negative");
+    }
+
+    var cards = GetCards();
+    if (index >= cards.Count()) {
+      throw new ArgumentOutOfRangeException(nameof(index), $"No card exists at {nameof(index)} {index}");
+    }
+
+    return cards.ElementAt(index);
+  }
   #endregion
 
   #region Add/Remove Cards
@@ -299,6 +311,9 @@ public partial class Hand : Control {
     }
   }
 
+  public void HoverCard(int index) => OnCardHovered(GetCard(index));
+  public void UnhoverCard(int index) => OnCardUnhovered(GetCard(index));
+
   private void OnCardHovered(Card card) {
     if (_hoveredCard == card) {
       return;
@@ -318,6 +333,8 @@ public partial class Hand : Control {
     ArrangeCardsAnimated();
   }
 
+  public void DragCard(int index) => OnCardDragStarted(GetCard(index));
+
   private void OnCardDragStarted(Card card) {
     _draggedCard = card;
     _hoveredCard = null;
@@ -327,9 +344,11 @@ public partial class Hand : Control {
     ArrangeCardsAnimated();
   }
 
-  private void OnCardDragEnded() {
+  public void SetDragPosition(Vector2 position) => Arrow.UpdateTarget(position);
+
+  public void StopDraggingCard() {
     if (_draggedCard is null) {
-      GD.PushWarning($"{nameof(OnCardDragEnded)} called but {nameof(_draggedCard)} is null");
+      GD.PushWarning($"{nameof(StopDraggingCard)} called but {nameof(_draggedCard)} is null");
       return;
     }
 
@@ -350,34 +369,8 @@ public partial class Hand : Control {
           // this might be another drag that we don't need to worry about
           return;
         }
-        OnCardDragEnded();
+        StopDraggingCard();
         break;
-    }
-  }
-
-  public override void _Process(double delta) {
-    // update the targeting arrow
-    if (_draggedCard is not null && Arrow is not null) {
-      var canDrop = false;
-      // check drag data to see if we're on a valid drop target
-      var viewport = GetViewport();
-      var dragData = viewport.GuiGetDragData();
-      if (dragData.VariantType == Variant.Type.Dictionary) {
-        var dict = dragData.AsGodotDictionary();
-        if (dict.TryGetValue("can_drop", out var canDropDictVariant)
-          && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
-          var canDropDict = canDropDictVariant.AsGodotDictionary();
-          if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
-            && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
-            && canDropDict.TryGetValue("position", out var positionVariant)
-            && positionVariant.VariantType == Variant.Type.Vector2) {
-            var canDropAtGlobalPosition = positionVariant.AsVector2();
-            canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
-          }
-        }
-      }
-
-      Arrow.UpdateTarget(canDrop);
     }
   }
 
@@ -418,7 +411,59 @@ public partial class Hand : Control {
   #endregion
 
   #region Event/Signal Handling
+  private bool _enableMouseInput = true;
+  [Export]
+  public bool EnableMouseInput {
+    get => _enableMouseInput;
+    set {
+      bool prev = _enableMouseInput;
+      _enableMouseInput = value;
+      if (_draggedCard is null) {
+        // we're not dragging a card, so listeners are attached if mouse input was enabled/detached if disabled
+        if (value && !prev) {
+          // enable mouse input was toggled on; attach listeners
+          AttachListeners(GetCards());
+        }
+
+        if (!value && prev) {
+          // enable mouse input was toggled off; detach listeners
+          DetachListeners(GetCards());
+        }
+      } // else: we're currently dragging a card so listeners aren't attached and shouldn't be
+    }
+  }
+
+  public override void _Process(double delta) {
+    // update the targeting arrow
+    if (EnableMouseInput && _draggedCard is not null && Arrow is not null) {
+      var canDrop = false;
+      // check drag data to see if we're on a valid drop target
+      var viewport = GetViewport();
+      var dragData = viewport.GuiGetDragData();
+      if (dragData.VariantType == Variant.Type.Dictionary) {
+        var dict = dragData.AsGodotDictionary();
+        if (dict.TryGetValue("can_drop", out var canDropDictVariant)
+          && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
+          var canDropDict = canDropDictVariant.AsGodotDictionary();
+          if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
+            && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
+            && canDropDict.TryGetValue("position", out var positionVariant)
+            && positionVariant.VariantType == Variant.Type.Vector2) {
+            var canDropAtGlobalPosition = positionVariant.AsVector2();
+            canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
+          }
+        }
+      }
+
+      Arrow.UpdateTarget(canDrop);
+    }
+  }
+
   private void AttachListeners(IEnumerable<Card> cards) {
+    if (!EnableMouseInput) {
+      return;
+    }
+
     foreach (var card in cards) {
       // using Connect to get automatic disconnection,
       // see https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html#no-automatic-disconnection-a-custom-signal
@@ -429,6 +474,10 @@ public partial class Hand : Control {
   }
 
   private void DetachListeners(IEnumerable<Card> cards) {
+    if (!EnableMouseInput) {
+      return;
+    }
+
     foreach (var card in cards) {
       card.Disconnect(Card.SignalName.Hovered, Callable.From<Card>(OnCardHovered));
       card.Disconnect(Card.SignalName.Unhovered, Callable.From<Card>(OnCardUnhovered));
