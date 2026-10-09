@@ -23,6 +23,12 @@
          "command": "dotnet",
          "args": ["format", "--include", "${staged}"],
          "include": ["**/*.cs", "**/*.vb"]
+      },
+      {
+         "name": "clean-coverage",
+         "group": "clean",
+         "command": "dotnet",
+         "args": ["husky", "exec", ".husky/clean-coverage.csx"]
       }
    ]
 }

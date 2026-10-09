@@ -73,3 +73,9 @@ Example of collecting Cobertura coverage report from a test run and generating a
 dotnet test --collect:"Code Coverage;Format=Cobertura"
 dotnet tool run reportgenerator -reports:"**/TestResults/*/*.cobertura.xml" -targetdir:coverage-report -reporttypes:Html
 ```
+
+Clean up `TestResults` directories and `coverage-report` before collecting again:
+
+```bash
+dotnet husky run --name clean-coverage
+```
