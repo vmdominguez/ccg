@@ -12,6 +12,8 @@ namespace vmd.ccg.Godot.Match.Walls;
 [GlobalClass]
 [Tool]
 public partial class WallSection : Control {
+  [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
+
   private const float PositionWorkCardHeightRatio = 0.8f;
   private const float PositionWorkCardDuration = 0.3f;
   private const float PaintWorkDuration = 0.7f;
@@ -76,6 +78,7 @@ public partial class WallSection : Control {
       .SetTrans(Tween.TransitionType.Linear);
 
     await ToSignal(paintWorkTween, Tween.SignalName.Finished);
+    EmitSignal(SignalName.WorkPlacementCompleted, WallSectionIndex);
 
     card.QueueFree();
   }

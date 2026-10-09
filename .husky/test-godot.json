@@ -65,6 +65,14 @@
         "godot/match/MatchDebug.cs"
       ],
       "suites": ["vmd.ccg.Godot.Test.Match.Walls.TestWallScene"]
+    },
+    {
+      "patterns": [
+        "godot/**",
+        "lib/Core/**",
+        "lib/Core.Serialization.Json/**"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.TestMatch"]
     }
   ]
 }

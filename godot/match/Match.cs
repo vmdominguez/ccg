@@ -23,7 +23,14 @@ public partial class Match :
     PackedScene WallScene,
     ICardArtTextureRepository CardArtTextureRepository,
     IWorkArtTextureRepository WorkArtTextureRepository
-  ) : MatchContext(Match, PerspectivePlayerId);
+  ) : MatchContext(Match, PerspectivePlayerId) {
+    public MatchSceneContext(
+      Core.Match.Match Match,
+      PackedScene WallScene,
+      ICardArtTextureRepository CardArtTextureRepository,
+      IWorkArtTextureRepository WorkArtTextureRepository
+    ) : this(Match, Match.Teams[0].Players.First().Key, WallScene, CardArtTextureRepository, WorkArtTextureRepository) { }
+  };
 
   private readonly CancellationTokenSource _cts = new();
 
@@ -92,10 +99,15 @@ public partial class Match :
     }
 
     foreach (var child in WallContainer.GetChildren()) {
+      if (child is Wall wallChild) {
+        wallChild.WorkPlacementCompleted -= OnWorkPlacementCompleted;
+      }
+
       child.Free();
     }
     var wall = Context.WallScene.Instantiate<Wall>();
     wall.Owner = null;
+    wall.WorkPlacementCompleted += OnWorkPlacementCompleted;
     wall.SetSections(Context.Match.Wall);
     WallContainer.AddChild(wall);
 
@@ -146,5 +158,9 @@ public partial class Match :
     else {
       GD.PushWarning($"Pending played card not found for work placement of {@event.Placement.Work.Name}");
     }
+  }
+
+  private void OnWorkPlacementCompleted(int wallSectionIndex) {
+    EmitSignal(SignalName.WorkPlacementCompleted, wallSectionIndex);
   }
 }

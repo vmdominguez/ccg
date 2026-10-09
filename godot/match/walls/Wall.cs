@@ -6,12 +6,18 @@ namespace vmd.ccg.Godot.Match.Walls;
 [GlobalClass]
 [Tool]
 public partial class Wall : Node2D {
+  [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
+
   [Export] public NodePath[] SectionAnchors { get; set; }
 
   private void ClearSections() {
     foreach (var anchor in SectionAnchors) {
       var anchorNode = GetNode(anchor);
       foreach (var child in anchorNode.GetChildren()) {
+        if (child is WallSection wallSection) {
+          wallSection.WorkPlacementCompleted -= OnWallSectionWorkPlacementCompleted;
+        }
+
         child.Free();
       }
     }
@@ -33,6 +39,7 @@ public partial class Wall : Node2D {
         WallSectionIndex = i,
         WallSectionSize = section.Size.ToGodot(),
       };
+      wallSection.WorkPlacementCompleted += OnWallSectionWorkPlacementCompleted;
       wallSection.SetPlacements(section.Works);
       parent.AddChild(wallSection);
 
@@ -41,4 +48,8 @@ public partial class Wall : Node2D {
   }
 
   public WallSection this[int i] => GetNode(SectionAnchors[i]).GetChild<WallSection>(0);
+
+  private void OnWallSectionWorkPlacementCompleted(int sectionIndex) {
+    EmitSignal(SignalName.WorkPlacementCompleted, sectionIndex);
+  }
 }

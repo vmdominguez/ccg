@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
@@ -14,9 +13,9 @@ public static class MatchDebug {
     [4] = 1,
   });
 
-  public static Core.Match.Match CreateMatch(int cardCount = 10, bool randomCards = false)
+  public static Core.Match.Match CreateMatch(int cardCount = 10, bool randomCards = false, IEnumerable<WallVector> wallSizes = null)
     => new(
-      new WallVector(6, 2),
+      wallSizes ?? [new WallVector(6, 2)],
       new Team(
         "Team 1",
         new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true, random: randomCards))
@@ -36,5 +35,5 @@ public static class MatchDebug {
     GD.Load<PackedScene>("res://match/walls/braga/braga.tscn");
 
   public static Match.MatchSceneContext DebugContext(Core.Match.Match match)
-    => new(match, match.Teams[0].Players.Keys.First(), LoadDebugWallScene(), repo, repo);
+    => new(match, LoadDebugWallScene(), repo, repo);
 }

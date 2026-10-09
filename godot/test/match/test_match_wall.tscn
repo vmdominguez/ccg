@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://jg3ytae1vndf"]
+
+[ext_resource type="Script" uid="uid://bj26obn7k6lqj" path="res://match/walls/Wall.cs" id="1_6676s"]
+
+[node name="TestMatchWall" type="Node2D" unique_id=1655926758]
+script = ExtResource("1_6676s")
+SectionAnchors = [NodePath("ColorRect/Section1"), NodePath("ColorRect/Section2")]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=261266914]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.91, 0.91, 0.91, 1)
+
+[node name="Section1" type="ColorRect" parent="ColorRect" unique_id=1310046003]
+layout_mode = 0
+offset_left = 105.0
+offset_top = 264.0
+offset_right = 508.0
+offset_bottom = 636.0
+color = Color(1, 0.71000004, 0.71000004, 1)
+
+[node name="Section2" type="ColorRect" parent="ColorRect" unique_id=1042398312]
+layout_mode = 0
+offset_left = 614.0
+offset_top = 95.0
+offset_right = 1823.0
+offset_bottom = 644.0
+color = Color(0.47000003, 0.84983337, 1, 1)

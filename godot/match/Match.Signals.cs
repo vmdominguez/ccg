@@ -7,6 +7,7 @@ using vmd.ccg.Core.Match.Events;
 namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
+  [Signal] public delegate void MatchLogEntryProcessedEventHandler(int entryIndex);
   [Signal] public delegate void MatchStartedEventHandler(TaskBarrier barrier);
   [Signal]
   public delegate void TurnStartedEventHandler(
@@ -14,6 +15,7 @@ public partial class Match {
     bool isPerspectivePlayerTeam,
     TaskBarrier barrier
   );
+  [Signal] public delegate void WorkPlacementCompletedEventHandler(int wallSectionIndex);
 
   private readonly Queue<MatchLogEntry> _matchLogEntries = new();
   private bool _processingMatchLogEntries = false;
@@ -45,6 +47,15 @@ public partial class Match {
           }
           await groupBarrier.WaitAsync();
         }
+
+        // find the index of the current entry
+        var currentEntryIndex = Context.Match.Log
+          .Index()
+          .Where(x => x.Item == currentEntry)
+          .Select(x => x.Index)
+          .DefaultIfEmpty(-1)
+          .First();
+        EmitSignal(SignalName.MatchLogEntryProcessed, currentEntryIndex);
       }
 
       _processingMatchLogEntries = false;
