@@ -9,10 +9,6 @@ namespace vmd.ccg.Godot.Match.Walls;
 [Tool]
 [GlobalClass]
 public partial class Work : TextureRect {
-  private static readonly Texture2D workTexture = GD.Load<Texture2D>("res://art/img/card_art/samurai-no-bushi-work.png");
-
-  public WorkCardDefinition Definition { get; private set; }
-
   public Work() : base() { }
 
   public Work(WorkCardDefinition definition) : this() {
@@ -30,26 +26,49 @@ public partial class Work : TextureRect {
     Texture = CanTextures[0],
   });
 
-  private float _progress = 0;
   [ExportCategory("Placement")]
   [Export(PropertyHint.Range, "0,1,0.01")]
   public float Progress {
-    get => _progress;
+    get;
     set {
-      var prevProgress = _progress;
-      _progress = value;
+      var prevProgress = field;
+      field = value;
 
       UpdateProgress(prevProgress);
     }
   }
 
+  public WorkCardDefinition Definition {
+    get;
+    private set {
+      field = value;
+      if (IsNodeReady()) {
+        UpdateTexture();
+      }
+    }
+  }
+
   public override void _Ready() {
-    Texture = workTexture;
     StretchMode = StretchModeEnum.KeepAspectCentered;
+
+    UpdateTexture();
+    UpdateProgress();
+  }
+
+  private void UpdateTexture() {
+    if (Definition is null) {
+      return;
+    }
+
+    var repo = this.GetContext<IWorkArtTextureRepository>();
+    if (repo is null) {
+      GD.PushWarning($"{nameof(IWorkArtTextureRepository)} not found");
+      return;
+    }
+
+    Texture = repo.Get(Definition.Id);
     var textureSize = Texture.GetSize();
     ExpandMode = textureSize.X > textureSize.Y ? ExpandModeEnum.FitWidthProportional : ExpandModeEnum.FitHeightProportional;
-
-    UpdateProgress();
   }
 
   private void UpdateProgress(float? prevProgress = null) {

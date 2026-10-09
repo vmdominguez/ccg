@@ -7,58 +7,61 @@ using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
+using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Match.Walls;
 
-namespace vmd.ccg.Godot.Cards;
+namespace vmd.ccg.Godot;
 
 
 /// <summary>
 /// A <see cref="IReadOnlyCardRepository"/> implementation that generates cards.
 /// </summary>
 [GlobalClass]
-public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null) : Resource, IReadOnlyCardRepository, ICardArtTextureRepository {
+public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null) :
+  Resource,
+  IReadOnlyCardRepository,
+  ICardArtTextureRepository,
+  IWorkArtTextureRepository {
   private readonly Dictionary<int, int> _cardApCosts = cardApCosts?.ToDictionary() ?? [];
-  protected internal record TestCard(CardDefinition Definition, Texture2D Art);
+  protected internal record TestCard(int Index, CardDefinition Definition, Texture2D Art);
   protected internal readonly Dictionary<Guid, TestCard> cards = [];
 
   public TestCardRepository() : this(null) { }
 
-  private void Ensure(Guid id) {
-    if (cards.ContainsKey(id)) {
-      return;
+  private TestCard Ensure(Guid id) {
+    if (cards.TryGetValue(id, out var existing)) {
+      return existing;
     }
 
+    var index = cards.Count;
     int? cardApCost = null;
-    if (_cardApCosts.TryGetValue(cards.Count, out var specifiedCardApCost)) {
+    if (_cardApCosts.TryGetValue(index, out var specifiedCardApCost)) {
       cardApCost = specifiedCardApCost;
     }
-    var cardData = GetNextTestCardData(cards.Count, cardApCost);
-    var testCard = new TestCard(GetTestCardDefinition(cardData), cardData.Art);
+    var cardData = GetNextTestCardData(index, cardApCost);
+    var testCard = new TestCard(index, GetTestCardDefinition(cardData), cardData.Art);
     cards[id] = testCard;
+    return testCard;
   }
 
-  public ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default) {
-    Ensure(id);
-    return ValueTask.FromResult(cards[id].Definition);
-  }
+  public ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default)
+    => ValueTask.FromResult(Ensure(id).Definition);
 
-  public ValueTask<bool> Has(Guid id, CancellationToken ct = default) {
-    return ValueTask.FromResult(true);
-  }
+  public ValueTask<bool> Has(Guid id, CancellationToken ct = default)
+    => ValueTask.FromResult(true);
 
   public static readonly IReadOnlyList<string> TestCardPaths = [
       "res://testdata/samurai_no_bushi.tres",
       "res://testdata/i_flowers.tres",
       "res://testdata/long_name_card.tres",
   ];
-
   public static readonly IReadOnlyList<CardData> TestCards = [.. TestCardPaths.Select(GD.Load<CardData>)];
 
   public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].Art;
 
-  Texture2D ICardArtTextureRepository.Get(Guid id) {
-    Ensure(id);
-    return cards[id].Art;
-  }
+  Texture2D ICardArtTextureRepository.Get(Guid id) => Ensure(id).Art;
+
+  Texture2D IWorkArtTextureRepository.Get(Guid id) => ((ICardArtTextureRepository)this).Get(id);
 
   public static CardData GetNextTestCardData(int cardIndex, int? currentCost = null) {
     if (cardIndex < TestCards.Count) {

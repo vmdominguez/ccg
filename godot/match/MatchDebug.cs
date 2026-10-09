@@ -2,7 +2,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.Json;
@@ -37,5 +36,5 @@ public static class MatchDebug {
     GD.Load<PackedScene>("res://match/walls/braga/braga.tscn");
 
   public static Match.MatchSceneContext DebugContext(Core.Match.Match match)
-    => new(match, match.Teams[0].Players.Keys.First(), LoadDebugWallScene(), repo);
+    => new(match, match.Teams[0].Players.Keys.First(), LoadDebugWallScene(), repo, repo);
 }

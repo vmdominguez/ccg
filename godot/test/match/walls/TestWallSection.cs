@@ -1,4 +1,3 @@
-using System.Linq;
 using GdUnit4;
 using Godot;
 using vmd.ccg.Core.Cards;
@@ -12,10 +11,6 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [TestSuite]
 [RequireGodotRuntime]
 public partial class TestWallSection {
-  public partial class TestMatchRoot : Node, IContextContainer<MatchContext> {
-    public MatchContext Context { get; set; }
-  }
-
   private Core.Match.Match match;
   private WallSection wallSection;
 
@@ -24,9 +19,7 @@ public partial class TestWallSection {
   public void Setup() {
     match = MatchDebug.CreateMatch();
     match.ExecuteCommand(new StartMatchCommand());
-    var testMatchRoot = new TestMatchRoot {
-      Context = new(match, match.Players.First().Key),
-    };
+    var testMatchRoot = TestContextContainer.From(match);
     var wall = new Control() {
       Size = new Vector2(6, 2),
     };
