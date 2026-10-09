@@ -4,15 +4,15 @@ using Godot;
 namespace vmd.ccg.Godot.Match;
 
 public static class NodeExtensions {
-  public static MatchContext GetMatchContext(this Node node) {
+  public static TContext GetContext<TContext>(this Node node) {
     Node current = node.GetParent();
     while (current is not null) {
-      if (current is IMatch match) {
-        return match.Context;
+      if (current is IContextContainer<TContext> container) {
+        return container.Context;
       }
       current = current.GetParent();
     }
-    return null;
+    return default;
   }
 
   public static T EnsureNode<T>(this Node parent, string name, Func<T> factory, Action<T> initialize = null) where T : Node {

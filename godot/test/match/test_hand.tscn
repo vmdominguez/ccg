@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bcclim212wttg"]
 
-[ext_resource type="Script" uid="uid://b6gn0b2e8x5jk" path="res://test/match/test_hand.gd" id="1_l4fu4"]
+[ext_resource type="Script" uid="uid://e44dy4ovk3vd" path="res://test/match/TestHandScene.cs" id="1_l4fu4"]
 [ext_resource type="Script" uid="uid://cfl25kry8t8wh" path="res://test/match/test_hand_drag_target.gd" id="2_l4fu4"]
 [ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="3_5wdae"]
 
@@ -51,7 +51,6 @@ theme_override_constants/margin_bottom = 100
 layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("3_5wdae")
-EnableTargetingArrowPreview = true
 TargetingArrowPreviewEndpoint = NodePath("../../DragTarget/CenterContainer/DragFeedbackLabel")
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
@@ -93,6 +92,6 @@ vertical_alignment = 1
 layout_mode = 2
 text = ">"
 
-[connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="_add_card"]
-[connection signal="pressed" from="UI/VBoxContainer/HBoxContainer/DecrementAPButton" to="." method="_on_decrement_ap_button_pressed"]
-[connection signal="pressed" from="UI/VBoxContainer/HBoxContainer/IncrementAPButton" to="." method="_on_increment_ap_button_pressed"]
+[connection signal="pressed" from="UI/VBoxContainer/AddCardButton" to="." method="AddCard"]
+[connection signal="pressed" from="UI/VBoxContainer/HBoxContainer/DecrementAPButton" to="." method="OnDecrementAPButtonPressed"]
+[connection signal="pressed" from="UI/VBoxContainer/HBoxContainer/IncrementAPButton" to="." method="OnIncrementAPButtonPressed"]

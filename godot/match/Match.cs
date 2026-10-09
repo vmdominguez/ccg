@@ -12,14 +12,17 @@ using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Match.Walls;
 
 [Tool]
-public partial class Match : Node2D, IMatch {
-  public record MatchContextWithScene(Core.Match.Match Match, PackedScene WallScene, int PerspectivePlayerId)
+public partial class Match :
+  Node2D,
+  IContextContainer<MatchContext>,
+  IContextContainer<ICardArtTextureRepository> {
+  public record MatchSceneContext(Core.Match.Match Match, int PerspectivePlayerId, PackedScene WallScene, ICardArtTextureRepository CardArtTextureRepository)
     : MatchContext(Match, PerspectivePlayerId);
 
   private readonly CancellationTokenSource _cts = new();
 
-  private MatchContextWithScene _ctx;
-  public MatchContextWithScene Context {
+  private MatchSceneContext _ctx;
+  public MatchSceneContext Context {
     get => _ctx;
     set {
       if (!value.Match.Teams.Any(t => t.Players.ContainsKey(value.PerspectivePlayerId))) {
@@ -36,7 +39,8 @@ public partial class Match : Node2D, IMatch {
       }
     }
   }
-  MatchContext IMatch.Context => Context;
+  MatchContext IContextContainer<MatchContext>.Context => Context;
+  ICardArtTextureRepository IContextContainer<ICardArtTextureRepository>.Context => Context?.CardArtTextureRepository;
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
   public Wall Wall => GetNode("WallContainer").GetChild<Wall>(0);
@@ -48,14 +52,13 @@ public partial class Match : Node2D, IMatch {
   public override async void _Ready() {
     if (Engine.IsEditorHint()) {
       var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
-      Context = new(match, MatchDebug.LoadDebugWallScene(), match.Teams[0].Players.Keys.First());
+      Context = MatchDebug.DebugContext(match);
     }
 
     if (Context == null) {
       if (Debug) {
-        // var match = MatchDebug.CreateMatch();
-        var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
-        Context = new(match, MatchDebug.LoadDebugWallScene(), match.Teams[0].Players.Keys.First());
+        var match = MatchDebug.CreateMatch();
+        Context = MatchDebug.DebugContext(match);
       }
       else {
         throw new InvalidOperationException($"{nameof(Match)} requires {nameof(Match)} to be assigned.");
@@ -91,7 +94,7 @@ public partial class Match : Node2D, IMatch {
 
     var player = Context.Match.Players[Context.PerspectivePlayerId];
     Hand.PlayerAP = player.AP;
-    Hand.SetCards(player.Hand.Select(CardData.From));
+    Hand.SetCards(player.Hand);
   }
 
   private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
@@ -106,7 +109,7 @@ public partial class Match : Node2D, IMatch {
     }
 
     barrier.Add();
-    await Hand.AddCards(@event.Cards.Select(CardData.From));
+    await Hand.AddCards(@event.Cards);
     barrier.Done();
   }
 

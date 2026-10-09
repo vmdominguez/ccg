@@ -13,10 +13,10 @@ public partial class CardData : Resource {
   [Export] public Texture2D Art { get; set; }
   [Export] public int CurrentCost { get; set; }
 
-  public static CardData From(CardInstance cardInstance) {
+  public static CardData From(CardInstance cardInstance, ICardArtTextureRepository repo) {
     return new CardData() {
       Name = cardInstance.Definition.Name,
-      Art = TestCardRepository.GetRandomCardArt(),
+      Art = repo.Get(cardInstance.Definition.Id),
       CurrentCost = cardInstance.CurrentCost,
     };
   }

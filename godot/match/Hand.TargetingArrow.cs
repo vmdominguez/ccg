@@ -118,7 +118,7 @@ public partial class Hand {
     }
 
     public override void _Draw() {
-      if (!_isTargeting) return;
+      if (!_isTargeting || _source is null) return;
 
       Color currentColor = _isValidTarget ? ValidColor : InvalidColor;
 

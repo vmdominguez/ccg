@@ -34,8 +34,7 @@ public class TestHand {
   [DataPoint(nameof(CardCounts))]
   public async Task Layout_MatchesSnapshot(int cardCount) {
     for (int i = 0; i < cardCount; i++) {
-      scene.Call("_add_card");
-      await hand.ToSignal(hand, Hand.SignalName.CardsAdded);
+      await hand.AddCards([TestCardRepository.GetNextTestCardInstance(i)]);
     }
 
     await TestSnapshots.VerifyViewport(
@@ -46,7 +45,7 @@ public class TestHand {
 
   [TestCase]
   public async Task Hover_MatchesSnapshot() {
-    hand.SetCards(TestCardRepository.TestCards);
+    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
 
     hand.HoverCard(1);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -67,7 +66,7 @@ public class TestHand {
 
   [TestCase]
   public async Task TargetArrow_MatchesSnapshot() {
-    hand.SetCards(TestCardRepository.TestCards);
+    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
 
     hand.DragCard(0);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -98,7 +97,7 @@ public class TestHand {
   [TestCase]
   [DataPoint(nameof(PlayerAP))]
   public async Task PlayerAP_AffectsGlowState(int playerAp, int[] expectedGlowCardIndices) {
-    hand.SetCards(TestCardRepository.TestCards);
+    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
     hand.PlayerAP = playerAp;
 
     var i = 0;

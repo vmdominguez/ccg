@@ -193,7 +193,7 @@ public partial class WallSection : Control {
       return null;
     }
 
-    var matchContext = this.GetMatchContext();
+    var matchContext = this.GetContext<MatchContext>();
     if (matchContext is null) {
       GD.PushWarning($"{nameof(MatchContext)} not found");
       return null;

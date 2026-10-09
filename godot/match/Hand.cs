@@ -5,6 +5,7 @@ using Godot;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using System.Threading.Tasks;
+using vmd.ccg.Core.Match;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -23,10 +24,6 @@ public partial class Hand : Control {
   [Signal] public delegate void CardsArrangedEventHandler();
 
   public override void _Ready() {
-    if (Engine.IsEditorHint()) {
-      SetCards(Enumerable.Range(0, 4).Select(i => TestCardRepository.GetNextTestCard(i)));
-    }
-
     UpdateCardGlowStates();
     ArrangeCards();
 
@@ -58,10 +55,10 @@ public partial class Hand : Control {
 
   #region Add/Remove Cards
   /// <summary>
-  /// Instantiates and add cards with the given <see cref="CardData"/> to the hand.
+  /// Adds the given <see cref="CardInstance"/>s to the hand.
   /// </summary>
   /// <returns>The <see cref="Tween"/> used to position the hand when adding the cards.</returns>
-  public async Task AddCards(IEnumerable<CardData> cardDefinitions) {
+  public async Task AddCards(IEnumerable<CardInstance> cardDefinitions) {
     List<Card> cards = [];
     // add each card with a delay
     foreach (var cardDefinition in cardDefinitions) {
@@ -76,7 +73,6 @@ public partial class Hand : Control {
     await WaitForLayout();
     EmitSignal(SignalName.CardsAdded, [.. cards]);
   }
-  public void AddCards(CardData[] cardDefinitions) => _ = AddCards((IEnumerable<CardData>)cardDefinitions);
 
   public Card RemoveCard(int index, Node newParent) {
     var slot = GetCardSlots().ElementAt(index);
@@ -103,10 +99,16 @@ public partial class Hand : Control {
   /// <summary>
   /// Instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
-  private List<Card> AddCardsInternal(IEnumerable<CardData> cardData) {
+  private List<Card> AddCardsInternal(IEnumerable<CardInstance> instances) {
+    var cardArtTextureRepo = this.GetContext<ICardArtTextureRepository>();
+    if (cardArtTextureRepo is null) {
+      GD.PushWarning($"{nameof(ICardArtTextureRepository)} not found");
+      return [];
+    }
+
     List<Card> cards = [];
 
-    foreach (var data in cardData) {
+    foreach (var instance in instances) {
       // create a slot control with a "base" transform so that cards can animate
       // independently and then return to this base transform
       var slot = new Control() {
@@ -114,8 +116,8 @@ public partial class Hand : Control {
         PivotOffsetRatio = new Vector2(0.5f, 0.5f),
       };
 
-      var card = Card.From(data);
-      card.Glow = data.CurrentCost <= PlayerAP;
+      var card = Card.From(CardData.From(instance, cardArtTextureRepo));
+      card.Glow = instance.CurrentCost <= PlayerAP;
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
@@ -135,9 +137,9 @@ public partial class Hand : Control {
   /// Clears existing cards and then instantiates and adds cards to the hand and arranges (<b>not</b> animated).
   /// Event listeners are attached to the created cards.
   /// </summary>
-  public List<Card> SetCards(IEnumerable<CardData> cardData) {
+  public List<Card> SetCards(IEnumerable<CardInstance> instances) {
     ClearCards();
-    var cards = AddCardsInternal(cardData);
+    var cards = AddCardsInternal(instances);
     AttachListeners(cards);
     ArrangeCards();
     return cards;

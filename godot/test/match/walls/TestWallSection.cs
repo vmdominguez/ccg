@@ -12,7 +12,7 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [TestSuite]
 [RequireGodotRuntime]
 public partial class TestWallSection {
-  public partial class TestMatchRoot : Node, IMatch {
+  public partial class TestMatchRoot : Node, IContextContainer<MatchContext> {
     public MatchContext Context { get; set; }
   }
 
