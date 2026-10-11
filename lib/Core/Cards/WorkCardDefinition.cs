@@ -44,9 +44,10 @@ public record WorkCardDefinition : CardDefinition {
     }
   }
 
-  internal override void Play(IResolutionContext context, Player player, IPlayCardArgs args) {
+  internal override void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null) {
     if (args is not PlayWorkCardArgs playWorkCardArgs) {
-      throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(Play)} called with incompatible args of type {args.GetType()}");
+      var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
+      throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(Play)} called with incompatible {argsMsg}");
     }
     if (playWorkCardArgs.WallSectionIndex >= context.Match.Wall.Count) {
       throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
@@ -54,6 +55,11 @@ public record WorkCardDefinition : CardDefinition {
 
     var placement = new WorkPlacement(context.Match.CurrentTeam, player, this, playWorkCardArgs.Position);
     var scoreChanges = context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
-    context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement, scoreChanges));
+    context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement));
+
+    context.EnqueueAction(new SetScoresAction(scoreChanges.ToDictionary(
+      pair => pair.Key,
+      pair => pair.Key.Score + pair.Value
+    )));
   }
 }

@@ -149,7 +149,7 @@
           ]
         }
       ],
-      Score: 0
+      Score: 4
     },
     {
       Id: Team_2,
@@ -293,9 +293,6 @@
             Description: Player 1 placed Card 3 at (0,0) in wall section 1,
             Placement: WorkPlacement_1,
             Player: Player_1,
-            ScoreChanges: {
-              Team_1: 4
-            },
             WallSectionIndex: 1
           }
         },
@@ -306,6 +303,18 @@
             Delta: -3,
             Description: Player 1 AP set to 0 (-3),
             Player: Player_1
+          }
+        },
+        {
+          Type: ScoresChangedEvent,
+          Args: {
+            Description: Team 1 score set to 4 (+4),
+            ScoreChanges: {
+              Team_1: {
+                Item1: 4,
+                Item2: 4
+              }
+            }
           }
         }
       ]
