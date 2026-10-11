@@ -14,6 +14,16 @@ Install Husky:
 dotnet husky install
 ```
 
+Set up submodules:
+
+```bash
+git submodule update --init
+cd godot/.gdunit4
+git sparse-checkout init --no-cone
+# include only the addons directory from gdUnit4 (and exclude its test director)
+git spare-checkout add '/addons/gdUnit4/*' '!/addons/gdUnit4/test/'
+```
+
 ### Tests
 
 The GdUnit4 C# tests require a Godot executable, configured via the `GODOT_BIN` environment variable:
