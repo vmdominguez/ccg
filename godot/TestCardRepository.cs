@@ -51,7 +51,7 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
     => ValueTask.FromResult(true);
 
   public static readonly IReadOnlyList<string> TestCardPaths = [
-      "res://testdata/samurai_no_bushi.tres",
+      "res://testdata/san_antonio_no_bushi.tres",
       "res://testdata/i_flowers.tres",
       "res://testdata/long_name_card.tres",
   ];

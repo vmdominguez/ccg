@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_xpqea")
-Name = "Samurai no Bushi"
+Name = "San Antonio no Bushi"
 Art = ExtResource("1_k52ys")
 CurrentCost = 1
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"

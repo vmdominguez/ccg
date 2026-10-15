@@ -2,7 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://1786puwy1cqj" path="res://match/walls/work_placement_paint_mask.gdshader" id="1_cj22l"]
 [ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="2_u60kh"]
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/samurai-no-bushi.jpg" id="3_cj22l"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/san-antonio-no-bushi.jpg" id="3_cj22l"]
 [ext_resource type="Script" uid="uid://chvkyyxy2myuh" path="res://match/walls/Work.cs" id="4_o62c4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3t5ds"]

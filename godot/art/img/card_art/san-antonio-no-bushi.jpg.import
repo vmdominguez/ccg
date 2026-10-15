@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6ruounao5cvu"
-path="res://.godot/imported/samurai-no-bushi.jpg-bfe5cadb02971e606989e074e40b34c0.ctex"
+path="res://.godot/imported/san-antonio-no-bushi.jpg-09a4e221faa599acb046857899513d2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/img/card_art/samurai-no-bushi.jpg"
-dest_files=["res://.godot/imported/samurai-no-bushi.jpg-bfe5cadb02971e606989e074e40b34c0.ctex"]
+source_file="res://art/img/card_art/san-antonio-no-bushi.jpg"
+dest_files=["res://.godot/imported/san-antonio-no-bushi.jpg-09a4e221faa599acb046857899513d2d.ctex"]
 
 [params]
 
