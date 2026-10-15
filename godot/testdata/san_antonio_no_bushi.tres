@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://mxm6www3nxlg"]
+[gd_resource type="Resource" script_class="WorkCardData" format=3 uid="uid://mxm6www3nxlg"]
 
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/samurai-no-bushi.jpg" id="1_k52ys"]
-[ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/CardData.cs" id="1_xpqea"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/san-antonio-no-bushi.jpg" id="1_k52ys"]
+[ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_j3eid"]
 
 [resource]
-script = ExtResource("1_xpqea")
+script = ExtResource("2_j3eid")
+Size = Vector2i(2, 2)
 Name = "San Antonio no Bushi"
 Art = ExtResource("1_k52ys")
 CurrentCost = 1

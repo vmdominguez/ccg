@@ -48,21 +48,23 @@ extends Control
 
 @export_category("Value")
 
-@export var value: int = 0:
+var vector_character_spacing := -1
+
+@export var value: Variant = "0":
 	set(val):
 		value = val
 		if is_node_ready():
-			value_label.text = str(val)
+			_update_value_label()
 		
 @export_category("Appearance")
 
-@export var margin: int = 0:
+@export var margin: int = 5:
 	set(value):
 		margin = value
 		if is_node_ready():
 			_update_margin()
 
-@export var font_size: int = 96:
+@export var font_size: int = 24:
 	set(value):
 		font_size = value
 		if is_node_ready():
@@ -74,9 +76,19 @@ func _ready() -> void:
 	icon.texture = icon_texture
 	icon.self_modulate = icon_color
 	_update_icon_drop_shadow()
-	value_label.text = str(value)
+	_update_value_label()
 	value_label.add_theme_font_size_override("font_size", font_size)
 	_update_margin()
+	
+func _update_value_label() -> void:
+	var valStr: String
+	match typeof(value):
+		TYPE_VECTOR2I:
+			valStr = "%d×%d" % [value.x, value.y]
+		_:
+			valStr = str(value)
+	value_label.text = valStr
+	
 	
 func _update_margin() -> void:
 	var margin_container: MarginContainer = $MarginContainer

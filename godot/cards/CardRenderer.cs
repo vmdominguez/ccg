@@ -1,4 +1,5 @@
 using Godot;
+using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Cards;
 
@@ -19,7 +20,7 @@ public partial class CardRenderer : Resource {
     if (BadgeBindings is not null) {
       foreach (var binding in BadgeBindings) {
         var badge = card.GetNode(binding.Badge);
-        badge.Set("value", (int)cardData.Get(binding.CardDataProperty));
+        badge.Set("value", cardData.Get(binding.CardDataProperty));
       }
     }
   }

@@ -8,6 +8,7 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Walls;
 
 namespace vmd.ccg.Godot;
@@ -68,10 +69,11 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
       return TestCards[cardIndex];
     }
     else {
-      return new CardData {
+      return new WorkCardData {
         Name = $"Card {cardIndex + 1}",
         Art = GetRandomCardArt(),
         CurrentCost = currentCost ?? cardIndex + 1,
+        Size = new Vector2I(1, 1),
       };
     }
   }

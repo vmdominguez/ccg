@@ -77,20 +77,12 @@ mouse_filter = 2
 max_name_font_size = 18
 
 [node name="CostBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
-custom_minimum_size = Vector2(47.5, 50)
 layout_mode = 1
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = -12.0
 offset_top = -12.0
 offset_right = 35.5
 offset_bottom = 38.0
-grow_horizontal = 1
-grow_vertical = 1
 mouse_filter = 2
-margin = 5
-font_size = 24
 
 [node name="Hitbox" type="Control" parent="." unique_id=2057511475 node_paths=PackedStringArray("Card")]
 layout_mode = 1

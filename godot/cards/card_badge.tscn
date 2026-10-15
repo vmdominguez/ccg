@@ -12,28 +12,35 @@ shader_parameter/shadow_offset = Vector2(0, 0)
 shader_parameter/shadow_softness = 10.0
 
 [node name="CardBadge" unique_id=1990055612 instance=ExtResource("1_hmm7c")]
-custom_minimum_size = Vector2(190, 200)
-offset_right = -962.0
-offset_bottom = -448.0
+custom_minimum_size = Vector2(47.5, 50)
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 47.5
+offset_bottom = 50.0
+grow_horizontal = 1
+grow_vertical = 1
 background_spray_texture = ExtResource("1_gvcqt")
 background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
 icon_texture = ExtResource("2_wcaqr")
 icon_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
 icon_drop_shadow = true
 icon_drop_shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
-margin = 20
 
 [node name="BackgroundSpray" parent="." index="0" unique_id=223251003]
 self_modulate = Color(0.67058825, 0.27450982, 0.9372549, 1)
 texture = ExtResource("1_gvcqt")
 
 [node name="MarginContainer" parent="." index="1" unique_id=2045347606]
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
 
 [node name="Icon" parent="MarginContainer" index="0" unique_id=1282573235]
 self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
 material = SubResource("ShaderMaterial_rp014")
 texture = ExtResource("2_wcaqr")
+
+[node name="Value" parent="." index="2" unique_id=146656704]
+theme_override_font_sizes/font_size = 24

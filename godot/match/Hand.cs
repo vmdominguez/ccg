@@ -6,6 +6,7 @@ using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using System.Threading.Tasks;
 using vmd.ccg.Core.Match;
+using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Match;
 

@@ -6,6 +6,7 @@ using Godot;
 using vmd.ccg.Godot.Cards;
 using static GdUnit4.Assertions;
 using System.Linq;
+using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Test.Cards;
 
@@ -20,10 +21,9 @@ public class TestCard {
     var root = new Node();
     AddNode(root);
 
-    var cardScene = GD.Load<PackedScene>("res://cards/card.tscn");
-    var card = cardScene.Instantiate<Card>();
+    var cardData = GD.Load<CardData>(cardDataPath);
+    var card = Card.From(cardData);
     card.Position = BadgeOffset;
-    card.CardData = GD.Load<CardData>(cardDataPath);
 
     var subviewport = new SubViewport() {
       Size = (Vector2I)(card.Size + 2 * BadgeOffset),

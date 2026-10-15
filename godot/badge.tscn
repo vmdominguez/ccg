@@ -3,8 +3,12 @@
 [ext_resource type="Script" uid="uid://lhnql4ijrbxv" path="res://badge.gd" id="1_74ybd"]
 [ext_resource type="FontFile" uid="uid://diiydskj0vx8r" path="res://art/fonts/DropShade-Melt.ttf" id="3_mm4d3"]
 
-[sub_resource type="Theme" id="Theme_mhmuf"]
-default_font = ExtResource("3_mm4d3")
+[sub_resource type="FontVariation" id="FontVariation_16l2c"]
+base_font = ExtResource("3_mm4d3")
+spacing_glyph = -2
+
+[sub_resource type="Theme" id="Theme_1jf6b"]
+default_font = SubResource("FontVariation_16l2c")
 
 [node name="Badge" type="Control" unique_id=1990055612]
 layout_mode = 3
@@ -33,6 +37,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
 
 [node name="Icon" type="TextureRect" parent="MarginContainer" unique_id=1282573235]
 self_modulate = Color(0, 0, 0, 1)
@@ -40,15 +48,14 @@ layout_mode = 2
 expand_mode = 5
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="." unique_id=146656704]
+[node name="Value" type="Label" parent="." unique_id=2005174419]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_mhmuf")
-theme_override_font_sizes/font_size = 96
+theme = SubResource("Theme_1jf6b")
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1

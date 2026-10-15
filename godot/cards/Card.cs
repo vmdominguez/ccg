@@ -1,4 +1,5 @@
 using Godot;
+using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot.Cards;
@@ -6,14 +7,6 @@ namespace vmd.ccg.Godot.Cards;
 [Tool]
 [GlobalClass]
 public partial class Card : Control {
-  private static readonly PackedScene _scene = GD.Load<PackedScene>("res://cards/card.tscn");
-
-  public static Card From(CardData cardData) {
-    var card = _scene.Instantiate<Card>();
-    card.CardData = cardData;
-    return card;
-  }
-
   [Signal] public delegate void HoveredEventHandler(Card card);
   [Signal] public delegate void UnhoveredEventHandler(Card card);
   [Signal] public delegate void DragStartedEventHandler(Card card);
