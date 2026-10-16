@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bikawmpqe14po"
-path="res://.godot/imported/i-flowers.jpg-c0ca9b9c27e73d9e33c28c32f76d41f5.ctex"
+uid="uid://cw0hbwoj2sypl"
+path="res://.godot/imported/sa-heart-hand.jpg-aa860e333118769c724ed98974b50912.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/img/card_art/i-flowers.jpg"
-dest_files=["res://.godot/imported/i-flowers.jpg-c0ca9b9c27e73d9e33c28c32f76d41f5.ctex"]
+source_file="res://testdata/sa-heart-hand.jpg"
+dest_files=["res://.godot/imported/sa-heart-hand.jpg-aa860e333118769c724ed98974b50912.ctex"]
 
 [params]
 

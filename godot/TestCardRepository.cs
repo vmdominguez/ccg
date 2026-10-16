@@ -55,6 +55,7 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
       "res://testdata/san_antonio_no_bushi.tres",
       "res://testdata/i_flowers.tres",
       "res://testdata/long_name_card.tres",
+      "res://testdata/props.tres",
   ];
   public static readonly IReadOnlyList<CardData> TestCards = [.. TestCardPaths.Select(GD.Load<CardData>)];
 

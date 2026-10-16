@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="WorkCardData" format=3 uid="uid://cb5fcsixrqjmv"]
 
-[ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://art/img/card_art/sa-heart-hand.jpg" id="1_4wcqb"]
+[ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="1_4wcqb"]
 [ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_4wcqb"]
 
 [resource]

@@ -3,15 +3,23 @@
 [ext_resource type="Texture2D" uid="uid://bx1r7yqj5up77" path="res://art/img/card-info-bg.png" id="1_5rdtk"]
 [ext_resource type="Script" uid="uid://iemipoftf2qg" path="res://cards/card_face.gd" id="1_furl3"]
 [ext_resource type="Texture2D" uid="uid://bfl0skr1tmn3b" path="res://art/img/whitewashed_brick_ao_4k.png" id="2_2uj8k"]
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/san-antonio-no-bushi.jpg" id="3_32man"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="3_32man"]
 [ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="4_furl3"]
 [ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="5_j2mdy"]
 [ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="5_ut2wp"]
 [ext_resource type="Script" uid="uid://bei08xax12mrt" path="res://cards/card_name_label.gd" id="8_3134d"]
+[ext_resource type="FontFile" uid="uid://cfm0lxd4cvt68" path="res://art/fonts/beatstreet.ttf" id="9_nndbj"]
 
 [sub_resource type="Theme" id="Theme_r7te8"]
 default_font = ExtResource("5_j2mdy")
 default_font_size = 40
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7te8"]
+bg_color = Color(1, 0.96333337, 0.78, 0.93333334)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [node name="CardFace" type="Control" unique_id=37884673]
 clip_contents = true
@@ -20,6 +28,7 @@ anchors_preset = 0
 offset_right = 900.0
 offset_bottom = 1300.0
 script = ExtResource("1_furl3")
+description_font_size = 48
 
 [node name="Background" type="Control" parent="." unique_id=1769156295]
 clip_contents = true
@@ -130,5 +139,39 @@ text = "San Antonio no Bushi"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("8_3134d")
+
+[node name="DescriptionContainer" type="AspectRatioContainer" parent="VBoxContainer" unique_id=938022908]
+layout_mode = 2
+size_flags_vertical = 3
+ratio = 1.9
+stretch_mode = 0
+alignment_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/DescriptionContainer" unique_id=222492756]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Panel" type="Panel" parent="VBoxContainer/DescriptionContainer/MarginContainer" unique_id=699447756]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_r7te8")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/DescriptionContainer/MarginContainer/Panel" unique_id=2112335279]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Description" type="Label" parent="VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer" unique_id=114778763]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("9_nndbj")
+theme_override_font_sizes/font_size = 48
+text = "This is the card description."
 
 [connection signal="resized" from="VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" to="VBoxContainer/AspectRatioContainer/Art/NamePlate" method="_on_margin_container_resized"]

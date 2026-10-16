@@ -75,6 +75,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 max_name_font_size = 18
+description_font_size = 18
 
 [node name="CostBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
 layout_mode = 1

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="WorkCardData" format=3 uid="uid://mxm6www3nxlg"]
 
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://art/img/card_art/san-antonio-no-bushi.jpg" id="1_k52ys"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_k52ys"]
 [ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_j3eid"]
 
 [resource]

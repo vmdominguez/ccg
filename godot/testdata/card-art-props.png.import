@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpdbpatm7vgcw"
-path="res://.godot/imported/player-badge-bg.png-8e47afe08215f1ce2841ab4fa321436d.ctex"
+uid="uid://bkrd0wtjw4tx"
+path="res://.godot/imported/card-art-props.png-5f73191c8ded333a69fe03019955d6e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/img/player-badge-bg.png"
-dest_files=["res://.godot/imported/player-badge-bg.png-8e47afe08215f1ce2841ab4fa321436d.ctex"]
+source_file="res://testdata/card-art-props.png"
+dest_files=["res://.godot/imported/card-art-props.png-5f73191c8ded333a69fe03019955d6e4.ctex"]
 
 [params]
 
