@@ -16,7 +16,7 @@ public partial class Hand : Control {
   private const double PositionTweenDuration = 0.43;
   private const double RotationTweenDuration = 0.30;
   private const float HoveredCardScale = 1.5f;
-  private const float HoverPositionOffset = 280f;
+  private const float HoverPositionOffset = 300f;
   private const float MoveAwayPositionOffset = 50f;
   private const float TargetingPositionOffset = 250f;
   private const float CardAddDelay = .2f;
