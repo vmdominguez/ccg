@@ -381,6 +381,9 @@ public partial class Hand : Control {
     }
   }
 
+  private bool DraggedCardIsInCancelZone()
+    => _draggedCard is null || _draggedCard.Position.Y > 0;
+
   public void StopDraggingCard() {
     _draggedCardMousePositionOffset = default;
     if (_draggedCard is null) {
@@ -388,13 +391,15 @@ public partial class Hand : Control {
       return;
     }
 
-    if (_draggedCard.RequiresTarget) {
-      Arrow.StopTargeting();
+    if (_draggedCard.RequiresTarget || DraggedCardIsInCancelZone()) {
+      if (_draggedCard.RequiresTarget) {
+        Arrow.StopTargeting();
+      }
       ReturnPlacedCard();
       AttachListeners(GetCards());
     }
     else {
-      // the card remains where it was "placed"
+      // not in the cancel zone; the card remains where it was "placed"
       _draggedCardIsPlaced = true;
       EmitSignal(SignalName.CardPlaced, _draggedCard);
       AttachListeners(GetCards().Where(card => card != _draggedCard));
@@ -513,6 +518,22 @@ public partial class Hand : Control {
       else if (!_draggedCardIsPlaced) {
         // dragging another kind of card; update its position
         _draggedCard.GlobalPosition = GetGlobalMousePosition() - _draggedCardMousePositionOffset;
+        // change its scale if necessary to indicate whether it will be placed when the drag ends
+        Vector2? newScale = null;
+        if (DraggedCardIsInCancelZone()) {
+          if (_draggedCard.Scale != Vector2.One) {
+            newScale = Vector2.One;
+          }
+        }
+        else {
+          if (_draggedCard.Scale != Vector2.One * HoveredCardScale) {
+            newScale = Vector2.One * HoveredCardScale;
+          }
+        }
+        if (newScale.HasValue) {
+          CreateTween().TweenProperty(_draggedCard, "scale", newScale.Value, PositionTweenDuration)
+            .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+        }
       }
     }
   }

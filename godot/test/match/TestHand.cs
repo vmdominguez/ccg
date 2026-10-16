@@ -88,7 +88,23 @@ public class TestHand {
   }
 
   [TestCase]
-  public async Task DragUntargetedCard_PlacesCard() {
+  public async Task DragUntargetedCard_InCancelZone_ReturnsCard() {
+    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    var originalPosition = hand.GetCards().ElementAt(2).Position;
+
+    hand.DragCard(2);
+    await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
+    hand.SetDragPosition(new Vector2(0, 10));
+
+    hand.StopDraggingCard();
+
+    await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
+    var newCardPosition = hand.GetCards().ElementAt(2).Position;
+    AssertThat(newCardPosition).IsEqual(originalPosition);
+  }
+
+  [TestCase]
+  public async Task DragUntargetedCard_ToPlacementZone_PlacesCard() {
     hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
 
     hand.DragCard(2);
