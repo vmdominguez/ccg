@@ -87,6 +87,21 @@ public class TestHand {
       ssimThreshold: 0.96);
   }
 
+  [TestCase]
+  public async Task DragUntargetedCard_PlacesCard() {
+    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+
+    hand.DragCard(2);
+    await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
+    hand.SetDragPosition(new Vector2(-100, -400));
+
+    var cardPosition = hand.GetCards().ElementAt(2).Position;
+    hand.StopDraggingCard();
+
+    var newCardPosition = hand.GetCards().ElementAt(2).Position;
+    AssertThat(newCardPosition).IsEqual(cardPosition);
+  }
+
   public static IEnumerable<object[]> PlayerAP => [
     [0, System.Array.Empty<int>()],
     [1, new int[] { 0 }],

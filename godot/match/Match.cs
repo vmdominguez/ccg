@@ -9,6 +9,7 @@ using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Walls;
 
 [Tool]
@@ -134,6 +135,16 @@ public partial class Match :
 
   private readonly Dictionary<CardDefinition, Card> _pendingPlayedCards = [];
 
+  private void OnCardPlaced(Card card) {
+    var cardInstance = Context.PerspectivePlayer.Hand[card.HandIndex];
+    if (Context.PerspectivePlayer.AP >= cardInstance.CurrentCost) {
+      Context.Match.ExecuteCommand(new PlayCardCommand(Context.PerspectivePlayerId, card.HandIndex));
+    }
+    else {
+      Hand.ReturnPlacedCard();
+    }
+  }
+
   private void OnCardPlayed(CardPlayedEvent @event) {
     if (@event.Player.Id != Context.PerspectivePlayerId) {
       return;
@@ -141,7 +152,17 @@ public partial class Match :
 
     // reparent to our pending played card zone so the card doesn't lose its positioning
     var card = Hand.RemoveCard(@event.CardIndex, this);
-    _pendingPlayedCards[@event.Card.Definition] = card;
+
+    if (card.CardData is WorkCardData) {
+      // other events will handle the rest of the card's lifespan
+      _pendingPlayedCards[@event.Card.Definition] = card;
+    }
+    else {
+      // TODO: make this cooler
+      var tween = CreateTween();
+      tween.TweenProperty(card, "modulate:a", 0, 0.7f);
+      tween.Finished += () => card.QueueFree();
+    }
   }
 
   private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {

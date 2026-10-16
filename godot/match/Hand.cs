@@ -23,6 +23,7 @@ public partial class Hand : Control {
 
   [Signal] public delegate void CardsAddedEventHandler(Card[] cards);
   [Signal] public delegate void CardsArrangedEventHandler();
+  [Signal] public delegate void CardPlacedEventHandler(Card card);
 
   public override void _Ready() {
     UpdateCardGlowStates();
@@ -167,6 +168,7 @@ public partial class Hand : Control {
     for (var i = 0; i < cardSlots.Count(); i++) {
       Transform transform;
       if (i == draggedCardIndex) {
+        // move the card to the targeting position
         transform = new(new System.Numerics.Vector2(
           (Size.X - _draggedCard.Size.X) / 2,
           -TargetingPositionOffset
@@ -216,6 +218,9 @@ public partial class Hand : Control {
 
   private Card _hoveredCard;
   private Card _draggedCard;
+  // the position (relative to the dragged card) of the mouse when its drag was started
+  private Vector2 _draggedCardMousePositionOffset;
+  private bool _draggedCardIsPlaced;
   private Tween _layoutTween;
 
   private void ArrangeCardsAnimated() {
@@ -239,6 +244,12 @@ public partial class Hand : Control {
     for (var index = 0; index < layout.Count; index++) {
       var (slot, transform) = layout[index];
       var card = slot.GetChild<Card>(0);
+
+      // we won't apply any transforms to the dragged card unless it needs to move to the targeting position
+      if (card == _draggedCard && !card.RequiresTarget) {
+        continue;
+      }
+
       var targetPosition = new Vector2(transform.Position.X, transform.Position.Y);
       var targetRotation = transform.Rotation;
       var targetZIndex = 0;
@@ -271,6 +282,10 @@ public partial class Hand : Control {
         .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
       tween.Parallel().TweenProperty(card, "rotation", 0.0f, RotationTweenDuration)
         .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+    }
+
+    if (!tween.HasTweeners()) {
+      tween.Kill();
     }
   }
 
@@ -340,26 +355,58 @@ public partial class Hand : Control {
 
   private void OnCardDragStarted(Card card) {
     _draggedCard = card;
+    _draggedCardIsPlaced = false;
+    if (EnableMouseInput) {
+      _draggedCardMousePositionOffset = GetGlobalMousePosition() - _draggedCard.GlobalPosition;
+    }
     _hoveredCard = null;
     DetachListeners(GetCards());
 
-    Arrow.StartTargeting(card);
+    if (card.RequiresTarget) {
+      Arrow.StartTargeting(card);
+    }
     ArrangeCardsAnimated();
   }
 
-  public void SetDragPosition(Vector2 position) => Arrow.UpdateTarget(position);
+  public void SetDragPosition(Vector2 position) {
+    if (_draggedCard is null) {
+      return;
+    }
+
+    if (_draggedCard.RequiresTarget) {
+      Arrow.UpdateTarget(position);
+    }
+    else {
+      _draggedCard.Position = position;
+    }
+  }
 
   public void StopDraggingCard() {
+    _draggedCardMousePositionOffset = default;
     if (_draggedCard is null) {
       GD.PushWarning($"{nameof(StopDraggingCard)} called but {nameof(_draggedCard)} is null");
       return;
     }
 
-    _draggedCard = null;
-    Arrow.StopTargeting();
-    AttachListeners(GetCards());
+    if (_draggedCard.RequiresTarget) {
+      Arrow.StopTargeting();
+      ReturnPlacedCard();
+      AttachListeners(GetCards());
+    }
+    else {
+      // the card remains where it was "placed"
+      _draggedCardIsPlaced = true;
+      EmitSignal(SignalName.CardPlaced, _draggedCard);
+      AttachListeners(GetCards().Where(card => card != _draggedCard));
+    }
+  }
 
-    ArrangeCardsAnimated();
+  public void ReturnPlacedCard() {
+    if (_draggedCard is not null) {
+      _draggedCard = null;
+      _draggedCardIsPlaced = false;
+      ArrangeCardsAnimated();
+    }
   }
 
   public override void _Notification(int what) {
@@ -437,28 +484,36 @@ public partial class Hand : Control {
   }
 
   public override void _Process(double delta) {
-    // update the targeting arrow
-    if (EnableMouseInput && _draggedCard is not null && Arrow is not null) {
-      var canDrop = false;
-      // check drag data to see if we're on a valid drop target
-      var viewport = GetViewport();
-      var dragData = viewport.GuiGetDragData();
-      if (dragData.VariantType == Variant.Type.Dictionary) {
-        var dict = dragData.AsGodotDictionary();
-        if (dict.TryGetValue("can_drop", out var canDropDictVariant)
-          && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
-          var canDropDict = canDropDictVariant.AsGodotDictionary();
-          if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
-            && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
-            && canDropDict.TryGetValue("position", out var positionVariant)
-            && positionVariant.VariantType == Variant.Type.Vector2) {
-            var canDropAtGlobalPosition = positionVariant.AsVector2();
-            canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
+    if (EnableMouseInput && _draggedCard is not null) {
+      if (_draggedCard.RequiresTarget) {
+        if (Arrow is not null) {
+          // dragging a work card; update the targeting arrow
+          var canDrop = false;
+          // check drag data to see if we're on a valid drop target
+          var viewport = GetViewport();
+          var dragData = viewport.GuiGetDragData();
+          if (dragData.VariantType == Variant.Type.Dictionary) {
+            var dict = dragData.AsGodotDictionary();
+            if (dict.TryGetValue("can_drop", out var canDropDictVariant)
+              && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
+              var canDropDict = canDropDictVariant.AsGodotDictionary();
+              if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
+                && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
+                && canDropDict.TryGetValue("position", out var positionVariant)
+                && positionVariant.VariantType == Variant.Type.Vector2) {
+                var canDropAtGlobalPosition = positionVariant.AsVector2();
+                canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
+              }
+            }
           }
+
+          Arrow.UpdateTarget(canDrop);
         }
       }
-
-      Arrow.UpdateTarget(canDrop);
+      else if (!_draggedCardIsPlaced) {
+        // dragging another kind of card; update its position
+        _draggedCard.GlobalPosition = GetGlobalMousePosition() - _draggedCardMousePositionOffset;
+      }
     }
   }
 

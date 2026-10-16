@@ -22,6 +22,7 @@ public partial class Card : Control {
       CardRenderer?.UpdateCardControls(this, value);
     }
   }
+  public bool RequiresTarget => CardData is WorkCardData;
   private CardRenderer _cardRenderer;
   [Export]
   public CardRenderer CardRenderer {

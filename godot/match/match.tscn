@@ -55,3 +55,4 @@ script = ExtResource("4_k8j4r")
 
 [connection signal="MatchStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_match_started"]
 [connection signal="TurnStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_turn_started"]
+[connection signal="CardPlaced" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardPlaced"]

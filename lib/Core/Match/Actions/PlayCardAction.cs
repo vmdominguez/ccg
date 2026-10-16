@@ -3,7 +3,7 @@ using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Core.Match.Actions;
 
-internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs Args) : IAction {
+internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs? Args = null) : IAction {
   public void Resolve(IResolutionContext context) {
     if (!context.Match.CurrentTeam.Players.TryGetValue(PlayerId, out var player)) {
       throw new InvalidOperationException($"No player with id {PlayerId} was found on the current team");
