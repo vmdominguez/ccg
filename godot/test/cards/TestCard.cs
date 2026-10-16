@@ -7,6 +7,8 @@ using vmd.ccg.Godot.Cards;
 using static GdUnit4.Assertions;
 using System.Linq;
 using vmd.ccg.Godot.Cards.Data;
+using System.Text.RegularExpressions;
+using System;
 
 namespace vmd.ccg.Godot.Test.Cards;
 
@@ -16,12 +18,11 @@ public class TestCard {
   public static readonly Vector2 BadgeOffset = new(12, 12);
 
   [TestCase]
-  [DataPoint(nameof(CardDataPaths))]
-  public async Task WhenRendered_MatchesSnapshot(string cardDataPath) {
+  [DataPoint(nameof(TestCardData))]
+  public async Task WhenRendered_MatchesSnapshot(CardData cardData) {
     var root = new Node();
     AddNode(root);
 
-    var cardData = GD.Load<CardData>(cardDataPath);
     var card = Card.From(cardData);
     card.Position = BadgeOffset;
 
@@ -34,11 +35,15 @@ public class TestCard {
     root.AddChild(subviewport);
     subviewport.AddChild(card);
 
+    var snakeCaseName = Regex.Replace(cardData.Name, @"([a-z0-9])([A-Z])", "$1_$2")
+                .Replace(" ", "_")
+                .ToLowerInvariant();
+    snakeCaseName = snakeCaseName[..Math.Min(snakeCaseName.Length, 24)];
     await TestSnapshots.VerifyViewport(
       subviewport,
       "cards",
-      $"{nameof(TestCard)}.{nameof(WhenRendered_MatchesSnapshot)}.{Path.GetFileNameWithoutExtension(cardDataPath)}");
+      $"{nameof(TestCard)}.{nameof(WhenRendered_MatchesSnapshot)}.{Path.GetFileNameWithoutExtension(snakeCaseName)}");
   }
 
-  public static IEnumerable<object[]> CardDataPaths => TestCardRepository.TestCardPaths.Select(p => new object[] { p });
+  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p });
 }

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardDataArray" format=3 uid="uid://clbr27y7sb34r"]
+
+[ext_resource type="Script" uid="uid://b6nbgyaj03gjy" path="res://cards/data/CardDataArray.cs" id="1_g7iv0"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_xg5q6"]
+[ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_l5ewm"]
+[ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_25ye6"]
+[ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="4_ny608"]
+[ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="5_iqk3c"]
+[ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/data/CardData.cs" id="6_8ub0v"]
+
+[sub_resource type="Resource" id="Resource_6fwrt"]
+script = ExtResource("2_l5ewm")
+Size = Vector2i(2, 2)
+Name = "San Antonio no Bushi"
+Art = ExtResource("1_xg5q6")
+CurrentCost = 1
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+
+[sub_resource type="Resource" id="Resource_t24ol"]
+script = ExtResource("2_l5ewm")
+Size = Vector2i(2, 2)
+Name = "iFlowers"
+Art = ExtResource("3_25ye6")
+CurrentCost = 2
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+
+[sub_resource type="Resource" id="Resource_44inl"]
+script = ExtResource("2_l5ewm")
+Size = Vector2i(2, 2)
+Name = "This card has a really long name"
+Art = ExtResource("4_ny608")
+CurrentCost = 99
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+
+[sub_resource type="Resource" id="Resource_86iw5"]
+script = ExtResource("6_8ub0v")
+Name = "Props"
+Art = ExtResource("5_iqk3c")
+CurrentCost = 1
+Description = "Add 1 to your team's score."
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+
+[resource]
+script = ExtResource("1_g7iv0")
+Items = Array[Object]([SubResource("Resource_6fwrt"), SubResource("Resource_t24ol"), SubResource("Resource_44inl"), SubResource("Resource_86iw5")])
+metadata/_custom_type_script = "uid://b6nbgyaj03gjy"

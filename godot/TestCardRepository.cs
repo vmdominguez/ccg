@@ -18,12 +18,17 @@ namespace vmd.ccg.Godot;
 /// A <see cref="IReadOnlyCardRepository"/> implementation that generates cards.
 /// </summary>
 [GlobalClass]
-public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null) :
+public partial class TestCardRepository(
+  IDictionary<int, int> cardApCosts = null,
+  IEnumerable<CardData> testCardData = null
+) :
   Resource,
   IReadOnlyCardRepository,
   ICardArtTextureRepository,
   IWorkArtTextureRepository {
   private readonly Dictionary<int, int> _cardApCosts = cardApCosts?.ToDictionary() ?? [];
+  private readonly IReadOnlyList<CardData> _cardData = testCardData is null ? TestCards : [.. testCardData];
+
   protected internal record TestCard(int Index, CardDefinition Definition, Texture2D Art);
   protected internal readonly Dictionary<Guid, TestCard> cards = [];
 
@@ -35,11 +40,7 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
     }
 
     var index = cards.Count;
-    int? cardApCost = null;
-    if (_cardApCosts.TryGetValue(index, out var specifiedCardApCost)) {
-      cardApCost = specifiedCardApCost;
-    }
-    var cardData = GetNextTestCardData(index, cardApCost);
+    var cardData = GetNextTestCardData(index);
     var testCard = new TestCard(index, GetTestCardDefinition(cardData), cardData.Art);
     cards[id] = testCard;
     return testCard;
@@ -51,13 +52,8 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default)
     => ValueTask.FromResult(true);
 
-  public static readonly IReadOnlyList<string> TestCardPaths = [
-      "res://testdata/san_antonio_no_bushi.tres",
-      "res://testdata/i_flowers.tres",
-      "res://testdata/long_name_card.tres",
-      "res://testdata/props.tres",
-  ];
-  public static readonly IReadOnlyList<CardData> TestCards = [.. TestCardPaths.Select(GD.Load<CardData>)];
+  public static CardDataArray TestCardDataArray => GD.Load<CardDataArray>("res://testdata/test_cards.tres");
+  public static IReadOnlyList<CardData> TestCards => TestCardDataArray.Items;
 
   public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].Art;
 
@@ -65,24 +61,37 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
 
   Texture2D IWorkArtTextureRepository.Get(Guid id) => ((ICardArtTextureRepository)this).Get(id);
 
-  public static CardData GetNextTestCardData(int cardIndex, int? currentCost = null) {
-    if (cardIndex < TestCards.Count) {
-      return TestCards[cardIndex];
+  public CardData GetNextTestCardData(int cardIndex) {
+    int? cardApCost = null;
+    if (_cardApCosts.TryGetValue(cardIndex, out var specifiedCardApCost)) {
+      cardApCost = specifiedCardApCost;
+    }
+    return GetNextTestCardDataInternal(_cardData, cardIndex, cardApCost);
+  }
+
+  private static CardData GetNextTestCardDataInternal(IReadOnlyList<CardData> testCards, int cardIndex, int? currentCost = null) {
+    if (cardIndex < testCards.Count) {
+      return testCards[cardIndex];
     }
     else {
-      return new WorkCardData {
+      return new CardData {
         Name = $"Card {cardIndex + 1}",
         Art = GetRandomCardArt(),
         CurrentCost = currentCost ?? cardIndex + 1,
-        Size = new Vector2I(1, 1),
       };
     }
   }
 
-  public static WorkCardDefinition GetTestCardDefinition(CardData cardData)
-    => new(Guid.NewGuid(), cardData.Name, cardData.CurrentCost, new WallVector(2, 2));
+  public static CardData GetNextTestCardData(int cardIndex, int? currentCost = null)
+    => GetNextTestCardDataInternal(TestCards, cardIndex, currentCost);
 
-  public static WorkCardDefinition GetNextTestCardDefinition(int cardIndex) {
+  public static CardDefinition GetTestCardDefinition(CardData cardData)
+    => cardData switch {
+      WorkCardData workCardData => new WorkCardDefinition(Guid.NewGuid(), cardData.Name, cardData.CurrentCost, workCardData.Size.ToWallVector()),
+      _ => new PropsCardDefinition(Guid.NewGuid(), cardData.CurrentCost, 1),
+    };
+
+  public static CardDefinition GetNextTestCardDefinition(int cardIndex) {
     var cardData = GetNextTestCardData(cardIndex);
     return GetTestCardDefinition(cardData);
   }
@@ -90,8 +99,8 @@ public partial class TestCardRepository(IDictionary<int, int> cardApCosts = null
   public static CardInstance GetNextTestCardInstance(int cardIndex)
     => new(GetNextTestCardDefinition(cardIndex));
 
-  public static List<WorkCardDefinition> GenerateTestCardDefinitions(int count, bool random = false, bool reverse = false) {
-    List<WorkCardDefinition> cards = [];
+  public static List<CardDefinition> GenerateTestCardDefinitions(int count, bool random = false, bool reverse = false) {
+    List<CardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
       if (random) {
         cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(2, 2)));
