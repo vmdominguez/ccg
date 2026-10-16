@@ -9,20 +9,24 @@ using System.Collections.Generic;
 namespace vmd.ccg.Godot.Match;
 
 public static class MatchDebug {
-  private static readonly TestCardRepository repo = new(new Dictionary<int, int>() {
-    [4] = 1,
-  });
+  private static readonly TestCardRepository repo = new(
+    cardApCosts: new Dictionary<int, int>() {
+      [4] = 1,
+    }
+  );
 
-  public static Core.Match.Match CreateMatch(int cardCount = 10, bool randomCards = false, IEnumerable<WallVector> wallSizes = null)
-    => new(
+  public static Core.Match.Match CreateMatch(
+    int cardCount = 10,
+    IEnumerable<WallVector> wallSizes = null
+  ) => new(
       wallSizes ?? [new WallVector(6, 2)],
       new Team(
         "Team 1",
-        new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true, random: randomCards))
+        new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
       ),
       new Team(
         "Team 2",
-        new Player(1, "player 2", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true, random: randomCards))
+        new Player(1, "player 2", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
       )
     );
 

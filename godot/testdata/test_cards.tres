@@ -24,14 +24,6 @@ Art = ExtResource("3_25ye6")
 CurrentCost = 2
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
-[sub_resource type="Resource" id="Resource_44inl"]
-script = ExtResource("2_l5ewm")
-Size = Vector2i(2, 2)
-Name = "This card has a really long name"
-Art = ExtResource("4_ny608")
-CurrentCost = 99
-metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
-
 [sub_resource type="Resource" id="Resource_86iw5"]
 script = ExtResource("6_8ub0v")
 Name = "Props"
@@ -40,7 +32,15 @@ CurrentCost = 1
 Description = "Add 1 to your team's score."
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
+[sub_resource type="Resource" id="Resource_44inl"]
+script = ExtResource("2_l5ewm")
+Size = Vector2i(2, 2)
+Name = "This card has a really long name"
+Art = ExtResource("4_ny608")
+CurrentCost = 99
+metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+
 [resource]
 script = ExtResource("1_g7iv0")
-Items = Array[Object]([SubResource("Resource_6fwrt"), SubResource("Resource_t24ol"), SubResource("Resource_44inl"), SubResource("Resource_86iw5")])
+Items = Array[Object]([SubResource("Resource_6fwrt"), SubResource("Resource_t24ol"), SubResource("Resource_86iw5"), SubResource("Resource_44inl")])
 metadata/_custom_type_script = "uid://b6nbgyaj03gjy"

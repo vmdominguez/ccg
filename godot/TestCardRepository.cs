@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
-using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Cards;
@@ -99,15 +98,20 @@ public partial class TestCardRepository(
   public static CardInstance GetNextTestCardInstance(int cardIndex)
     => new(GetNextTestCardDefinition(cardIndex));
 
-  public static List<CardDefinition> GenerateTestCardDefinitions(int count, bool random = false, bool reverse = false) {
+  public static List<CardDefinition> GenerateTestCardDefinitions(
+    int count,
+    bool reverse = false,
+    IEnumerable<CardData> testCardData = null
+  ) {
     List<CardDefinition> cards = [];
     for (int i = 0; i < count; i++) {
-      if (random) {
-        cards.Add(new WorkCardDefinition(Guid.NewGuid(), $"Card {i}", Random.Shared.Next(1, 4), new WallVector(2, 2)));
+      if (testCardData is not null && i < testCardData.Count()) {
+        var cardData = testCardData.ElementAt(i);
+        cards.Add(GetTestCardDefinition(cardData));
       }
       else {
-        var cardData = GetNextTestCardDefinition(i);
-        cards.Add(cardData);
+        var cardDefinition = GetNextTestCardDefinition(i);
+        cards.Add(cardDefinition);
       }
     }
 

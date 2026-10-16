@@ -5,7 +5,6 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 using Godot;
 using vmd.ccg.Godot.Match;
-using vmd.ccg.Godot.Cards;
 
 namespace vmd.ccg.Godot.Test.Match;
 
@@ -97,7 +96,11 @@ public class TestHand {
   [TestCase]
   [DataPoint(nameof(PlayerAP))]
   public async Task PlayerAP_AffectsGlowState(int playerAp, int[] expectedGlowCardIndices) {
-    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    hand.SetCards(
+      TestCardRepository.TestCards.Index()
+        .Where(pair => pair.Index != 2)
+        .Select(pair => new Core.Match.CardInstance(TestCardRepository.GetTestCardDefinition(pair.Item)))
+    );
     hand.PlayerAP = playerAp;
 
     var i = 0;
