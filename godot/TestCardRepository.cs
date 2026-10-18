@@ -23,12 +23,12 @@ public partial class TestCardRepository(
 ) :
   Resource,
   IReadOnlyCardRepository,
-  ICardArtTextureRepository,
+  ICardDataRepository,
   IWorkArtTextureRepository {
   private readonly Dictionary<int, int> _cardApCosts = cardApCosts?.ToDictionary() ?? [];
   private readonly IReadOnlyList<CardData> _cardData = testCardData is null ? TestCards : [.. testCardData];
 
-  protected internal record TestCard(int Index, CardDefinition Definition, Texture2D Art);
+  protected internal record TestCard(int Index, CardDefinition Definition, CardData Data);
   protected internal readonly Dictionary<Guid, TestCard> cards = [];
 
   public TestCardRepository() : this(null) { }
@@ -40,7 +40,7 @@ public partial class TestCardRepository(
 
     var index = cards.Count;
     var cardData = GetNextTestCardData(index);
-    var testCard = new TestCard(index, GetTestCardDefinition(cardData), cardData.Art);
+    var testCard = new TestCard(index, GetTestCardDefinition(cardData), cardData);
     cards[id] = testCard;
     return testCard;
   }
@@ -56,9 +56,13 @@ public partial class TestCardRepository(
 
   public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].Art;
 
-  Texture2D ICardArtTextureRepository.Get(Guid id) => Ensure(id).Art;
+  CardData ICardDataRepository.Get(CardInstance instance) {
+    var cardData = Ensure(instance.Definition.Id).Data.Duplicate() as CardData;
+    cardData.CurrentCost = instance.CurrentCost;
+    return cardData;
+  }
 
-  Texture2D IWorkArtTextureRepository.Get(Guid id) => ((ICardArtTextureRepository)this).Get(id);
+  Texture2D IWorkArtTextureRepository.Get(Guid id) => Ensure(id).Data.Art;
 
   public CardData GetNextTestCardData(int cardIndex) {
     int? cardApCost = null;

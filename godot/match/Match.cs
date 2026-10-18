@@ -16,19 +16,19 @@ using vmd.ccg.Godot.Match.Walls;
 public partial class Match :
   Node2D,
   IContextContainer<MatchContext>,
-  IContextContainer<ICardArtTextureRepository>,
+  IContextContainer<ICardDataRepository>,
   IContextContainer<IWorkArtTextureRepository> {
   public record MatchSceneContext(
     Core.Match.Match Match,
     int PerspectivePlayerId,
     PackedScene WallScene,
-    ICardArtTextureRepository CardArtTextureRepository,
+    ICardDataRepository CardDataRepository,
     IWorkArtTextureRepository WorkArtTextureRepository
   ) : MatchContext(Match, PerspectivePlayerId) {
     public MatchSceneContext(
       Core.Match.Match Match,
       PackedScene WallScene,
-      ICardArtTextureRepository CardArtTextureRepository,
+      ICardDataRepository CardArtTextureRepository,
       IWorkArtTextureRepository WorkArtTextureRepository
     ) : this(Match, Match.Teams[0].Players.First().Key, WallScene, CardArtTextureRepository, WorkArtTextureRepository) { }
   };
@@ -54,7 +54,7 @@ public partial class Match :
     }
   }
   MatchContext IContextContainer<MatchContext>.Context => Context;
-  ICardArtTextureRepository IContextContainer<ICardArtTextureRepository>.Context => Context?.CardArtTextureRepository;
+  ICardDataRepository IContextContainer<ICardDataRepository>.Context => Context?.CardDataRepository;
   IWorkArtTextureRepository IContextContainer<IWorkArtTextureRepository>.Context => Context?.WorkArtTextureRepository;
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");

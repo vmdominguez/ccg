@@ -6,7 +6,6 @@ using vmd.ccg.Godot.Cards;
 using vmd.ccg.Core;
 using System.Threading.Tasks;
 using vmd.ccg.Core.Match;
-using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -102,9 +101,9 @@ public partial class Hand : Control {
   /// Instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
   private List<Card> AddCardsInternal(IEnumerable<CardInstance> instances) {
-    var cardArtTextureRepo = this.GetContext<ICardArtTextureRepository>();
-    if (cardArtTextureRepo is null) {
-      GD.PushWarning($"{nameof(ICardArtTextureRepository)} not found");
+    var cardDataRepo = this.GetContext<ICardDataRepository>();
+    if (cardDataRepo is null) {
+      GD.PushWarning($"{nameof(ICardDataRepository)} not found");
       return [];
     }
 
@@ -118,7 +117,7 @@ public partial class Hand : Control {
         PivotOffsetRatio = new Vector2(0.5f, 0.5f),
       };
 
-      var card = Card.From(CardData.From(instance, cardArtTextureRepo));
+      var card = Card.From(cardDataRepo.Get(instance));
       card.Glow = instance.CurrentCost <= PlayerAP;
 
       // position the node outside the visible viewport rect

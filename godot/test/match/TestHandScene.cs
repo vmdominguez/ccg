@@ -6,9 +6,9 @@ using vmd.ccg.Godot.Match;
 namespace vmd.ccg.Godot.Test.Match;
 
 [Tool]
-public partial class TestHandScene : Node2D, IContextContainer<ICardArtTextureRepository> {
+public partial class TestHandScene : Node2D, IContextContainer<ICardDataRepository> {
   private readonly TestCardRepository _repo = new();
-  ICardArtTextureRepository IContextContainer<ICardArtTextureRepository>.Context => _repo;
+  ICardDataRepository IContextContainer<ICardDataRepository>.Context => _repo;
 
   private Hand Hand => GetNode<Hand>("HandLayer/MarginContainer/Hand");
 
