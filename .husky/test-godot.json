@@ -68,6 +68,13 @@
     },
     {
       "patterns": [
+        "godot/match/tooltip/**",
+        "godot/test/match/tooltip/**"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.Match.Tooltip.TestTooltip"]
+    },
+    {
+      "patterns": [
         "godot/**",
         "lib/Core/**",
         "lib/Core.Serialization.Json/**"

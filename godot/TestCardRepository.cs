@@ -55,6 +55,7 @@ public partial class TestCardRepository(
 
   public static CardDataArray TestCardDataArray => GD.Load<CardDataArray>("res://testdata/test_cards.tres");
   public static IReadOnlyList<CardData> TestCards => TestCardDataArray.Items;
+  public static IEnumerable<WorkCardData> TestWorkCards => TestCards.OfType<WorkCardData>();
 
   public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].Art;
 

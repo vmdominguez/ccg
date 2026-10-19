@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dya6xvvsg62td"]
+
+[ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="1_1hoiu"]
+[ext_resource type="Script" uid="uid://u1vndswkayrt" path="res://match/tooltip/Tooltip.cs" id="2_b5oao"]
+
+[sub_resource type="Theme" id="Theme_sh3tl"]
+default_font = ExtResource("1_1hoiu")
+default_font_size = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sh3tl"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.30980393, 0.30980393, 0.30980393, 1)
+
+[node name="Tooltip" type="PanelContainer" unique_id=413052190]
+theme = SubResource("Theme_sh3tl")
+theme_override_styles/panel = SubResource("StyleBoxFlat_sh3tl")
+script = ExtResource("2_b5oao")
+
+[node name="ContentContainer" type="VBoxContainer" parent="." unique_id=892303110]
+layout_mode = 2
