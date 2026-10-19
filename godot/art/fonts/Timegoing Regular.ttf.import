@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cfm0lxd4cvt68"
-path="res://.godot/imported/beatstreet.ttf-fb9f9520249b5d05a59bcda34f1a4ffd.fontdata"
+uid="uid://b4st0lqgmwqlc"
+path="res://.godot/imported/Timegoing Regular.ttf-8a3563c6ed9423f94dd286dfa362ecdf.fontdata"
 
 [deps]
 
-source_file="res://art/fonts/beatstreet.ttf"
-dest_files=["res://.godot/imported/beatstreet.ttf-fb9f9520249b5d05a59bcda34f1a4ffd.fontdata"]
+source_file="res://art/fonts/Timegoing Regular.ttf"
+dest_files=["res://.godot/imported/Timegoing Regular.ttf-8a3563c6ed9423f94dd286dfa362ecdf.fontdata"]
 
 [params]
 

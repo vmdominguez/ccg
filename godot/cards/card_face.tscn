@@ -8,7 +8,7 @@
 [ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="5_j2mdy"]
 [ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="5_ut2wp"]
 [ext_resource type="Script" uid="uid://bei08xax12mrt" path="res://cards/card_name_label.gd" id="8_3134d"]
-[ext_resource type="FontFile" uid="uid://cfm0lxd4cvt68" path="res://art/fonts/beatstreet.ttf" id="9_nndbj"]
+[ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="9_nndbj"]
 
 [sub_resource type="Theme" id="Theme_r7te8"]
 default_font = ExtResource("5_j2mdy")
