@@ -9,6 +9,8 @@ using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Walls;
+using vmd.ccg.Godot.Test;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot;
 
@@ -24,7 +26,7 @@ public partial class TestCardRepository(
   Resource,
   IReadOnlyCardRepository,
   ICardDataRepository,
-  IWorkArtTextureRepository {
+  IWorkDataRepository {
   private readonly Dictionary<int, int> _cardApCosts = cardApCosts?.ToDictionary() ?? [];
   private readonly IReadOnlyList<CardData> _cardData = testCardData is null ? TestCards : [.. testCardData];
 
@@ -62,7 +64,12 @@ public partial class TestCardRepository(
     return cardData;
   }
 
-  Texture2D IWorkArtTextureRepository.Get(Guid id) => Ensure(id).Data.Art;
+  IWorkDataRepository.WorkData IWorkDataRepository.Get(Guid id) {
+    if (Ensure(id).Data is WorkCardData workCardData) {
+      return new(workCardData.Work, workCardData.Art);
+    }
+    throw new ArgumentException($"Card with id {id} does not have a {nameof(Work)} associated with it");
+  }
 
   public CardData GetNextTestCardData(int cardIndex) {
     int? cardApCost = null;

@@ -17,20 +17,20 @@ public partial class Match :
   Node2D,
   IContextContainer<MatchContext>,
   IContextContainer<ICardDataRepository>,
-  IContextContainer<IWorkArtTextureRepository> {
+  IContextContainer<IWorkDataRepository> {
   public record MatchSceneContext(
     Core.Match.Match Match,
     int PerspectivePlayerId,
     PackedScene WallScene,
     ICardDataRepository CardDataRepository,
-    IWorkArtTextureRepository WorkArtTextureRepository
+    IWorkDataRepository WorkRepository
   ) : MatchContext(Match, PerspectivePlayerId) {
     public MatchSceneContext(
       Core.Match.Match Match,
       PackedScene WallScene,
       ICardDataRepository CardArtTextureRepository,
-      IWorkArtTextureRepository WorkArtTextureRepository
-    ) : this(Match, Match.Teams[0].Players.First().Key, WallScene, CardArtTextureRepository, WorkArtTextureRepository) { }
+      IWorkDataRepository WorkRepository
+    ) : this(Match, Match.Teams[0].Players.First().Key, WallScene, CardArtTextureRepository, WorkRepository) { }
   };
 
   private readonly CancellationTokenSource _cts = new();
@@ -55,7 +55,7 @@ public partial class Match :
   }
   MatchContext IContextContainer<MatchContext>.Context => Context;
   ICardDataRepository IContextContainer<ICardDataRepository>.Context => Context?.CardDataRepository;
-  IWorkArtTextureRepository IContextContainer<IWorkArtTextureRepository>.Context => Context?.WorkArtTextureRepository;
+  IWorkDataRepository IContextContainer<IWorkDataRepository>.Context => Context?.WorkRepository;
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
   public Wall Wall => GetNode("WallContainer").GetChild<Wall>(0);

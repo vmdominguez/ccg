@@ -1,16 +1,38 @@
 [gd_resource type="Resource" script_class="CardDataArray" format=3 uid="uid://clbr27y7sb34r"]
 
-[ext_resource type="Script" uid="uid://b6nbgyaj03gjy" path="res://cards/data/CardDataArray.cs" id="1_g7iv0"]
 [ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_xg5q6"]
 [ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_l5ewm"]
+[ext_resource type="Script" uid="uid://c7vf87ddt3rba" path="res://works/ArtistHandle.cs" id="2_ny608"]
 [ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_25ye6"]
+[ext_resource type="Script" uid="uid://n2fxsp5feu0w" path="res://works/Artist.cs" id="3_iqk3c"]
+[ext_resource type="Script" uid="uid://lln8fe1n1sw0" path="res://works/Work.cs" id="4_8ub0v"]
 [ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="4_ny608"]
 [ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="5_iqk3c"]
 [ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/data/CardData.cs" id="6_8ub0v"]
+[ext_resource type="Script" uid="uid://b6nbgyaj03gjy" path="res://test/CardDataArray.cs" id="7_xg5q6"]
+
+[sub_resource type="Resource" id="Resource_ktp2n"]
+script = ExtResource("2_ny608")
+Handle = "caseykawaguchi"
+metadata/_custom_type_script = "uid://c7vf87ddt3rba"
+
+[sub_resource type="Resource" id="Resource_o0lha"]
+script = ExtResource("3_iqk3c")
+Name = "Casey Kawaguchi"
+Handles = [SubResource("Resource_ktp2n")]
+metadata/_custom_type_script = "uid://n2fxsp5feu0w"
+
+[sub_resource type="Resource" id="Resource_ofx4l"]
+script = ExtResource("4_8ub0v")
+Artists = [SubResource("Resource_o0lha")]
+Year = 2018
+Location = "San Antonio, TX"
+metadata/_custom_type_script = "uid://lln8fe1n1sw0"
 
 [sub_resource type="Resource" id="Resource_6fwrt"]
 script = ExtResource("2_l5ewm")
 Size = Vector2i(2, 2)
+Work = SubResource("Resource_ofx4l")
 Name = "San Antonio no Bushi"
 Art = ExtResource("1_xg5q6")
 CurrentCost = 1
@@ -41,6 +63,6 @@ CurrentCost = 99
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
 [resource]
-script = ExtResource("1_g7iv0")
+script = ExtResource("7_xg5q6")
 Items = Array[Object]([SubResource("Resource_6fwrt"), SubResource("Resource_t24ol"), SubResource("Resource_86iw5"), SubResource("Resource_44inl")])
 metadata/_custom_type_script = "uid://b6nbgyaj03gjy"

@@ -10,7 +10,7 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 
 [TestSuite]
 [RequireGodotRuntime]
-public class TestWork {
+public class TestWorkTextureRect {
   public const int NumProgressPoints = 5;
   public static IEnumerable<object[]> ProgressPoints =>
     Enumerable.Range(0, NumProgressPoints)
@@ -22,7 +22,7 @@ public class TestWork {
     var root = new Node();
     AddNode(root);
 
-    var testScene = GD.Load<PackedScene>("res://test/match/walls/test_work.tscn");
+    var testScene = GD.Load<PackedScene>("res://test/match/walls/test_work_texture_rect.tscn");
     var testNode = testScene.Instantiate<Control>();
 
     var subviewport = new SubViewport() {
@@ -34,12 +34,12 @@ public class TestWork {
     root.AddChild(subviewport);
     subviewport.AddChild(testNode);
 
-    var work = testNode.GetNode<Work>("Work");
+    var work = testNode.GetNode<WorkTextureRect>("Work");
     work.Progress = progress;
 
     await TestSnapshots.VerifyViewport(
       subviewport,
       "match/walls",
-      $"{nameof(TestWork)}.{nameof(AtProgress_MatchesSnapshot)}.{progress}");
+      $"{nameof(TestWorkTextureRect)}.{nameof(AtProgress_MatchesSnapshot)}.{progress}");
   }
 }

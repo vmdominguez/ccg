@@ -33,7 +33,7 @@ public partial class WallSection : Control {
 
   public Vector2 CellSize => Size / WallSectionSize;
 
-  private readonly Dictionary<WallVector, Work> _placements = [];
+  private readonly Dictionary<WallVector, WorkTextureRect> _placements = [];
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
   private WallSectionTargetRect TargetRect => this.EnsureControlNode(
     name: "TargetRect",
@@ -90,9 +90,9 @@ public partial class WallSection : Control {
     }
   }
 
-  private Work AddPlacementInternal(WorkPlacement placement) {
+  private WorkTextureRect AddPlacementInternal(WorkPlacement placement) {
     var placementRect = GetPlacementRect(placement);
-    var work = new Work(placement.Work) {
+    var work = new WorkTextureRect(placement.Work) {
       Owner = null,
       Position = placementRect.Position,
       Size = placementRect.Size,

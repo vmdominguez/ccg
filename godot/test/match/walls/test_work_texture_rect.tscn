@@ -3,7 +3,7 @@
 [ext_resource type="Shader" uid="uid://1786puwy1cqj" path="res://match/walls/work_placement_paint_mask.gdshader" id="1_cj22l"]
 [ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="2_u60kh"]
 [ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="3_cj22l"]
-[ext_resource type="Script" uid="uid://chvkyyxy2myuh" path="res://match/walls/Work.cs" id="4_o62c4"]
+[ext_resource type="Script" uid="uid://chvkyyxy2myuh" path="res://match/walls/WorkTextureRect.cs" id="4_o62c4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3t5ds"]
 shader = ExtResource("1_cj22l")
@@ -12,7 +12,7 @@ shader_parameter/num_rows = 5
 shader_parameter/progress = 0.0
 shader_parameter/brush_influence = 0.5
 
-[node name="TestWork" type="Control" unique_id=115857025]
+[node name="TestWorkTextureRect" type="Control" unique_id=115857025]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 500.0

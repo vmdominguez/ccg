@@ -3,15 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
 [Tool]
 [GlobalClass]
-public partial class Work : TextureRect {
-  public Work() : base() { }
+public partial class WorkTextureRect : TextureRect {
+  public WorkTextureRect() : base() { }
 
-  public Work(WorkCardDefinition definition) : this() {
+  public WorkTextureRect(WorkCardDefinition definition) : this() {
     Definition = definition;
   }
 
@@ -38,12 +39,14 @@ public partial class Work : TextureRect {
     }
   }
 
+  private Work _work;
+
   public WorkCardDefinition Definition {
     get;
     private set {
       field = value;
       if (IsNodeReady()) {
-        UpdateTexture();
+        UpdateWorkVisuals();
       }
     }
   }
@@ -51,22 +54,24 @@ public partial class Work : TextureRect {
   public override void _Ready() {
     StretchMode = StretchModeEnum.KeepAspectCentered;
 
-    UpdateTexture();
+    UpdateWorkVisuals();
     UpdateProgress();
   }
 
-  private void UpdateTexture() {
+  private void UpdateWorkVisuals() {
     if (Definition is null) {
       return;
     }
 
-    var repo = this.GetContext<IWorkArtTextureRepository>();
+    var repo = this.GetContext<IWorkDataRepository>();
     if (repo is null) {
-      GD.PushWarning($"{nameof(IWorkArtTextureRepository)} not found");
+      GD.PushWarning($"{nameof(IWorkDataRepository)} not found");
       return;
     }
 
-    Texture = repo.Get(Definition.Id);
+    var workData = repo.Get(Definition.Id);
+    _work = workData.Work;
+    Texture = workData.Art;
     var textureSize = Texture.GetSize();
     ExpandMode = textureSize.X > textureSize.Y ? ExpandModeEnum.FitWidthProportional : ExpandModeEnum.FitHeightProportional;
   }

@@ -7,6 +7,7 @@ using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Match.Walls;
+using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
 
 namespace vmd.ccg.Godot.Test.Match.Walls;
@@ -14,12 +15,12 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestWallScene {
-  public class TestWallSceneWorkArtTextureRepository : IWorkArtTextureRepository {
+  public class TestWallSceneWorkArtTextureRepository : IWorkDataRepository {
     private readonly Dictionary<Guid, Color> _colors = [];
 
     public Vector2I ImageSize { get; set; }
 
-    public Texture2D Get(Guid id) {
+    IWorkDataRepository.WorkData IWorkDataRepository.Get(Guid id) {
       if (_colors.TryGetValue(id, out var existingColor)) {
         return From(existingColor);
       }
@@ -37,14 +38,14 @@ public class TestWallScene {
       return From(color);
     }
 
-    public Texture2D From(Color color) {
+    public IWorkDataRepository.WorkData From(Color color) {
       var useMipmaps = false;
       var format = Image.Format.Rgba8;
 
       using var img = Image.CreateEmpty(ImageSize.X, ImageSize.Y, useMipmaps, format);
       img.Fill(color);
 
-      return ImageTexture.CreateFromImage(img);
+      return new(new Work(), ImageTexture.CreateFromImage(img));
     }
   }
 
@@ -56,7 +57,7 @@ public class TestWallScene {
   [DataPoint(nameof(WallScenePaths))]
   public async Task WallScene_MatchesSnapshot(string wallName, string scenePath, int numSections) {
     var repo = new TestWallSceneWorkArtTextureRepository();
-    var root = new TestContextContainer.Container<IWorkArtTextureRepository>(repo);
+    var root = new TestContextContainer.Container<IWorkDataRepository>(repo);
     AddNode(root);
 
     var scene = GD.Load<PackedScene>($"res://match/walls/{scenePath}");
