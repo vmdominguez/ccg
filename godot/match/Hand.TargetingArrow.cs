@@ -7,6 +7,7 @@ namespace vmd.ccg.Godot.Match;
 public partial class Hand {
 
   public TargetingArrow Arrow => this.EnsureControlNode<TargetingArrow>("TargetingArrow", node => node.ZIndex = 1);
+  public bool IsTargeting => Arrow.IsTargeting;
 
   [ExportCategory("Preview")]
   [ExportGroup("Targeting Arrow")]
@@ -81,12 +82,12 @@ public partial class Hand {
 
     private Card _source;
     private Vector2 _endPoint;
-    private bool _isTargeting = false;
+    public bool IsTargeting { get; private set; } = false;
     private bool _isValidTarget = false;
 
     public void StartTargeting(Card source) {
       _source = source;
-      _isTargeting = true;
+      IsTargeting = true;
       Visible = true;
 
       var callable = Callable.From(QueueRedraw);
@@ -113,12 +114,12 @@ public partial class Hand {
         _source.Disconnect(CanvasItem.SignalName.ItemRectChanged, callable);
       }
 
-      _isTargeting = false;
+      IsTargeting = false;
       Visible = false;
     }
 
     public override void _Draw() {
-      if (!_isTargeting || _source is null) return;
+      if (!IsTargeting || _source is null) return;
 
       Color currentColor = _isValidTarget ? ValidColor : InvalidColor;
 

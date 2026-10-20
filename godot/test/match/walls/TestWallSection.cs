@@ -1,9 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Match.Walls;
+using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
 
 namespace vmd.ccg.Godot.Test.Match.Walls;
@@ -13,6 +18,7 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 public partial class TestWallSection {
   private Core.Match.Match match;
   private WallSection wallSection;
+  private TestWallSceneWorkArtTextureRepository repo;
 
 
   [BeforeTest]
@@ -20,16 +26,110 @@ public partial class TestWallSection {
     match = MatchDebug.CreateMatch();
     match.ExecuteCommand(new StartMatchCommand());
     var testMatchRoot = TestContextContainer.From(match);
+    repo = new TestWallSceneWorkArtTextureRepository() { ImageSize = new Vector2I(6, 2) };
+    var testWorkDataRepoContainer = new TestContextContainer.Container<IWorkDataRepository>(repo);
+
     var wall = new Control() {
       Size = new Vector2(6, 2),
     };
     wallSection = new WallSection() {
       WallSectionIndex = 0,
-      WallSectionSize = new Vector2(6, 2),
+      WallSectionSize = new Vector2I(6, 2),
+      EnableMouseInput = false,
     };
     wall.AddChild(wallSection);
-    testMatchRoot.AddChild(wall);
+
+    testWorkDataRepoContainer.AddChild(wall);
+    testMatchRoot.AddChild(testWorkDataRepoContainer);
     AddNode(testMatchRoot);
+  }
+
+  [TestCase]
+  public async Task FocusPosition_EmitsExpectedSignals() {
+    var workCardDefinition1 = TestCardRepository.GetNextTestCardDefinition(0) as WorkCardDefinition;
+    var work1 = new Work();
+    var workCardDefinition2 = TestCardRepository.GetNextTestCardDefinition(1) as WorkCardDefinition;
+    var work2 = new Work();
+    var workCardDefinition3 = new WorkCardDefinition(
+      Guid.NewGuid(),
+      "Work Card 3",
+      1,
+      new Core.WallVector(2, 1)
+    );
+    var work3 = new Work();
+    repo.Seed(new Dictionary<CardDefinition, Work>() {
+      [workCardDefinition1] = work1,
+      [workCardDefinition2] = work2,
+      [workCardDefinition3] = work3,
+    });
+
+    var placement1 = new Core.Match.WorkPlacement(
+      match.CurrentTeam,
+      match.CurrentTeam.Players.Values.First(),
+      workCardDefinition1,
+      new Core.WallVector(0, 0)
+    );
+    wallSection.SetPlacements([placement1]);
+    var signalAssert = AssertSignal(wallSection).StartMonitoring();
+    bool emitted = false;
+    wallSection.WorkFocused += (_, _, _) => emitted = true;
+
+    wallSection.FocusPosition(new Core.WallVector(2, 0));
+    AssertThat(emitted).AppendFailureMessage($"{nameof(WallSection.WorkFocused)} should not have been emitted").IsFalse();
+
+    wallSection.FocusPosition(new Core.WallVector(0, 0));
+    signalAssert.IsCountEmitted(
+      1,
+      WallSection.SignalName.WorkFocused,
+      0,
+      work1,
+      new Rect2(new Vector2(0, 0), new Vector2(2, 2))
+    );
+
+    var placement2 = new Core.Match.WorkPlacement(
+      match.CurrentTeam,
+      match.CurrentTeam.Players.Values.First(),
+      workCardDefinition2,
+      new Core.WallVector(2, 0)
+    );
+    var placement3 = new Core.Match.WorkPlacement(
+      match.CurrentTeam,
+      match.CurrentTeam.Players.Values.First(),
+      workCardDefinition3,
+      new Core.WallVector(1, 0)
+    );
+    // place a second work next to the first and a third overlapping both
+    wallSection.SetPlacements([placement1, placement2, placement3]);
+
+    wallSection.FocusPosition(new Core.WallVector(0, 0));
+    signalAssert.IsCountEmitted(
+      2,
+      WallSection.SignalName.WorkFocused,
+      0,
+      work1,
+      new Rect2(new Vector2(0, 0), new Vector2(2, 2))
+    );
+
+    wallSection.FocusPosition(new Core.WallVector(2, 0));
+    signalAssert.IsCountEmitted(
+      1,
+      WallSection.SignalName.WorkFocused,
+      0,
+      work3,
+      new Rect2(new Vector2(1, 0), new Vector2(2, 1))
+    );
+
+    wallSection.FocusPosition(new Core.WallVector(3, 0));
+    signalAssert.IsCountEmitted(
+      1,
+      WallSection.SignalName.WorkFocused,
+      0,
+      work2,
+      new Rect2(new Vector2(2, 0), new Vector2(2, 2))
+    );
+
+    wallSection.FocusPosition(new Core.WallVector(5, 0));
+    signalAssert.IsCountEmitted(1, WallSection.SignalName.WorkUnfocused, 0);
   }
 
   [TestCase]

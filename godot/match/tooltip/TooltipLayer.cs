@@ -12,9 +12,9 @@ public partial class TooltipLayer : CanvasLayer {
     return tooltip;
   });
 
-  public void ShowTooltip(Vector2 atPosition, IEnumerable<Control> content) {
+  public void ShowTooltip(Rect2 targetRect, IEnumerable<Control> content, Vector2? offset) {
     Tooltip.Content = [.. content];
-    Tooltip.Position = atPosition;
+    Tooltip.Position = targetRect.Position + new Vector2(targetRect.Size.X, 0) + (offset ?? Vector2.Zero);
     Tooltip.Visible = true;
   }
 

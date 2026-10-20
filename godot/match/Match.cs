@@ -108,6 +108,8 @@ public partial class Match :
     }
     var wall = Context.WallScene.Instantiate<Wall>();
     wall.Owner = null;
+    wall.WorkFocused += OnWorkFocused;
+    wall.WorkUnfocused += OnWorkUnfocused;
     wall.WorkPlacementCompleted += OnWorkPlacementCompleted;
     wall.SetSections(Context.Match.Wall);
     WallContainer.AddChild(wall);

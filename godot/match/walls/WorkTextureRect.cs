@@ -10,7 +10,9 @@ namespace vmd.ccg.Godot.Match.Walls;
 [Tool]
 [GlobalClass]
 public partial class WorkTextureRect : TextureRect {
-  public WorkTextureRect() : base() { }
+  public WorkTextureRect() : base() {
+    MouseFilter = MouseFilterEnum.Ignore;
+  }
 
   public WorkTextureRect(WorkCardDefinition definition) : this() {
     Definition = definition;
@@ -39,7 +41,7 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
-  private Work _work;
+  public Work Work { get; private set; }
 
   public WorkCardDefinition Definition {
     get;
@@ -70,7 +72,7 @@ public partial class WorkTextureRect : TextureRect {
     }
 
     var workData = repo.Get(Definition.Id);
-    _work = workData.Work;
+    Work = workData.Work;
     Texture = workData.Art;
     var textureSize = Texture.GetSize();
     ExpandMode = textureSize.X > textureSize.Y ? ExpandModeEnum.FitWidthProportional : ExpandModeEnum.FitHeightProportional;

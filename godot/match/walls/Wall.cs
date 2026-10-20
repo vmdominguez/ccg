@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 using Godot;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
 [GlobalClass]
 [Tool]
 public partial class Wall : Node2D {
+  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Work work, Rect2 placementRect);
+  [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
 
   [Export] public NodePath[] SectionAnchors { get; set; }
@@ -15,6 +18,8 @@ public partial class Wall : Node2D {
       var anchorNode = GetNode(anchor);
       foreach (var child in anchorNode.GetChildren()) {
         if (child is WallSection wallSection) {
+          wallSection.WorkFocused -= OnWallSectionWorkFocused;
+          wallSection.WorkUnfocused -= OnWallSectionWorkUnfocused;
           wallSection.WorkPlacementCompleted -= OnWallSectionWorkPlacementCompleted;
         }
 
@@ -37,8 +42,10 @@ public partial class Wall : Node2D {
       var wallSection = new WallSection() {
         Owner = null,
         WallSectionIndex = i,
-        WallSectionSize = section.Size.ToGodot(),
+        WallSectionSize = section.Size.ToGodotI(),
       };
+      wallSection.WorkFocused += OnWallSectionWorkFocused;
+      wallSection.WorkUnfocused += OnWallSectionWorkUnfocused;
       wallSection.WorkPlacementCompleted += OnWallSectionWorkPlacementCompleted;
       wallSection.SetPlacements(section.Works);
       parent.AddChild(wallSection);
@@ -49,6 +56,10 @@ public partial class Wall : Node2D {
 
   public WallSection this[int i] => GetNode(SectionAnchors[i]).GetChild<WallSection>(0);
 
+  private void OnWallSectionWorkFocused(int sectionIndex, Work work, Rect2 placementRect)
+    => EmitSignal(SignalName.WorkFocused, sectionIndex, work, placementRect);
+  private void OnWallSectionWorkUnfocused(int sectionIndex)
+    => EmitSignal(SignalName.WorkUnfocused, sectionIndex);
   private void OnWallSectionWorkPlacementCompleted(int sectionIndex) {
     EmitSignal(SignalName.WorkPlacementCompleted, sectionIndex);
   }

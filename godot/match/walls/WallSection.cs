@@ -6,12 +6,15 @@ using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
 [GlobalClass]
 [Tool]
 public partial class WallSection : Control {
+  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Work work, Rect2 placementRect);
+  [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
 
   private const float PositionWorkCardHeightRatio = 0.8f;
@@ -19,21 +22,24 @@ public partial class WallSection : Control {
   private const float PaintWorkDuration = 0.7f;
 
   public int WallSectionIndex { get; set; } = -1;
-  private Vector2 _wallSectionSize = Vector2.One;
   [Export]
-  public Vector2 WallSectionSize {
-    get => _wallSectionSize;
+  public Vector2I WallSectionSize {
+    get;
     set {
-      _wallSectionSize = value;
+      field = value;
+      ClearPlacements();
       if (IsNodeReady()) {
         LayoutWorks();
       }
     }
-  }
+  } = Vector2I.One;
+
+  [Export] public bool EnableMouseInput { get; set; } = true;
 
   public Vector2 CellSize => Size / WallSectionSize;
 
-  private readonly Dictionary<WallVector, WorkTextureRect> _placements = [];
+  private readonly List<(WorkPlacement, WorkTextureRect)> _placements = [];
+  private (WorkPlacement, WorkTextureRect, Rect2)?[,] _grid;
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
   private WallSectionTargetRect TargetRect => this.EnsureControlNode(
     name: "TargetRect",
@@ -45,7 +51,11 @@ public partial class WallSection : Control {
     }
   );
 
+  private bool _isPlacing = false;
   public async Task AddPlacement(Card card, WorkPlacement placement) {
+    _isPlacing = true;
+    RemoveFocus();
+
     /* Move the card to the placement position */
 
     card.Reparent(Works, keepGlobalTransform: true);
@@ -78,12 +88,30 @@ public partial class WallSection : Control {
       .SetTrans(Tween.TransitionType.Linear);
 
     await ToSignal(paintWorkTween, Tween.SignalName.Finished);
+    _isPlacing = false;
+    if (EnableMouseInput) {
+      var mouseLocalPosition = GetLocalMousePosition();
+      if (new Rect2(Vector2.Zero, Size).HasPoint(mouseLocalPosition)) {
+        OnPositionFocused(mouseLocalPosition);
+      }
+    }
     EmitSignal(SignalName.WorkPlacementCompleted, WallSectionIndex);
 
     card.QueueFree();
   }
 
-  public void SetPlacements(IEnumerable<Core.Match.WorkPlacement> placements) {
+  private void ClearPlacements() {
+    foreach (var child in Works.GetChildren()) {
+      child.Free();
+    }
+
+    _placements.Clear();
+    _grid = new (WorkPlacement, WorkTextureRect, Rect2)?[WallSectionSize.X, WallSectionSize.Y];
+  }
+
+  public void SetPlacements(IEnumerable<WorkPlacement> placements) {
+    ClearPlacements();
+
     foreach (var placement in placements) {
       var work = AddPlacementInternal(placement);
       work.Progress = 1;
@@ -92,14 +120,27 @@ public partial class WallSection : Control {
 
   private WorkTextureRect AddPlacementInternal(WorkPlacement placement) {
     var placementRect = GetPlacementRect(placement);
-    var work = new WorkTextureRect(placement.Work) {
+    var workTextureRect = new WorkTextureRect(placement.Work) {
       Owner = null,
       Position = placementRect.Position,
       Size = placementRect.Size,
     };
-    Works.AddChild(work);
-    _placements.Add(placement.Position, work);
-    return work;
+    Works.AddChild(workTextureRect);
+
+    _placements.Add(new(placement, workTextureRect));
+
+
+    /* Update our grid, which maps WallPosition to the work placed there, if any. */
+    var metadata = (placement, workTextureRect, placementRect);
+    var placementFinalPosition = placement.Position + placement.Work.Size;
+    // we're placing a work between placement.Position and placementFinalPosition
+    for (int x = placement.Position.X; x < placementFinalPosition.X; x++) {
+      for (int y = placement.Position.Y; y < placementFinalPosition.Y; y++) {
+        _grid[x, y] = metadata;
+      }
+    }
+
+    return workTextureRect;
   }
 
   public override void _Ready() {
@@ -109,9 +150,9 @@ public partial class WallSection : Control {
   }
 
   private void LayoutWorks() {
-    foreach (var (placementPosition, work) in _placements) {
-      work.Position = CellSize * placementPosition.ToGodot();
-      work.Size = CellSize * work.Definition.Size.ToGodot();
+    foreach (var (placement, workTextureRect) in _placements) {
+      workTextureRect.Position = CellSize * placement.Position.ToGodot();
+      workTextureRect.Size = CellSize * workTextureRect.Definition.Size.ToGodot();
     }
   }
 
@@ -121,10 +162,38 @@ public partial class WallSection : Control {
   public override void _Notification(int what) {
     switch ((long)what) {
       case NotificationMouseExitSelf:
+        if (!EnableMouseInput) {
+          break;
+        }
         TargetRect.Visible = false;
+        RemoveFocus();
         break;
     }
   }
+
+  #region highlighting
+  private bool _focusingOnWork = false;
+  public void FocusPosition(WallVector position) => OnPositionFocused(position);
+  private void OnPositionFocused(WallVector position) {
+    var positionMetadata = _grid[position.X, position.Y];
+    if (positionMetadata.HasValue && positionMetadata.Value.Item2.Work != default) {
+      _focusingOnWork = true;
+      EmitSignal(SignalName.WorkFocused, WallSectionIndex, positionMetadata.Value.Item2.Work, positionMetadata.Value.Item3);
+    }
+    else {
+      RemoveFocus();
+    }
+  }
+  // translate the local position to the corresponding wall vector
+  private void OnPositionFocused(Vector2 position) => OnPositionFocused((position / CellSize).ToWallVectorFloor());
+
+  public void RemoveFocus() {
+    if (_focusingOnWork) {
+      EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
+      _focusingOnWork = false;
+    }
+  }
+  #endregion
 
   #region drag and drop
   public override bool _CanDropData(Vector2 atPosition, Variant data) {
@@ -214,4 +283,10 @@ public partial class WallSection : Control {
     return (dict, matchContext, cardIndex, card, workCardDefinition, (atPosition / CellSize).ToWallVectorFloor());
   }
   #endregion
+
+  public override void _GuiInput(InputEvent @event) {
+    if (EnableMouseInput && @event is InputEventMouseMotion motion && !_isPlacing) {
+      OnPositionFocused(motion.Position);
+    }
+  }
 }
