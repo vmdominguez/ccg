@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="2_45syu"]
 [ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="3_45syu"]
 [ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
+[ext_resource type="Script" uid="uid://ob6dolt7swbn" path="res://match/tooltip/TooltipLayer.cs" id="5_k8j4r"]
 
 [node name="Match" type="Node2D" unique_id=1647729154]
 script = ExtResource("1_bfv77")
@@ -53,6 +54,12 @@ theme_override_fonts/font = ExtResource("3_45syu")
 theme_override_font_sizes/font_size = 64
 script = ExtResource("4_k8j4r")
 
+[node name="TooltipLayer" type="CanvasLayer" parent="." unique_id=2066485910]
+layer = 2
+script = ExtResource("5_k8j4r")
+
 [connection signal="MatchStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_match_started"]
 [connection signal="TurnStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_turn_started"]
+[connection signal="CardHovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardHovered"]
 [connection signal="CardPlaced" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardPlaced"]
+[connection signal="CardUnhovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardUnhovered"]

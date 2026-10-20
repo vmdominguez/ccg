@@ -22,6 +22,8 @@ public partial class Hand : Control {
 
   [Signal] public delegate void CardsAddedEventHandler(Card[] cards);
   [Signal] public delegate void CardsArrangedEventHandler();
+  [Signal] public delegate void CardHoveredEventHandler(Card card);
+  [Signal] public delegate void CardUnhoveredEventHandler(Card card);
   [Signal] public delegate void CardPlacedEventHandler(Card card);
 
   public override void _Ready() {
@@ -78,6 +80,7 @@ public partial class Hand : Control {
   public Card RemoveCard(int index, Node newParent) {
     var slot = GetCardSlots().ElementAt(index);
     var card = slot.GetChild<Card>(0);
+    OnCardUnhovered(card);
     card.Reparent(newParent, keepGlobalTransform: true);
     slot.Free();
     ArrangeCardsAnimated();
@@ -338,6 +341,7 @@ public partial class Hand : Control {
 
     _hoveredCard = card;
     ApplyImmediateHoverTransform(card);
+    EmitSignal(SignalName.CardHovered, _hoveredCard);
     ArrangeCardsAnimated();
   }
 
@@ -346,7 +350,9 @@ public partial class Hand : Control {
       return;
     }
 
+
     _hoveredCard = null;
+    EmitSignal(SignalName.CardUnhovered, card);
     ArrangeCardsAnimated();
   }
 
@@ -358,13 +364,13 @@ public partial class Hand : Control {
     if (EnableMouseInput) {
       _draggedCardMousePositionOffset = GetGlobalMousePosition() - _draggedCard.GlobalPosition;
     }
-    _hoveredCard = null;
+
+    OnCardUnhovered(_hoveredCard);
     DetachListeners(GetCards());
 
     if (card.RequiresTarget) {
       Arrow.StartTargeting(card);
     }
-    ArrangeCardsAnimated();
   }
 
   public void SetDragPosition(Vector2 position) {

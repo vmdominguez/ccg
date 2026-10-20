@@ -20,9 +20,11 @@ border_width_bottom = 2
 border_color = Color(0.30980393, 0.30980393, 0.30980393, 1)
 
 [node name="Tooltip" type="PanelContainer" unique_id=413052190]
+mouse_filter = 2
 theme = SubResource("Theme_sh3tl")
 theme_override_styles/panel = SubResource("StyleBoxFlat_sh3tl")
 script = ExtResource("2_b5oao")
 
 [node name="ContentContainer" type="VBoxContainer" parent="." unique_id=892303110]
 layout_mode = 2
+mouse_filter = 2
