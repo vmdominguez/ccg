@@ -46,6 +46,14 @@
       ]
     }
   ],
+  InitialTriggers: [
+    {
+      TriggerId: match_point_win_condition,
+      Payload: {
+        matchPoint: 5
+      }
+    }
+  ],
   CommandLog: [
     {
       CommandId: start_match,

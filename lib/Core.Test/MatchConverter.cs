@@ -1,5 +1,4 @@
 using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Match.Events;
 using System.Collections;
 using System.Reflection;
 using vmd.ccg.Core.Cards;
@@ -9,7 +8,7 @@ namespace vmd.ccg.Core.Test;
 /// <summary>
 /// Static class for converting <see cref="Core.Match.Match"/> into a Verify snapshot-friendly data structure.
 /// The point is to deduplicate domain objects in the snapshot and instead serialize them once and refer to them
-/// by snapshot-local ids everywhere else.
+/// by snapshot-local ids everywhere else. Events and triggers share a type-and-arguments representation.
 /// </summary>
 public static class MatchConverter {
   interface IVerification { string Id { get; } }
@@ -42,9 +41,9 @@ public static class MatchConverter {
   );
   sealed record MatchLogEntryVerification(
     string CommandId,
-    IReadOnlyList<EventVerification> Events
+    IReadOnlyList<ObjectVerification> Events
   );
-  sealed record EventVerification(
+  sealed record ObjectVerification(
     string Type,
     object Args
   );
@@ -52,8 +51,10 @@ public static class MatchConverter {
     IReadOnlyList<CardDefinitionVerification> Cards,
     IReadOnlyList<TeamVerification> Teams,
     IReadOnlyList<WallSectionVerification> Wall,
+    IReadOnlyList<ObjectVerification> Triggers,
     IReadOnlyList<MatchLogEntryVerification> Log,
     bool Started,
+    bool Completed,
     int Turn,
     string CurrentTeam
   );
@@ -129,16 +130,19 @@ public static class MatchConverter {
     var wallVerification = match.Wall.Select(section => new WallSectionVerification(section.Size, [.. section.Works.Select(workPlacements.Convert)])).ToList();
     var logVerifications = match.Log.Select(entry => new MatchLogEntryVerification(
       entry.Command.Id,
-      [.. entry.Events.Select(evt => ConvertEvent(evt, collections))]
+      [.. entry.Events.Select(evt => ConvertObject(evt, collections))]
     )).ToList();
+    var triggerVerifications = match.Triggers.Select(trigger => ConvertObject(trigger, collections)).ToList();
 
     return new(
       info: new MatchVerification(
         [.. cardDefinitions.Verifications],
         teamVerifications,
         wallVerification,
+        triggerVerifications,
         logVerifications,
         match.Started,
+        match.Completed,
         match.Turn,
         teams.GetId(match.CurrentTeam)
       ),
@@ -146,15 +150,15 @@ public static class MatchConverter {
     );
   }
 
-  private static EventVerification ConvertEvent(
-    IEvent evt,
+  private static ObjectVerification ConvertObject(
+    object value,
     IReadOnlyDictionary<Type, IVerificationCollection> collections
   ) {
-    var args = evt.GetType()
+    var args = value.GetType()
       .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-      .ToDictionary(property => property.Name, property => ConvertValue(property.GetValue(evt), collections));
+      .ToDictionary(property => property.Name, property => ConvertValue(property.GetValue(value), collections));
 
-    return new EventVerification(evt.GetType().Name, args);
+    return new ObjectVerification(value.GetType().Name, args);
   }
 
   private static object? ConvertValue(

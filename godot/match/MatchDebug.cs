@@ -20,14 +20,16 @@ public static class MatchDebug {
     IEnumerable<WallVector> wallSizes = null
   ) => new(
       wallSizes ?? [new WallVector(6, 2)],
-      new Team(
-        "Team 1",
-        new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
-      ),
-      new Team(
-        "Team 2",
-        new Player(1, "player 2", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
-      )
+      [
+        new Team(
+          "Team 1",
+          new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
+        ),
+        new Team(
+          "Team 2",
+          new Player(1, "player 2", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
+        ),
+      ]
     );
 
   public static Task<Core.Match.Match> LoadPreviewMatch(CancellationToken token = default) {

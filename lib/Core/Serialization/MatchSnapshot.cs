@@ -19,9 +19,15 @@ public record CommandSnapshot(
   IDictionary Payload
 );
 
+public record TriggerSnapshot(
+  string TriggerId,
+  IDictionary Payload
+);
+
 public record MatchSnapshot(
   int Version,
   IEnumerable<WallVector> WallSectionSizes,
   IEnumerable<TeamSnapshot> Teams,
+  IEnumerable<TriggerSnapshot> InitialTriggers,
   IEnumerable<CommandSnapshot> CommandLog
 );

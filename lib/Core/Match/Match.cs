@@ -1,26 +1,47 @@
 using vmd.ccg.Core.Match.Actions;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Core.Match.Triggers;
 
 namespace vmd.ccg.Core.Match;
 
 public sealed record MatchLogEntry(ICommand Command, IEnumerable<IEvent> Events);
 
+public interface IReadOnlyMatch {
+  public IReadOnlyList<Team> Teams { get; }
+  public Team CurrentTeam { get; }
+  public IReadOnlyDictionary<int, Player> Players { get; }
+  public IReadOnlyList<IReadOnlyWallSection> Wall { get; }
+  public IReadOnlyList<Trigger> Triggers { get; }
+  public bool Started { get; }
+  public bool Completed { get; }
+  public int Turn { get; }
+  public IReadOnlyList<MatchLogEntry> Log { get; }
+}
+
 /// <summary>
 /// <see cref="Match"/> is the aggregate root for the domain of a single match, meaning access to
 /// domain objects should be performed through this class.
 /// </summary>
-public class Match {
+public class Match : IReadOnlyMatch {
   public IReadOnlyList<Team> Teams { get; }
   internal int CurrentTeamIndex { get; private set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
   public IReadOnlyDictionary<int, Player> Players { get; }
   private readonly List<WallSection> _wall;
   public IReadOnlyList<WallSection> Wall => _wall;
+  IReadOnlyList<IReadOnlyWallSection> IReadOnlyMatch.Wall => _wall;
+  private readonly List<Trigger> _triggers;
+  public IReadOnlyList<Trigger> Triggers => _triggers;
+  internal IReadOnlyList<InitialTrigger> InitialTriggers;
   /// <summary>
   /// Indicates whether the match has started.
   /// </summary>
   public bool Started { get; internal set; } = false;
+  /// <summary>
+  /// Indicates whether the match has completed.
+  /// </summary>
+  public bool Completed { get; internal set; } = false;
   /// <summary>
   /// The current (0-based) turn number.
   /// </summary>
@@ -29,7 +50,11 @@ public class Match {
   public IReadOnlyList<MatchLogEntry> Log => _log;
   public event EventHandler<MatchLogEntry>? CommandExecuted;
 
-  public Match(IEnumerable<WallVector> wallSectionSizes, IEnumerable<Team> teams) {
+  public Match(
+    IEnumerable<WallVector> wallSectionSizes,
+    IEnumerable<Team> teams,
+    params InitialTrigger[] triggers
+  ) {
     if (teams.Count() < 2) {
       throw new ArgumentException($"{nameof(teams)} must have length >= 2", nameof(teams));
     }
@@ -41,10 +66,10 @@ public class Match {
     Teams = [.. teams];
     Players = teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
     _wall = [.. wallSectionSizes.Select(size => new WallSection(size))];
+    InitialTriggers = triggers is null ? [] : [.. triggers];
+    _triggers = [.. InitialTriggers];
   }
-  public Match(IEnumerable<WallVector> wallSectionSizes, params Team[] teams) : this(wallSectionSizes, (IEnumerable<Team>)teams) { }
-  public Match(WallVector wallSize, IEnumerable<Team> teams) : this([wallSize], teams) { }
-  public Match(WallVector wallSize, params Team[] teams) : this([wallSize], teams) { }
+  public Match(WallVector wallSize, IEnumerable<Team> teams, params InitialTrigger[] triggers) : this([wallSize], teams, triggers) { }
 
   /// <summary>
   /// Executes the given command against the match.
@@ -57,6 +82,9 @@ public class Match {
   public MatchLogEntry ExecuteCommand(ICommand command) {
     if (!Started && command is not StartMatchCommand) {
       throw new InvalidOperationException("Match has not been started.");
+    }
+    if (Completed) {
+      throw new InvalidOperationException("Match has been completed.");
     }
 
     var actions = command.ProduceActions(this);

@@ -213,6 +213,15 @@
       ]
     }
   ],
+  Triggers: [
+    {
+      Type: MatchPointWinCondition,
+      Args: {
+        Description: First team to 33 wins,
+        MatchPoint: 33
+      }
+    }
+  ],
   Log: [
     {
       CommandId: start_match,
@@ -321,6 +330,7 @@
     }
   ],
   Started: true,
+  Completed: false,
   Turn: 0,
   CurrentTeam: Team_1
 }

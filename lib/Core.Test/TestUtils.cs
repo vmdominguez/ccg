@@ -3,6 +3,7 @@ namespace vmd.ccg.Core.Test;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Triggers;
 
 public static class TestUtils {
   // static test ids to use for fixture generation/validation
@@ -33,32 +34,45 @@ public static class TestUtils {
   public static Core.Match.Match CreateNewMatchFixture() =>
     new(
       new WallVector(5, 5),
-      new Team(
-        "Team 1",
-        new Player(0, "Player 1", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
-      ),
-      new Team(
-        "Team 2",
-        new Player(1, "Player 2", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
-      )
+      [
+        new Team(
+          "Team 1",
+          new Player(0, "Player 1", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
+        ),
+        new Team(
+          "Team 2",
+          new Player(1, "Player 2", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
+        ),
+      ],
+      new MatchPointWinCondition(5)
     );
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-started.json")]
-  public static Core.Match.Match CreateMatchStartedFixture() {
+  public static Core.Match.Match CreateMatchStartedFixture()
+    => CreateMatch(5,
+        new StartMatchCommand(),
+        new PlayCardCommand(99, 2, new PlayWorkCardArgs(0, new WallVector(1, 1)))
+      );
+
+  public static Core.Match.Match CreateMatch(int matchPoint, params ICommand[] commands) {
     var match = new Core.Match.Match(
       [new WallVector(5, 5), new WallVector(2, 2)],
-      new Team(
-        "Team 1",
-        new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
-      ),
-      new Team(
-        "Team 2",
-        new Player(34, "player 2", GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
-      )
+      [
+        new Team(
+          "Team 1",
+          new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
+        ),
+        new Team(
+          "Team 2",
+          new Player(34, "player 2", GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
+        ),
+      ],
+      new MatchPointWinCondition(matchPoint)
     );
 
-    match.ExecuteCommand(new StartMatchCommand());
-    match.ExecuteCommand(new PlayCardCommand(99, 2, new PlayWorkCardArgs(0, new WallVector(1, 1))));
+    foreach (var command in commands) {
+      match.ExecuteCommand(command);
+    }
 
     return match;
   }

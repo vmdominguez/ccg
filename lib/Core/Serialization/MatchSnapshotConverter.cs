@@ -3,6 +3,7 @@ namespace vmd.ccg.Core.Serialization;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Triggers;
 
 /// <summary>
 /// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
@@ -12,12 +13,16 @@ public static class MatchSnapshotConverter {
     [StartMatchCommand.CommandId] = StartMatchCommand.FromDictionary,
     [PlayCardCommand.CommandId] = PlayCardCommand.FromDictionary,
   };
+  private static readonly Dictionary<string, FromDictionary<InitialTrigger>> _initialTriggerRegistry = new() {
+    [MatchPointWinCondition.TriggerId] = MatchPointWinCondition.FromDictionary,
+  };
   public static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
 
   public static MatchSnapshot ToSnapshot(Match match) => new(
     1,
     match.Wall.Select(section => section.Size),
     match.Teams.Select(ToSnapshot),
+    match.InitialTriggers.Select(ToSnapshot),
     match.Log.Select(ToSnapshot)
   );
 
@@ -33,6 +38,9 @@ public static class MatchSnapshotConverter {
       player.BaseAP
     );
 
+  public static TriggerSnapshot ToSnapshot(InitialTrigger trigger)
+    => new(trigger.Id, trigger.ToDictionary());
+
   public static CommandSnapshot ToSnapshot(MatchLogEntry entry)
     => new(entry.Command.Id, entry.Command.ToDictionary());
 
@@ -43,7 +51,8 @@ public static class MatchSnapshotConverter {
   ) {
     var match = new Match(
       matchSnapshot.WallSectionSizes,
-      await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct)))
+      await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct))),
+      [.. matchSnapshot.InitialTriggers.Select(FromSnapshot)]
     );
 
     foreach (var commandDto in matchSnapshot.CommandLog) {
@@ -72,6 +81,14 @@ public static class MatchSnapshotConverter {
       })),
       playerSnapshot.BaseAP
   );
+
+  public static InitialTrigger FromSnapshot(TriggerSnapshot triggerSnapshot) {
+    if (!_initialTriggerRegistry.TryGetValue(triggerSnapshot.TriggerId, out var factory)) {
+      throw new InvalidOperationException($"No implementation found for {triggerSnapshot.TriggerId}");
+    }
+
+    return factory(triggerSnapshot.Payload);
+  }
 
   public static ICommand FromSnapshot(CommandSnapshot commandSnapshot) {
     if (!_commandRegistry.TryGetValue(commandSnapshot.CommandId, out var factory)) {

@@ -42,6 +42,7 @@
 	  ]
 	}
   ],
+  "InitialTriggers": [],
   "CommandLog": [
 	{
 	  "CommandId": "start_match",

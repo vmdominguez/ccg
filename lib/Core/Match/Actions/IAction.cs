@@ -13,5 +13,5 @@ internal interface IResolutionContext {
 /// <see cref="ICommand"/> or as a result of another <see cref="IAction"/>.
 /// </summary>
 internal interface IAction {
-  public void Resolve(IResolutionContext context);
+  void Resolve(IResolutionContext context);
 }

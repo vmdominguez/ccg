@@ -1,5 +1,6 @@
 namespace vmd.ccg.Core.Serialization.Json;
 
+using System.Collections;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -36,7 +37,14 @@ public class JsonMatchSnapshotCodec(Encoding? encoding = null) : IMatchSnapshotC
     }
   }
 
-  private static object ConvertJsonValue(object value) {
+  private static IDictionary ConvertPayload(IDictionary payload) => payload.Keys
+    .Cast<object>()
+    .ToDictionary(
+      key => ConvertJsonValue(key)!,
+      key => ConvertJsonValue(payload[key])
+    );
+
+  private static object? ConvertJsonValue(object? value) {
     if (value is not JsonElement element) {
       return value;
     }
@@ -53,7 +61,7 @@ public class JsonMatchSnapshotCodec(Encoding? encoding = null) : IMatchSnapshotC
       JsonValueKind.Number => element.GetDouble(),
       JsonValueKind.True => true,
       JsonValueKind.False => false,
-      JsonValueKind.Null => null!,
+      JsonValueKind.Null => null,
       _ => throw new JsonException($"Unsupported JSON value kind: {element.ValueKind}")
     };
   }
@@ -63,19 +71,10 @@ public class JsonMatchSnapshotCodec(Encoding? encoding = null) : IMatchSnapshotC
     var snapshot = JsonSerializer.Deserialize<MatchSnapshot>(json, options)
       ?? throw new InvalidOperationException("JSON deserialized as null value");
 
-    var commandLog = snapshot.CommandLog.Select(command =>
-      command with {
-        Payload = command.Payload.Keys.Cast<object?>().OfType<object>().ToDictionary(
-          key => ConvertJsonValue(key),
-          key => {
-            var @value = command.Payload[key];
-            return @value is null ? null : ConvertJsonValue(@value);
-          }
-        )
-      }
-    );
-
-    return snapshot with { CommandLog = commandLog };
+    return snapshot with {
+      CommandLog = snapshot.CommandLog.Select(command => command with { Payload = ConvertPayload(command.Payload) }),
+      InitialTriggers = snapshot.InitialTriggers.Select(trigger => trigger with { Payload = ConvertPayload(trigger.Payload) })
+    };
   }
 
   public byte[] Serialize(MatchSnapshot snapshot) {

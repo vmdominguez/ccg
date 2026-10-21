@@ -29,6 +29,13 @@ internal static class ActionEngine {
       var action = queue.Dequeue();
       var context = new ResolutionContext(match, queue);
       action.Resolve(context);
+
+      foreach (var trigger in match.Triggers) {
+        foreach (var triggerAction in trigger.Resolve(match)) {
+          triggerAction.Resolve(context);
+        }
+      }
+
       events.AddRange(context.Events);
     }
 
