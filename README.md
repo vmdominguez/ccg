@@ -26,6 +26,16 @@ git spare-checkout add '/addons/gdUnit4/*' '!/addons/gdUnit4/test/'
 
 ### Tests
 
+#### Test Setup
+
+This project uses [ImageSharp](https://docs.sixlabors.com/articles/imagesharp), which requires a license. Place your license in `sixlabors.lic` at the repository root before building or running tests. Test projects are configured to use it via `Directory.Build.props`.
+
+For CI or a license stored elsewhere, set the `SixLaborsLicenseFile` MSBuild property to its path, for example:
+
+```bash
+dotnet test lib/Core.Test -p:SixLaborsLicenseFile=/secure/path/sixlabors.lic
+```
+
 The GdUnit4 C# tests require a Godot executable, configured via the `GODOT_BIN` environment variable:
 
 ```bash
