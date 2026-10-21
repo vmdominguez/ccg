@@ -11,6 +11,7 @@ public sealed record PlayCardCommand(int PlayerId, int CardIndex, IPlayCardArgs?
   private static readonly Dictionary<string, FromDictionary<IPlayCardArgs>> _argsRegistry = new() {
     [PlayWorkCardArgs.ArgsId] = PlayWorkCardArgs.FromDictionary,
   };
+  internal static IReadOnlyDictionary<string, FromDictionary<IPlayCardArgs>> ArgsRegistry => _argsRegistry;
 
   IEnumerable<IAction> ICommand.ProduceActions(Match _) => [new PlayCardAction(PlayerId, CardIndex, Args)];
 

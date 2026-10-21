@@ -16,7 +16,8 @@ public static class MatchSnapshotConverter {
   private static readonly Dictionary<string, FromDictionary<InitialTrigger>> _initialTriggerRegistry = new() {
     [MatchPointWinCondition.TriggerId] = MatchPointWinCondition.FromDictionary,
   };
-  public static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
+  internal static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
+  internal static IReadOnlyDictionary<string, FromDictionary<InitialTrigger>> InitialTriggerRegistry => _initialTriggerRegistry;
 
   public static MatchSnapshot ToSnapshot(Match match) => new(
     1,
