@@ -3,6 +3,7 @@
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Core.Match;
 
 public class MatchTest {
   [Fact]
@@ -28,6 +29,32 @@ public class MatchTest {
   public Task GivenMatchStarted_MatchesSnapshot() {
     var match = TestUtils.CreateMatchStartedFixture();
     return Verify(match);
+  }
+
+  [Fact]
+  public void GivenNewMatch_WhenPlayerTurnEnds_ThenMatchStateUpdates() {
+    var player1 = new Player(1, "Player 1", TestUtils.GenerateTestCards(10));
+    var player2 = new Player(2, "Player 2", TestUtils.GenerateTestCards(10));
+    var player3 = new Player(3, "Player 3", TestUtils.GenerateTestCards());
+    var match = new Match(
+      new WallVector(5, 5),
+      [new Team("Team 1", player1, player2), new Team("Team 2", player3)]
+    );
+    match.ExecuteCommand(new StartMatchCommand());
+
+    match.ExecuteCommand(new EndTurnCommand(player2.Id));
+    Assert.Equal(0, match.CurrentTeamIndex);
+    Assert.True(player1.Active);
+    Assert.False(player2.Active);
+    Assert.False(player3.Active);
+
+    Assert.Throws<InvalidOperationException>(() => match.ExecuteCommand(new EndTurnCommand(player2.Id)));
+
+    match.ExecuteCommand(new EndTurnCommand(player1.Id));
+    Assert.Equal(1, match.CurrentTeamIndex);
+    Assert.False(player1.Active);
+    Assert.False(player2.Active);
+    Assert.True(player3.Active);
   }
 
   [Fact]

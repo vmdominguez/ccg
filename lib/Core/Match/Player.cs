@@ -14,6 +14,10 @@ public class Player(int id, string name, IEnumerable<CardDefinition> initialCard
   /// </summary>
   public int StartAP { get; internal set; } = baseAP;
   /// <summary>
+  /// Indicates whether this player's team is the match's current team and the player has NOT ended their turn.
+  /// </summary>
+  public bool Active { get; internal set; } = false;
+  /// <summary>
   /// The current amount of AP player has.
   /// </summary>
   public int AP { get; internal set; }

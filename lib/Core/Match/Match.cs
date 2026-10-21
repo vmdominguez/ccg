@@ -25,7 +25,7 @@ public interface IReadOnlyMatch {
 /// </summary>
 public class Match : IReadOnlyMatch {
   public IReadOnlyList<Team> Teams { get; }
-  internal int CurrentTeamIndex { get; private set; } = 0;
+  internal int CurrentTeamIndex { get; set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
   public IReadOnlyDictionary<int, Player> Players { get; }
   private readonly List<WallSection> _wall;

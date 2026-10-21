@@ -18,6 +18,7 @@ public static class MatchConverter {
     string Id,
     int PlayerId,
     string Name,
+    bool Active,
     int AP,
     IReadOnlyList<string> Deck,
     IReadOnlyList<CardInstanceVerification> Hand
@@ -103,6 +104,7 @@ public static class MatchConverter {
           $"Player_{i}",
           p.Id,
           p.Name,
+          p.Active,
           p.AP,
           [.. p.Deck.Select(cardDefinitions.GetId)],
           [.. p.Hand.Select(cardInstances.Convert)]

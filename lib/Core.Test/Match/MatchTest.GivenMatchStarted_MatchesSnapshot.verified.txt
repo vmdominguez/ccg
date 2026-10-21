@@ -130,6 +130,7 @@
           Id: Player_1,
           PlayerId: 99,
           Name: player 1,
+          Active: true,
           AP: 0,
           Deck: [
             Card_1,
@@ -159,6 +160,7 @@
           Id: Player_2,
           PlayerId: 34,
           Name: player 2,
+          Active: false,
           AP: 5,
           Deck: [
             Card_5,

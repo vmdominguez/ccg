@@ -12,6 +12,7 @@ public static class MatchSnapshotConverter {
   private static readonly Dictionary<string, FromDictionary<ICommand>> _commandRegistry = new() {
     [StartMatchCommand.CommandId] = StartMatchCommand.FromDictionary,
     [PlayCardCommand.CommandId] = PlayCardCommand.FromDictionary,
+    [EndTurnCommand.CommandId] = EndTurnCommand.FromDictionary,
   };
   private static readonly Dictionary<string, FromDictionary<InitialTrigger>> _initialTriggerRegistry = new() {
     [MatchPointWinCondition.TriggerId] = MatchPointWinCondition.FromDictionary,
