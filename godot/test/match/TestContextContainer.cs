@@ -21,6 +21,7 @@ public static partial class TestContextContainer {
 public class TestWallSceneWorkArtTextureRepository : IWorkDataRepository {
   private readonly Dictionary<Guid, Color> _colors = [];
   private readonly Dictionary<Guid, Work> _works = [];
+  private readonly Dictionary<Guid, Vector2I> _imageSizes = [];
 
   public Vector2I ImageSize { get; set; }
 
@@ -29,24 +30,21 @@ public class TestWallSceneWorkArtTextureRepository : IWorkDataRepository {
       _works[def.Id] = work;
     }
   }
+  public void SeedImageSize(CardDefinition definition, Vector2I imageSize) => _imageSizes[definition.Id] = imageSize;
 
   IWorkDataRepository.WorkData IWorkDataRepository.Get(Guid id) {
+    var imageSize = _imageSizes.GetValueOrDefault(id, ImageSize);
     ImageTexture colorTexture;
     if (_colors.TryGetValue(id, out var existingColor)) {
-      colorTexture = From(existingColor);
+      colorTexture = From(existingColor, imageSize);
     }
     else {
       var index = _colors.Count;
       // derive colors from the card index so snapshots remain deterministic
-      var color = new Color(
-        64 + index * 97 % 192 / 255f,
-        64 + index * 53 % 192 / 255f,
-        64 + index * 193 % 192 / 255f,
-        0.8f
-      );
+      var color = Color.FromHsv(index * 0.618034f % 1f, 0.6f, 0.9f, 0.8f);
       _colors[id] = color;
 
-      colorTexture = From(color);
+      colorTexture = From(color, imageSize);
     }
 
     if (_works.TryGetValue(id, out var existingWork)) {
@@ -57,11 +55,13 @@ public class TestWallSceneWorkArtTextureRepository : IWorkDataRepository {
     _works[id] = newWork;
     return new(newWork, colorTexture);
   }
-  public ImageTexture From(Color color) {
+  public ImageTexture From(Color color) => From(color, ImageSize);
+
+  public static ImageTexture From(Color color, Vector2I imageSize) {
     var useMipmaps = false;
     var format = Image.Format.Rgba8;
 
-    using var img = Image.CreateEmpty(ImageSize.X, ImageSize.Y, useMipmaps, format);
+    using var img = Image.CreateEmpty(imageSize.X, imageSize.Y, useMipmaps, format);
     img.Fill(color);
 
     return ImageTexture.CreateFromImage(img);
