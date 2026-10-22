@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Core;
@@ -48,6 +49,12 @@ public partial class WallSection : Control {
       var targetRect = targetRectScene.Instantiate<WallSectionTargetRect>();
       targetRect.Visible = false;
       return targetRect;
+    },
+    initialize: (t) => {
+      var lastChildIndex = GetChildren().Count - 1;
+      if (t.GetIndex() != lastChildIndex) {
+        MoveChild(t, lastChildIndex);
+      }
     }
   );
 
@@ -101,6 +108,8 @@ public partial class WallSection : Control {
   }
 
   private void ClearPlacements() {
+    RemoveWorkFocus(emit: false);
+
     foreach (var child in Works.GetChildren()) {
       child.Free();
     }
@@ -171,26 +180,60 @@ public partial class WallSection : Control {
     }
   }
 
-  #region highlighting
-  private bool _focusingOnWork = false;
+  #region focusing
+  private WorkTextureRect _focusedWorkTextureRect = null;
   public void FocusPosition(WallVector position) => OnPositionFocused(position);
   private void OnPositionFocused(WallVector position) {
+    Overlay.Visible = true;
+
     var positionMetadata = _grid[position.X, position.Y];
-    if (positionMetadata.HasValue && positionMetadata.Value.Item2.Work != default) {
-      _focusingOnWork = true;
-      EmitSignal(SignalName.WorkFocused, WallSectionIndex, positionMetadata.Value.Item2.Work, positionMetadata.Value.Item3);
+    if (positionMetadata.HasValue) {
+      RemoveWorkFocus(emit: false);
+      _focusedWorkTextureRect = positionMetadata.Value.Item2;
+
+      // determine which of the work's cells are currently visible
+      List<WallVector> visibleCells = [];
+      var placement = positionMetadata.Value.Item1;
+      var placementFinalPosition = placement.Position + placement.Work.Size;
+      for (var x = placement.Position.X; x < placementFinalPosition.X; x++) {
+        for (var y = placement.Position.Y; y < placementFinalPosition.Y; y++) {
+          if (_grid[x, y] == positionMetadata) {
+            visibleCells.Add(new WallVector(x, y));
+          }
+        }
+      }
+      Overlay.SetHighlightedCells(visibleCells);
+      // move the WorkTextureRect to be the last child so it is visible on top of all of the other works
+      Works.MoveChild(_focusedWorkTextureRect, _placements.Count - 1);
+
+      if (_focusedWorkTextureRect.Work != default) {
+        EmitSignal(SignalName.WorkFocused, WallSectionIndex, _focusedWorkTextureRect.Work, positionMetadata.Value.Item3);
+      }
     }
     else {
-      RemoveFocus();
+      Overlay.ClearHighlightedCells();
+      RemoveWorkFocus();
     }
   }
   // translate the local position to the corresponding wall vector
   private void OnPositionFocused(Vector2 position) => OnPositionFocused((position / CellSize).ToWallVectorFloor());
 
   public void RemoveFocus() {
-    if (_focusingOnWork) {
-      EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
-      _focusingOnWork = false;
+    Overlay.Visible = false;
+    Overlay.ClearHighlightedCells();
+
+    RemoveWorkFocus();
+  }
+  private void RemoveWorkFocus(bool emit = true) {
+    if (_focusedWorkTextureRect is not null) {
+      // move the WorkTextureRect back to its original position
+      var originalIndex = _placements.Index().First(pair => pair.Item.Item2 == _focusedWorkTextureRect).Index;
+      Works.MoveChild(_focusedWorkTextureRect, originalIndex);
+
+      if (emit) {
+        EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
+      }
+      _focusedWorkTextureRect = null;
     }
   }
   #endregion

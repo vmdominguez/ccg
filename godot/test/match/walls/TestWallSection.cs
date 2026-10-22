@@ -17,6 +17,8 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [RequireGodotRuntime]
 public partial class TestWallSection {
   private Core.Match.Match match;
+  private SubViewport viewport;
+  private Control wall;
   private WallSection wallSection;
   private TestWallSceneWorkArtTextureRepository repo;
 
@@ -29,7 +31,7 @@ public partial class TestWallSection {
     repo = new TestWallSceneWorkArtTextureRepository() { ImageSize = new Vector2I(6, 2) };
     var testWorkDataRepoContainer = new TestContextContainer.Container<IWorkDataRepository>(repo);
 
-    var wall = new Control() {
+    wall = new Control() {
       Size = new Vector2(6, 2),
     };
     wallSection = new WallSection() {
@@ -39,7 +41,13 @@ public partial class TestWallSection {
     };
     wall.AddChild(wallSection);
 
-    testWorkDataRepoContainer.AddChild(wall);
+    viewport = new SubViewport() {
+      Size = (Vector2I)wall.Size,
+      RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+    };
+    viewport.AddChild(wall);
+
+    testWorkDataRepoContainer.AddChild(viewport);
     testMatchRoot.AddChild(testWorkDataRepoContainer);
     AddNode(testMatchRoot);
   }
@@ -130,6 +138,80 @@ public partial class TestWallSection {
 
     wallSection.FocusPosition(new Core.WallVector(5, 0));
     signalAssert.IsCountEmitted(1, WallSection.SignalName.WorkUnfocused, 0);
+  }
+
+  [TestCase]
+  public async Task Overlay_MatchesSnapshot() {
+    // enlarge the wall section so the placements are distinguishable in the snapshots
+    var cellSize = new Vector2(100, 100);
+    var wallSectionSize = new Vector2I(8, 4);
+    // pad the viewport so the outer grid lines, which are centered on the wall section's edges, are fully visible
+    var padding = new Vector2(4, 4);
+    wall.Size = cellSize * wallSectionSize;
+    wall.Position = padding;
+    viewport.Size = (Vector2I)(wall.Size + padding * 2);
+    wallSection.WallSectionSize = wallSectionSize;
+    await wallSection.ToSignal(wallSection.GetTree(), SceneTree.SignalName.ProcessFrame);
+    AssertThat(wallSection.CellSize).IsEqual(cellSize);
+
+    // A: 3x3 at (0,0), partially covered by B and C
+    // B: 2x2 at (2,1), partially covered by C
+    // C: 4x1 at (1,2), covering parts of A and B; fully visible
+    // D: 1x2 at (6,0), not overlapping anything
+    //
+    //   0 1 2 3 4 5 6 7
+    // 0 A A A . . . D .
+    // 1 A A B B . . D .
+    // 2 A C C C C . . .
+    // 3 . . . . . . . .
+    var placements = new (string Name, Core.WallVector Size, Core.WallVector Position)[] {
+      ("A", new(3, 3), new(0, 0)),
+      ("B", new(2, 2), new(2, 1)),
+      ("C", new(4, 1), new(1, 2)),
+      ("D", new(1, 2), new(6, 0)),
+    }.Select(p => {
+      var definition = new WorkCardDefinition(Guid.NewGuid(), $"Work {p.Name}", 1, p.Size);
+      repo.SeedImageSize(definition, (Vector2I)(cellSize * p.Size.ToGodot()));
+      return new Core.Match.WorkPlacement(
+        match.CurrentTeam,
+        match.CurrentTeam.Players.Values.First(),
+        definition,
+        p.Position
+      );
+    }).ToList();
+    wallSection.SetPlacements(placements);
+
+    async Task Verify(string name) => await TestSnapshots.VerifyViewport(
+      viewport,
+      "match/walls",
+      $"{nameof(TestWallSection)}.{nameof(Overlay_MatchesSnapshot)}.{name}");
+
+    // overlay is hidden until a position is focused
+    await Verify("unfocused");
+
+    // focusing an empty cell shows the grid without dimming any cells
+    wallSection.FocusPosition(new Core.WallVector(7, 3));
+    await Verify("empty_cell");
+
+    // A is brought to the front, but only its uncovered cells are highlighted
+    wallSection.FocusPosition(new Core.WallVector(0, 0));
+    await Verify("partially_covered_work_a");
+
+    // B is brought to the front and A returns to its original order
+    wallSection.FocusPosition(new Core.WallVector(3, 1));
+    await Verify("partially_covered_work_b");
+
+    // focusing any cell of C highlights all of its cells, since it is not covered
+    wallSection.FocusPosition(new Core.WallVector(4, 2));
+    await Verify("overlapping_work_c");
+
+    // D does not overlap any other works
+    wallSection.FocusPosition(new Core.WallVector(6, 1));
+    await Verify("isolated_work_d");
+
+    // removing focus hides the overlay and restores the original work order
+    wallSection.RemoveFocus();
+    await Verify("focus_removed");
   }
 
   [TestCase]
