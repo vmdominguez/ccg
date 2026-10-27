@@ -150,7 +150,7 @@
           ]
         }
       ],
-      Score: 4
+      Score: 0
     },
     {
       Id: Team_2,
@@ -221,6 +221,13 @@
       Args: {
         Description: First team to 33 wins,
         MatchPoint: 33
+      }
+    },
+    {
+      Type: WorkPlacementTrigger,
+      Args: {
+        WallSectionIndex: 1,
+        WorkPlacement: WorkPlacement_1
       }
     }
   ],
@@ -314,18 +321,6 @@
             Delta: -3,
             Description: Player 1 AP set to 0 (-3),
             Player: Player_1
-          }
-        },
-        {
-          Type: ScoresChangedEvent,
-          Args: {
-            Description: Team 1 score set to 4 (+4),
-            ScoreChanges: {
-              Team_1: {
-                Item1: 4,
-                Item2: 4
-              }
-            }
           }
         }
       ]

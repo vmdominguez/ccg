@@ -4,13 +4,7 @@ namespace vmd.ccg.Core.Match;
 
 public record WorkPlacement(Team Team, Player Player, WorkCardDefinition Work, WallVector Position);
 
-public interface IReadOnlyWallSection {
-  public WallVector Size { get; }
-  public IReadOnlyList<WorkPlacement> Works { get; }
-  public bool CanPlace(WorkCardDefinition work, WallVector position);
-}
-
-public class WallSection(WallVector size) : IReadOnlyWallSection {
+public class WallSection(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
   public WallVector Size => size;
   private readonly List<WorkPlacement> _works = [];
@@ -24,16 +18,16 @@ public class WallSection(WallVector size) : IReadOnlyWallSection {
   /// </summary>
   /// <param name="placement"></param>
   /// <returns>
-  /// A dictionary which is a map from <see cref="Team"/> to the score delta for that team
-  /// as a result of this placement.
+  /// A <see cref="HashSet" /> that indicates which <see cref="WorkPlacement"/>s were completely hidden by
+  /// <paramref name="placement"/>, if any.
   /// </returns>
   /// <exception cref="InvalidOperationException"></exception>
-  public Dictionary<Team, int> Place(WorkPlacement placement) {
+  internal HashSet<WorkPlacement> Place(WorkPlacement placement) {
     if (!CanPlace(placement.Work, placement.Position)) {
       throw new InvalidOperationException($"Cannot place work of size {placement.Work.Size} at {placement.Position}");
     }
 
-    Dictionary<Team, int> scoreChanges = [];
+    HashSet<WorkPlacement> coveredPlacements = [];
     for (var x = 0; x < placement.Work.Size.X; x++) {
       for (var y = 0; y < placement.Work.Size.Y; y++) {
         var placementLocalPosition = new WallVector(x, y);
@@ -41,30 +35,36 @@ public class WallSection(WallVector size) : IReadOnlyWallSection {
         // subtract points for works that are being painted over
         var existingPlacement = _placements[wallPosition.X, wallPosition.Y];
         if (existingPlacement is not null) {
-          var existingPlacementLocalPosition = wallPosition - existingPlacement.Position;
-          var existingPlacementValue = existingPlacement.Work[existingPlacementLocalPosition];
-          if (scoreChanges.TryGetValue(placement.Team, out var existingTeamDelta)) {
-            scoreChanges[existingPlacement.Team] = existingTeamDelta - existingPlacementValue;
-          }
-          else {
-            scoreChanges[existingPlacement.Team] = -existingPlacementValue;
-          }
+          coveredPlacements.Add(existingPlacement);
         }
 
         _placements[wallPosition.X, wallPosition.Y] = placement;
-
-        // add points for the new work
-        var placementValue = placement.Work[placementLocalPosition];
-        if (scoreChanges.TryGetValue(placement.Team, out var delta)) {
-          scoreChanges[placement.Team] = delta + placementValue;
-        }
-        else {
-          scoreChanges[placement.Team] = placementValue;
-        }
       }
     }
 
     _works.Add(placement);
-    return scoreChanges;
+
+    return [.. coveredPlacements.Where(p => GetVisiblePositions(p).Count == 0)];
+  }
+
+  internal HashSet<WallVector> GetVisiblePositions(WorkPlacement placement) {
+    if (!Works.Contains(placement)) {
+      throw new ArgumentOutOfRangeException(nameof(placement), $"{nameof(placement)} is not a placement in this {nameof(WallSection)}");
+    }
+
+    HashSet<WallVector> visibleCells = [];
+    var placementEndPosition = placement.Position + placement.Work.Size;
+    for (var x = 0; x < placement.Work.Size.X; x++) {
+      for (var y = 0; y < placement.Work.Size.Y; y++) {
+        var workLocalPosition = new WallVector(x, y);
+        var wallSectionPosition = placement.Position + workLocalPosition;
+
+        if (_placements[wallSectionPosition.X, wallSectionPosition.Y] == placement) {
+          visibleCells.Add(workLocalPosition);
+        }
+      }
+    }
+
+    return visibleCells;
   }
 }

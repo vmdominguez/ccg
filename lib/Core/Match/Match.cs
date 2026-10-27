@@ -11,7 +11,7 @@ public interface IReadOnlyMatch {
   public IReadOnlyList<Team> Teams { get; }
   public Team CurrentTeam { get; }
   public IReadOnlyDictionary<int, Player> Players { get; }
-  public IReadOnlyList<IReadOnlyWallSection> Wall { get; }
+  public IReadOnlyList<WallSection> Wall { get; }
   public IReadOnlyList<Trigger> Triggers { get; }
   public bool Started { get; }
   public bool Completed { get; }
@@ -30,7 +30,6 @@ public class Match : IReadOnlyMatch {
   public IReadOnlyDictionary<int, Player> Players { get; }
   private readonly List<WallSection> _wall;
   public IReadOnlyList<WallSection> Wall => _wall;
-  IReadOnlyList<IReadOnlyWallSection> IReadOnlyMatch.Wall => _wall;
   private readonly List<Trigger> _triggers;
   public IReadOnlyList<Trigger> Triggers => _triggers;
   internal IReadOnlyList<InitialTrigger> InitialTriggers;
@@ -95,4 +94,7 @@ public class Match : IReadOnlyMatch {
     CommandExecuted?.Invoke(this, entry);
     return entry;
   }
+
+  internal void AddTrigger(Trigger trigger) => _triggers.Add(trigger);
+  internal bool RemoveTrigger(Trigger trigger) => _triggers.Remove(trigger);
 }

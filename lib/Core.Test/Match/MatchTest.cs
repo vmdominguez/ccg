@@ -63,6 +63,8 @@ public class MatchTest {
     Assert.False(match.Completed);
 
     match.ExecuteCommand(new PlayCardCommand(99, 2, new PlayWorkCardArgs(0, new WallVector(1, 1))));
+    match.ExecuteCommand(new EndTurnCommand(99));
+    match.ExecuteCommand(new EndTurnCommand(34));
 
     Assert.True(match.Completed);
     Assert.Equal(match.Log[^1].Events.Last(), new MatchCompletedEvent(match.Teams[0]));

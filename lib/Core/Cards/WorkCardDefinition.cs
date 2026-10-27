@@ -2,6 +2,7 @@ using System.Collections;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Actions;
 using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Core.Match.Triggers;
 
 namespace vmd.ccg.Core.Cards;
 
@@ -54,12 +55,9 @@ public record WorkCardDefinition : CardDefinition {
     }
 
     var placement = new WorkPlacement(context.Match.CurrentTeam, player, this, playWorkCardArgs.Position);
-    var scoreChanges = context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
-    context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement));
+    context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
+    context.Match.AddTrigger(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
 
-    context.EnqueueAction(new SetScoresAction(scoreChanges.ToDictionary(
-      pair => pair.Key,
-      pair => pair.Key.Score + pair.Value
-    )));
+    context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement));
   }
 }

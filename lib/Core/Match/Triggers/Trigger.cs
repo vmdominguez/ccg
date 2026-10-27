@@ -8,9 +8,8 @@ namespace vmd.ccg.Core.Match.Triggers;
 /// </summary>
 public abstract class Trigger {
   internal Trigger() { }
-  public abstract string Description { get; }
 
-  internal abstract IEnumerable<IAction> Resolve(IReadOnlyMatch match);
+  internal abstract IEnumerable<IAction> Resolve(IAction lastAction, IReadOnlyMatch match);
 }
 
 /// <summary>
@@ -22,5 +21,6 @@ public abstract class InitialTrigger : Trigger {
   }
 
   internal string Id { get; }
+  public abstract string Description { get; }
   internal abstract IDictionary ToDictionary();
 }

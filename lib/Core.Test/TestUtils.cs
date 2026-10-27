@@ -2,7 +2,9 @@ namespace vmd.ccg.Core.Test;
 
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
+using vmd.ccg.Core.Match.Actions;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Core.Match.Triggers;
 
 public static class TestUtils {
@@ -88,4 +90,18 @@ public class TestCardRepository(IEnumerable<string> guids) :
   public ValueTask<CardDefinition> Get(Guid id, CancellationToken ct = default) => ValueTask.FromResult(this[id]);
 
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
+}
+
+internal class TestResolutionContext(Core.Match.Match match) : IResolutionContext {
+  public List<IAction> EnqueuedActions { get; } = [];
+  public List<IEvent> PublishedEvents { get; } = [];
+  public Core.Match.Match Match => match;
+
+  public void PublishEvent(IEvent evt) {
+    PublishedEvents.Add(evt);
+  }
+
+  void IResolutionContext.EnqueueAction(IAction action) {
+    EnqueuedActions.Add(action);
+  }
 }
