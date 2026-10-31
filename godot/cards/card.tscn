@@ -85,7 +85,7 @@ offset_right = 35.5
 offset_bottom = 38.0
 mouse_filter = 2
 
-[node name="Hitbox" type="Control" parent="." unique_id=2057511475 node_paths=PackedStringArray("Card")]
+[node name="Hitbox" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -93,7 +93,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_nwj5s")
-Card = NodePath("..")
 
 [connection signal="mouse_entered" from="Hitbox" to="." method="OnHitboxMouseEntered"]
 [connection signal="mouse_exited" from="Hitbox" to="." method="OnHitboxMouseExited"]

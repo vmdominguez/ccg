@@ -5,7 +5,7 @@ namespace vmd.ccg.Godot.Cards;
 
 [Tool]
 public partial class CardHitbox : Control {
-  [Export] private Card Card { get; set; }
+  private Card Card => GetParentOrNull<Card>();
 
   public override Variant _GetDragData(Vector2 atPosition) {
     if (Card is null) {

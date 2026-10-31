@@ -23,7 +23,7 @@ public class TestCard {
     var root = new Node();
     AddNode(root);
 
-    var card = Card.From(cardData);
+    var card = Card.From(cardData, Colors.DarkSeaGreen);
     card.Position = BadgeOffset;
 
     var subviewport = new SubViewport() {
