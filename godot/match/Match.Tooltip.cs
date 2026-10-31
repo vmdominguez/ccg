@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using vmd.ccg.Core.Cards;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Tooltip;
@@ -12,7 +14,13 @@ public partial class Match {
 
   private void OnCardHovered(Card card) {
     if (card.CardData is WorkCardData workCardData && workCardData.Work != default) {
-      TooltipLayer.ShowTooltip(card.GetGlobalRect(), [new WorkTooltipContent(workCardData.Work)], TooltipOffset);
+      List<Control> content = [new WorkArtistsTooltipContent(workCardData.Work)];
+      if (card.HandIndex >= 0
+        && Context.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
+        content.Add(WorkValuesTooltipContent.From(workCardDefinition));
+      }
+
+      TooltipLayer.ShowTooltip(card.GetGlobalRect(), content, TooltipOffset);
     }
   }
 
@@ -24,7 +32,7 @@ public partial class Match {
     var wallSectionGlobalPosition = Wall[wallSectionIndex].GlobalPosition;
     TooltipLayer.ShowTooltip(
       new Rect2(wallSectionGlobalPosition + placementRect.Position, placementRect.Size),
-      [new WorkTooltipContent(work)],
+      [new WorkArtistsTooltipContent(work)],
       TooltipOffset
     );
   }

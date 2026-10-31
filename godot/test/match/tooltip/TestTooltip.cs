@@ -17,7 +17,7 @@ public class TestTooltip {
 
     var scene = GD.Load<PackedScene>("res://match/tooltip/tooltip.tscn");
     var tooltip = scene.Instantiate<Godot.Match.Tooltip.Tooltip>();
-    tooltip.Content = [new WorkTooltipContent(TestCardRepository.TestWorkCards.First().Work)];
+    tooltip.Content = [new WorkArtistsTooltipContent(TestCardRepository.TestWorkCards.First().Work)];
 
     var subviewport = new SubViewport() {
       TransparentBg = true,
