@@ -26,6 +26,8 @@ public partial class Hand : Control {
   [Signal] public delegate void CardUnhoveredEventHandler(Card card);
   [Signal] public delegate void CardPlacedEventHandler(Card card);
 
+  [Export] public Color TeamColor { get; set; }
+
   public override void _Ready() {
     UpdateCardGlowStates();
     ArrangeCards();
@@ -120,7 +122,7 @@ public partial class Hand : Control {
         PivotOffsetRatio = new Vector2(0.5f, 0.5f),
       };
 
-      var card = Card.From(cardDataRepo.Get(instance));
+      var card = Card.From(cardDataRepo.Get(instance), TeamColor);
       card.Glow = instance.CurrentCost <= PlayerAP;
 
       // position the node outside the visible viewport rect

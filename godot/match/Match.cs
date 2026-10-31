@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using global::Godot;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
@@ -21,16 +22,18 @@ public partial class Match :
   public record MatchSceneContext(
     Core.Match.Match Match,
     int PerspectivePlayerId,
+    IReadOnlyDictionary<Team, Color> TeamColors,
     PackedScene WallScene,
     ICardDataRepository CardDataRepository,
     IWorkDataRepository WorkRepository
-  ) : MatchContext(Match, PerspectivePlayerId) {
+  ) : MatchContext(Match, PerspectivePlayerId, TeamColors) {
     public MatchSceneContext(
       Core.Match.Match Match,
+      IReadOnlyDictionary<Team, Color> TeamColors,
       PackedScene WallScene,
       ICardDataRepository CardArtTextureRepository,
       IWorkDataRepository WorkRepository
-    ) : this(Match, Match.Teams[0].Players.First().Key, WallScene, CardArtTextureRepository, WorkRepository) { }
+    ) : this(Match, Match.Teams[0].Players.First().Key, TeamColors, WallScene, CardArtTextureRepository, WorkRepository) { }
   };
 
   private readonly CancellationTokenSource _cts = new();
@@ -114,7 +117,11 @@ public partial class Match :
     wall.SetSections(Context.Match.Wall);
     WallContainer.AddChild(wall);
 
-    var player = Context.Match.Players[Context.PerspectivePlayerId];
+    var player = Context.PerspectivePlayer;
+    var team = Context.Match.Teams.First(t => t.Players.Keys.Contains(Context.PerspectivePlayerId));
+    if (Context.TeamColors.TryGetValue(team, out var teamColor)) {
+      Hand.TeamColor = teamColor;
+    }
     Hand.PlayerAP = player.AP;
     Hand.SetCards(player.Hand);
   }

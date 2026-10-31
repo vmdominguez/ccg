@@ -20,6 +20,7 @@ public class TestMatch {
     var coreMatch = MatchDebug.CreateMatch(wallSizes: [new WallVector(2, 2), new WallVector(4, 2)]);
     var context = new Godot.Match.Match.MatchSceneContext(
       coreMatch,
+      TestContextContainer.TeamColors(coreMatch),
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
       repo,
       repo

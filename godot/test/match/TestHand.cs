@@ -22,6 +22,7 @@ public class TestHand {
     scene = runner.Scene();
     viewport = scene.GetViewport();
     hand = runner.FindChild("Hand") as Hand;
+    hand.TeamColor = Colors.Aquamarine;
     hand.EnableMouseInput = false;
 
     await scene.ToSignal(scene.GetTree(), SceneTree.SignalName.ProcessFrame);

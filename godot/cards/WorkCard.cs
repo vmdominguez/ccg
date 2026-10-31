@@ -14,7 +14,7 @@ public partial class WorkCard : Card {
     var scene = GD.Load<PackedScene>(_workCardScenePath);
     var card = scene.Instantiate<WorkCard>();
 
-    if (sizeBadgeBackgroundSprayColor.HasValue) {
+    if (sizeBadgeBackgroundSprayColor.HasValue && sizeBadgeBackgroundSprayColor.Value != default) {
       card.SizeBadge.Set("background_spray_color", sizeBadgeBackgroundSprayColor.Value);
     }
     card.CardData = cardData;

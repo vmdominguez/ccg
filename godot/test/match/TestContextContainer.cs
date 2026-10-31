@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Match.Walls;
 using vmd.ccg.Godot.Works;
@@ -15,7 +16,13 @@ public static partial class TestContextContainer {
   }
 
   public static Container<MatchContext> From(Core.Match.Match match)
-    => new(new MatchContext(match, match.Players.First().Key));
+    => new(new MatchContext(match, match.Players.First().Key, TeamColors(match)));
+
+  public static Dictionary<Team, Color> TeamColors(Core.Match.Match match)
+    => match.Teams.Index().ToDictionary(
+          pair => pair.Item,
+          pair => Color.FromHsv(pair.Index * 0.618034f % 1f, 0.6f, 0.9f, 0.8f)
+        );
 }
 
 public class TestWallSceneWorkArtTextureRepository : IWorkDataRepository {

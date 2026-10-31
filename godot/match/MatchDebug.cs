@@ -5,6 +5,7 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Serialization.Json;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -41,5 +42,14 @@ public static class MatchDebug {
     GD.Load<PackedScene>("res://match/walls/braga/braga.tscn");
 
   public static Match.MatchSceneContext DebugContext(Core.Match.Match match)
-    => new(match, LoadDebugWallScene(), repo, repo);
+    => new(
+        match,
+        match.Teams.ToDictionary(
+          team => team,
+          team => team.Name == "Team 1" ? Colors.DarkRed : Colors.SeaGreen
+        ),
+        LoadDebugWallScene(),
+        repo,
+        repo
+      );
 }
