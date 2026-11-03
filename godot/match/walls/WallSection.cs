@@ -188,6 +188,7 @@ public partial class WallSection : Control {
 
     var positionMetadata = _grid[position.X, position.Y];
     if (positionMetadata.HasValue) {
+      var prevFocusedWorkTextureRect = _focusedWorkTextureRect;
       RemoveWorkFocus(emit: false);
       _focusedWorkTextureRect = positionMetadata.Value.Item2;
 
@@ -208,6 +209,9 @@ public partial class WallSection : Control {
 
       if (_focusedWorkTextureRect.Work != default) {
         EmitSignal(SignalName.WorkFocused, WallSectionIndex, _focusedWorkTextureRect.Work, positionMetadata.Value.Item3);
+      }
+      else if (prevFocusedWorkTextureRect is not null) {
+        EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
       }
     }
     else {
