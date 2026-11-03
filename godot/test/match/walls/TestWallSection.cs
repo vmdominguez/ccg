@@ -141,6 +141,36 @@ public partial class TestWallSection {
   }
 
   [TestCase]
+  public async Task WorkTexture_WhenOversized_MatchesSnapshot() {
+    var cellSize = new Vector2(100, 100);
+    wall.Size = cellSize * wallSection.WallSectionSize;
+    viewport.Size = (Vector2I)wall.Size;
+    wallSection.WallSectionSize = new Vector2I(6, 2);
+    await wallSection.ToSignal(wallSection.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    var definition = new WorkCardDefinition(Guid.NewGuid(), "Oversized work texture", 1, new Core.WallVector(1, 1));
+    repo.SeedImageSize(definition, (Vector2I)(cellSize * new Vector2(1.5f, 1)));
+    var placement = new Core.Match.WorkPlacement(
+      match.CurrentTeam,
+      match.CurrentTeam.Players.Values.First(),
+      definition,
+      new Core.WallVector(0, 0)
+    );
+    wallSection.SetPlacements([placement]);
+    await wallSection.ToSignal(wallSection.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    var workTexture = wallSection.GetNode("Works").GetChild<WorkTextureRect>(0);
+    var placementRect = new Rect2(Vector2.Zero, cellSize);
+    AssertThat(workTexture.GetRect()).IsEqual(placementRect);
+    AssertThat(workTexture.Texture.GetSize()).IsEqual(new Vector2I(150, 100));
+
+    await TestSnapshots.VerifyViewport(
+      viewport,
+      "match/walls",
+      $"{nameof(TestWallSection)}.{nameof(WorkTexture_WhenOversized_MatchesSnapshot)}");
+  }
+
+  [TestCase]
   public async Task Overlay_MatchesSnapshot() {
     // enlarge the wall section so the placements are distinguishable in the snapshots
     var cellSize = new Vector2(100, 100);

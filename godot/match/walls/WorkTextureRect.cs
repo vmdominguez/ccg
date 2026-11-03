@@ -53,11 +53,26 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
+  private GridContainer Values => this.EnsureControlNode<GridContainer>("Values", n => n.Visible = false);
+  public void ShowValues() => Values.Visible = true;
+  public void HideValues() => Values.Visible = false;
+
+  public const float ValueBadgeAspectRatio = 37f / 40f;
+  public const float ValueBadgeHeightRatio = 3f / 5f;
+
   public override void _Ready() {
-    StretchMode = StretchModeEnum.KeepAspectCentered;
+    StretchMode = StretchModeEnum.KeepAspectCovered;
 
     UpdateWorkVisuals();
     UpdateProgress();
+  }
+
+  public override void _Notification(int what) {
+    switch ((long)what) {
+      case NotificationResized:
+        ResizeValues();
+        break;
+    }
   }
 
   private void UpdateWorkVisuals() {
@@ -74,8 +89,59 @@ public partial class WorkTextureRect : TextureRect {
     var workData = repo.Get(Definition.Id);
     Work = workData.Work;
     Texture = workData.Art;
-    var textureSize = Texture.GetSize();
-    ExpandMode = textureSize.X > textureSize.Y ? ExpandModeEnum.FitWidthProportional : ExpandModeEnum.FitHeightProportional;
+    ExpandMode = ExpandModeEnum.IgnoreSize;
+
+
+    /* (re)create badges representing the work's values */
+
+    foreach (var child in Values.GetChildren()) {
+      child.Free();
+    }
+    Values.Columns = Definition.Size.X;
+
+    var (cellSize, badgeSize) = ValuesSizes();
+
+    for (int y = 0; y < Definition.Size.Y; y++) {
+      for (int x = 0; x < Definition.Size.X; x++) {
+        var cell = new CenterContainer() {
+          Owner = null,
+          CustomMinimumSize = cellSize,
+          MouseFilter = MouseFilterEnum.Ignore,
+        };
+
+        var @value = Definition[new Core.WallVector(x, y)];
+        var badgeScene = GD.Load<PackedScene>("res://match/walls/work_value_badge.tscn");
+        var badge = badgeScene.Instantiate<Control>();
+        badge.Set("value", @value);
+        badge.CustomMinimumSize = badgeSize;
+
+        cell.AddChild(badge);
+        Values.AddChild(cell);
+      }
+    }
+  }
+
+  private (Vector2, Vector2) ValuesSizes() {
+    var cellSize = Size / Definition.Size.ToGodot();
+    var badgeHeight = cellSize.Y * ValueBadgeHeightRatio;
+    var badgeWidth = badgeHeight * ValueBadgeAspectRatio;
+    var badgeSize = new Vector2(badgeWidth, badgeHeight);
+
+    return (cellSize, badgeSize);
+  }
+
+  private void ResizeValues() {
+    if (Definition is null) {
+      return;
+    }
+
+    var (cellSize, badgeSize) = ValuesSizes();
+    foreach (var cell in Values.GetChildren().OfType<Control>()) {
+      cell.CustomMinimumSize = cellSize;
+      foreach (var badge in cell.GetChildren().OfType<Control>()) {
+        badge.CustomMinimumSize = badgeSize;
+      }
+    }
   }
 
   private void UpdateProgress(float? prevProgress = null) {

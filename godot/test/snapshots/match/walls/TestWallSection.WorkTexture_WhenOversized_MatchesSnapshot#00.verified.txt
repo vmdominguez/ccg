@@ -1,0 +1,7 @@
+﻿{
+  Width: 600,
+  Height: 200,
+  HorizontalResolution: 96.0,
+  VerticalResolution: 96.0,
+  ResolutionUnits: PixelsPerInch
+}

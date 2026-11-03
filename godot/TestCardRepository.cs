@@ -80,9 +80,21 @@ public partial class TestCardRepository(
     return GetNextTestCardDataInternal(_cardData, cardIndex, cardApCost);
   }
 
+  public CardDefinition SeedNextTestCardDefinition(int cardIndex) {
+    var cardData = GetNextTestCardData(cardIndex);
+    var def = GetTestCardDefinition(cardData);
+    cards[def.Id] = new TestCard(cardIndex, def, cardData);
+    return def;
+  }
+
   private static CardData GetNextTestCardDataInternal(IReadOnlyList<CardData> testCards, int cardIndex, int? currentCost = null) {
     if (cardIndex < testCards.Count) {
-      return testCards[cardIndex];
+      var testCard = testCards[cardIndex];
+      if (currentCost is not null) {
+        testCard = testCard.Duplicate() as CardData;
+        testCard.CurrentCost = currentCost.Value;
+      }
+      return testCard;
     }
     else {
       return new CardData {

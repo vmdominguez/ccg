@@ -40,7 +40,7 @@ public partial class WallSection : Control {
   public Vector2 CellSize => Size / WallSectionSize;
 
   private readonly List<(WorkPlacement, WorkTextureRect)> _placements = [];
-  private (WorkPlacement, WorkTextureRect, Rect2)?[,] _grid;
+  private (WorkPlacement, WorkTextureRect)?[,] _grid;
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
   private WallSectionTargetRect TargetRect => this.EnsureControlNode(
     name: "TargetRect",
@@ -115,7 +115,7 @@ public partial class WallSection : Control {
     }
 
     _placements.Clear();
-    _grid = new (WorkPlacement, WorkTextureRect, Rect2)?[WallSectionSize.X, WallSectionSize.Y];
+    _grid = new (WorkPlacement, WorkTextureRect)?[WallSectionSize.X, WallSectionSize.Y];
   }
 
   public void SetPlacements(IEnumerable<WorkPlacement> placements) {
@@ -140,7 +140,7 @@ public partial class WallSection : Control {
 
 
     /* Update our grid, which maps WallPosition to the work placed there, if any. */
-    var metadata = (placement, workTextureRect, placementRect);
+    var metadata = (placement, workTextureRect);
     var placementFinalPosition = placement.Position + placement.Work.Size;
     // we're placing a work between placement.Position and placementFinalPosition
     for (int x = placement.Position.X; x < placementFinalPosition.X; x++) {
@@ -160,8 +160,10 @@ public partial class WallSection : Control {
 
   private void LayoutWorks() {
     foreach (var (placement, workTextureRect) in _placements) {
-      workTextureRect.Position = CellSize * placement.Position.ToGodot();
-      workTextureRect.Size = CellSize * workTextureRect.Definition.Size.ToGodot();
+      var placementRect = GetPlacementRect(placement);
+
+      workTextureRect.Position = placementRect.Position;
+      workTextureRect.Size = placementRect.Size;
     }
   }
 
@@ -185,12 +187,16 @@ public partial class WallSection : Control {
   public void FocusPosition(WallVector position) => OnPositionFocused(position);
   private void OnPositionFocused(WallVector position) {
     Overlay.Visible = true;
+    foreach (var workTexture in Works.GetChildren().OfType<WorkTextureRect>()) {
+      workTexture.ShowValues();
+    }
 
     var positionMetadata = _grid[position.X, position.Y];
     if (positionMetadata.HasValue) {
       var prevFocusedWorkTextureRect = _focusedWorkTextureRect;
       RemoveWorkFocus(emit: false);
       _focusedWorkTextureRect = positionMetadata.Value.Item2;
+      _focusedWorkTextureRect.HideValues();
 
       // determine which of the work's cells are currently visible
       List<WallVector> visibleCells = [];
@@ -208,7 +214,7 @@ public partial class WallSection : Control {
       Works.MoveChild(_focusedWorkTextureRect, _placements.Count - 1);
 
       if (_focusedWorkTextureRect.Work != default) {
-        EmitSignal(SignalName.WorkFocused, WallSectionIndex, _focusedWorkTextureRect.Work, positionMetadata.Value.Item3);
+        EmitSignal(SignalName.WorkFocused, WallSectionIndex, _focusedWorkTextureRect.Work, GetPlacementRect(placement));
       }
       else if (prevFocusedWorkTextureRect is not null) {
         EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
@@ -221,10 +227,15 @@ public partial class WallSection : Control {
   }
   // translate the local position to the corresponding wall vector
   private void OnPositionFocused(Vector2 position) => OnPositionFocused((position / CellSize).ToWallVectorFloor());
+  public void ShowFocusedWorkValues() => _focusedWorkTextureRect?.ShowValues();
+  public void HideFocusedWorkValues() => _focusedWorkTextureRect?.HideValues();
 
   public void RemoveFocus() {
     Overlay.Visible = false;
     Overlay.ClearHighlightedCells();
+    foreach (var workTexture in Works.GetChildren().OfType<WorkTextureRect>()) {
+      workTexture.HideValues();
+    }
 
     RemoveWorkFocus();
   }

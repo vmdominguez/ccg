@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dsdvwytl3fylo"]
+
+[ext_resource type="PackedScene" uid="uid://cqmi8nny4rf4x" path="res://badge.tscn" id="1_pm323"]
+[ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="2_t7k22"]
+[ext_resource type="Texture2D" uid="uid://ej8tdsanrmwi" path="res://art/icons/icon-impact.svg" id="3_bntii"]
+[ext_resource type="Shader" uid="uid://c42rggqmrgrmk" path="res://shaders/drop_shadow.gdshader" id="4_t48ag"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7b7eq"]
+shader = ExtResource("4_t48ag")
+shader_parameter/shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+shader_parameter/shadow_offset = Vector2(0, 0)
+shader_parameter/shadow_softness = 10.0
+
+[node name="WorkValueBadge" unique_id=1990055612 instance=ExtResource("1_pm323")]
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 40.0
+offset_bottom = 45.0
+grow_horizontal = 1
+grow_vertical = 1
+mouse_filter = 2
+background_spray_texture = ExtResource("2_t7k22")
+icon_texture = ExtResource("3_bntii")
+icon_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+icon_drop_shadow = true
+icon_drop_shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+font_size = 36
+
+[node name="BackgroundSpray" parent="." index="0" unique_id=223251003]
+mouse_filter = 2
+texture = ExtResource("2_t7k22")
+
+[node name="MarginContainer" parent="." index="1" unique_id=2045347606]
+mouse_filter = 2
+
+[node name="Icon" parent="MarginContainer" index="0" unique_id=1282573235]
+self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
+material = SubResource("ShaderMaterial_7b7eq")
+mouse_filter = 2
+texture = ExtResource("3_bntii")
+
+[node name="Value" parent="." index="2" unique_id=2005174419]
+theme_override_font_sizes/font_size = 36
