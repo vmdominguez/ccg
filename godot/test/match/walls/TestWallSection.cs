@@ -199,8 +199,14 @@ public partial class TestWallSection {
       ("B", new(2, 2), new(2, 1)),
       ("C", new(4, 1), new(1, 2)),
       ("D", new(1, 2), new(6, 0)),
-    }.Select(p => {
-      var definition = new WorkCardDefinition(Guid.NewGuid(), $"Work {p.Name}", 1, p.Size);
+    }.Select((p, i) => {
+      var values = new int[p.Size.X, p.Size.Y];
+      for (var x = 0; x < p.Size.X; x++) {
+        for (var y = 0; y < p.Size.Y; y++) {
+          values[x, y] = i + 1;
+        }
+      }
+      var definition = new WorkCardDefinition(Guid.NewGuid(), $"Work {p.Name}", 1, p.Size, values);
       repo.SeedImageSize(definition, (Vector2I)(cellSize * p.Size.ToGodot()));
       return new Core.Match.WorkPlacement(
         match.CurrentTeam,
@@ -226,6 +232,15 @@ public partial class TestWallSection {
     // A is brought to the front, but only its uncovered cells are highlighted
     wallSection.FocusPosition(new Core.WallVector(0, 0));
     await Verify("partially_covered_work_a");
+
+    // A's values are shown
+    wallSection.ShowFocusedWorkValues();
+    wallSection.FocusPosition(new Core.WallVector(0, 0));
+    await Verify("partially_covered_work_a_values_shown");
+
+    // A's values are hidden
+    wallSection.HideFocusedWorkValues();
+    await Verify("partially_covered_work_a_values_hidden");
 
     // B is brought to the front and A returns to its original order
     wallSection.FocusPosition(new Core.WallVector(3, 1));

@@ -122,5 +122,11 @@ public class TestMatch {
       _match.GetViewport(),
       "match",
       $"{nameof(TestMatch)}.{nameof(FocusingWallSectionPositions_MatchesSnapshot)}.1_1-0");
+
+    _match.Wall.ShowFocusedWorkValues();
+    await TestSnapshots.VerifyViewport(
+      _match.GetViewport(),
+      "match",
+      $"{nameof(TestMatch)}.{nameof(FocusingWallSectionPositions_MatchesSnapshot)}.1_1-0.focused");
   }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using vmd.ccg.Godot.Works;
 
@@ -55,6 +56,20 @@ public partial class Wall : Node2D {
   }
 
   public WallSection this[int i] => GetNode(SectionAnchors[i]).GetChild<WallSection>(0);
+  public IEnumerable<WallSection> Sections => SectionAnchors.Select(a => GetNode(a).GetChild<WallSection>(0));
+
+  public void ShowFocusedWorkValues() {
+    foreach (var wallSection in Sections) {
+      wallSection.ShowFocusedWorkValues();
+    }
+  }
+
+
+  public void HideFocusedWorkValues() {
+    foreach (var wallSection in Sections) {
+      wallSection.HideFocusedWorkValues();
+    }
+  }
 
   private void OnWallSectionWorkFocused(int sectionIndex, Work work, Rect2 placementRect)
     => EmitSignal(SignalName.WorkFocused, sectionIndex, work, placementRect);

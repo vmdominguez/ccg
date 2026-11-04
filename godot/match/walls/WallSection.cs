@@ -196,7 +196,9 @@ public partial class WallSection : Control {
       var prevFocusedWorkTextureRect = _focusedWorkTextureRect;
       RemoveWorkFocus(emit: false);
       _focusedWorkTextureRect = positionMetadata.Value.Item2;
-      _focusedWorkTextureRect.HideValues();
+      if (!_showFocusedWorkValues) {
+        _focusedWorkTextureRect.HideValues();
+      }
 
       // determine which of the work's cells are currently visible
       List<WallVector> visibleCells = [];
@@ -227,8 +229,16 @@ public partial class WallSection : Control {
   }
   // translate the local position to the corresponding wall vector
   private void OnPositionFocused(Vector2 position) => OnPositionFocused((position / CellSize).ToWallVectorFloor());
-  public void ShowFocusedWorkValues() => _focusedWorkTextureRect?.ShowValues();
-  public void HideFocusedWorkValues() => _focusedWorkTextureRect?.HideValues();
+
+  private bool _showFocusedWorkValues = false;
+  public void ShowFocusedWorkValues() {
+    _focusedWorkTextureRect?.ShowValues();
+    _showFocusedWorkValues = true;
+  }
+  public void HideFocusedWorkValues() {
+    _showFocusedWorkValues = false;
+    _focusedWorkTextureRect?.HideValues();
+  }
 
   public void RemoveFocus() {
     Overlay.Visible = false;
