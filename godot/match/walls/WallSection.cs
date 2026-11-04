@@ -134,6 +134,9 @@ public partial class WallSection : Control {
       Position = placementRect.Position,
       Size = placementRect.Size,
     };
+    if (GetTeamColor(placement) is { } teamColor) {
+      workTextureRect.TeamColor = teamColor;
+    }
     Works.AddChild(workTextureRect);
 
     _placements.Add(new(placement, workTextureRect));
@@ -164,11 +167,24 @@ public partial class WallSection : Control {
 
       workTextureRect.Position = placementRect.Position;
       workTextureRect.Size = placementRect.Size;
+
+      if (GetTeamColor(placement) is { } teamColor) {
+        workTextureRect.TeamColor = teamColor;
+      }
     }
   }
 
   private Rect2 GetPlacementRect(WorkPlacement placement)
     => new(CellSize * placement.Position.ToGodot(), CellSize * placement.Work.Size.ToGodot());
+
+  private Color? GetTeamColor(WorkPlacement placement) {
+    var matchContext = this.GetContext<MatchContext>();
+    if (matchContext is not null && matchContext.TeamColors.TryGetValue(placement.Team, out var color)) {
+      return color;
+    }
+
+    return null;
+  }
 
   public override void _Notification(int what) {
     switch ((long)what) {

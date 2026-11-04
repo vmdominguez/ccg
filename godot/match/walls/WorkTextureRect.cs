@@ -30,6 +30,21 @@ public partial class WorkTextureRect : TextureRect {
   });
 
   [ExportCategory("Placement")]
+  [Export]
+  public Color TeamColor {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        foreach (var cell in Values.GetChildren().OfType<Control>()) {
+          foreach (var badge in cell.GetChildren().OfType<Control>()) {
+            badge.Set("background_spray_color", TeamColor);
+          }
+        }
+      }
+    }
+  } = Colors.Black;
+
   [Export(PropertyHint.Range, "0,1,0.01")]
   public float Progress {
     get;
@@ -100,6 +115,7 @@ public partial class WorkTextureRect : TextureRect {
     Values.Columns = Definition.Size.X;
 
     var (cellSize, badgeSize) = ValuesSizes();
+    var matchContext = this.GetContext<MatchContext>();
 
     for (int y = 0; y < Definition.Size.Y; y++) {
       for (int x = 0; x < Definition.Size.X; x++) {
@@ -113,6 +129,7 @@ public partial class WorkTextureRect : TextureRect {
         var badgeScene = GD.Load<PackedScene>("res://match/walls/work_value_badge.tscn");
         var badge = badgeScene.Instantiate<Control>();
         badge.Set("value", @value);
+        badge.Set("background_spray_color", TeamColor);
         badge.CustomMinimumSize = badgeSize;
 
         cell.AddChild(badge);

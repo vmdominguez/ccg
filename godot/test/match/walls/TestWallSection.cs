@@ -208,9 +208,10 @@ public partial class TestWallSection {
       }
       var definition = new WorkCardDefinition(Guid.NewGuid(), $"Work {p.Name}", 1, p.Size, values);
       repo.SeedImageSize(definition, (Vector2I)(cellSize * p.Size.ToGodot()));
+      var team = match.Teams[i % match.Teams.Count];
       return new Core.Match.WorkPlacement(
-        match.CurrentTeam,
-        match.CurrentTeam.Players.Values.First(),
+        team,
+        team.Players.Values.First(),
         definition,
         p.Position
       );
