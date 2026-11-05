@@ -13,38 +13,43 @@ public class WallSection(WallVector size) {
   public bool CanPlace(WorkCardDefinition work, WallVector position)
     => (position + work.Size) <= Size;
 
+  public int CoveredValues(Team team, WorkCardDefinition work, WallVector position) {
+    int coveredValues = 0;
+
+    for (var x = 0; x < work.Size.X; x++) {
+      for (var y = 0; y < work.Size.Y; y++) {
+        var placementLocalPosition = new WallVector(x, y);
+        var wallPosition = position + placementLocalPosition;
+        var existingPlacement = _placements[wallPosition.X, wallPosition.Y];
+        if (existingPlacement is not null && existingPlacement.Team != team) {
+          var existingPlacementLocalPosition = wallPosition - existingPlacement.Position;
+          coveredValues += existingPlacement.Work[existingPlacementLocalPosition];
+        }
+      }
+    }
+
+    return coveredValues;
+  }
+
   /// <summary>
   /// Places the work on the wall.
   /// </summary>
   /// <param name="placement"></param>
-  /// <returns>
-  /// A <see cref="HashSet" /> that indicates which <see cref="WorkPlacement"/>s were completely hidden by
-  /// <paramref name="placement"/>, if any.
-  /// </returns>
   /// <exception cref="InvalidOperationException"></exception>
-  internal HashSet<WorkPlacement> Place(WorkPlacement placement) {
+  internal void Place(WorkPlacement placement) {
     if (!CanPlace(placement.Work, placement.Position)) {
       throw new InvalidOperationException($"Cannot place work of size {placement.Work.Size} at {placement.Position}");
     }
 
-    HashSet<WorkPlacement> coveredPlacements = [];
     for (var x = 0; x < placement.Work.Size.X; x++) {
       for (var y = 0; y < placement.Work.Size.Y; y++) {
         var placementLocalPosition = new WallVector(x, y);
         var wallPosition = placement.Position + placementLocalPosition;
-        // subtract points for works that are being painted over
-        var existingPlacement = _placements[wallPosition.X, wallPosition.Y];
-        if (existingPlacement is not null) {
-          coveredPlacements.Add(existingPlacement);
-        }
-
         _placements[wallPosition.X, wallPosition.Y] = placement;
       }
     }
 
     _works.Add(placement);
-
-    return [.. coveredPlacements.Where(p => GetVisiblePositions(p).Count == 0)];
   }
 
   internal HashSet<WallVector> GetVisiblePositions(WorkPlacement placement) {

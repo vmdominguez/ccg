@@ -45,6 +45,22 @@ public record WorkCardDefinition : CardDefinition {
     }
   }
 
+  // play cost for a work card is the values of works at all positions this work would cover that do _not_ belong
+  // to the player's team
+  public override int PlayCost(IReadOnlyMatch match, Player player, IPlayCardArgs? args = null) {
+    if (args is not PlayWorkCardArgs playWorkCardArgs) {
+      var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
+      throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(PlayCost)} called with incompatible {argsMsg}");
+    }
+    if (playWorkCardArgs.WallSectionIndex >= match.Wall.Count) {
+      throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
+    }
+    var team = match.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
+      ?? throw new InvalidOperationException($"Match doesn't have a team with {player.Name} (id {player.Id})");
+
+    return match.Wall[playWorkCardArgs.WallSectionIndex].CoveredValues(team, this, playWorkCardArgs.Position);
+  }
+
   internal override void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null) {
     if (args is not PlayWorkCardArgs playWorkCardArgs) {
       var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
@@ -53,8 +69,10 @@ public record WorkCardDefinition : CardDefinition {
     if (playWorkCardArgs.WallSectionIndex >= context.Match.Wall.Count) {
       throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
     }
+    var team = context.Match.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
+      ?? throw new InvalidOperationException($"Match doesn't have a team with {player.Name} (id {player.Id})");
 
-    var placement = new WorkPlacement(context.Match.CurrentTeam, player, this, playWorkCardArgs.Position);
+    var placement = new WorkPlacement(team, player, this, playWorkCardArgs.Position);
     context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
     context.Match.AddTrigger(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
 

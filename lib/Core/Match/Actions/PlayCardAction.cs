@@ -12,15 +12,21 @@ internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs
       throw new InvalidOperationException($"{player.Name} does not have a card in their hand at index {CardIndex}");
     }
     var card = player.Hand[CardIndex];
-    if (card.CurrentCost > player.AP) {
-      throw new InvalidOperationException($"{player.Name} does not have enough AP to play {card.Definition.Name} (current cost {card.CurrentCost})");
+    var playCost = card.Definition.PlayCost(context.Match, player, Args);
+    var effectiveCost = card.CurrentCost + playCost;
+    if (effectiveCost > player.AP) {
+      var playCostMsg = "";
+      if (playCost != 0) {
+        playCostMsg = $", play cost {((playCost > 0) ? "+" : "")}{playCost}";
+      }
+      throw new InvalidOperationException($"{player.Name} does not have enough AP to play {card.Definition.Name} (current cost {card.CurrentCost}){playCostMsg}");
     }
 
     if (!player.Remove(card)) {
       throw new Exception($"Could not remove {card.Definition.Name} from {player.Name}'s hand");
     }
-    context.EnqueueAction(new SetPlayerAPAction(player, player.AP - card.CurrentCost));
-    context.PublishEvent(new CardPlayedEvent(player, card, CardIndex, card.CurrentCost));
+    context.EnqueueAction(new SetPlayerAPAction(player, player.AP - effectiveCost));
+    context.PublishEvent(new CardPlayedEvent(player, card, CardIndex, effectiveCost));
 
     card.Definition.Play(context, player, Args);
   }
