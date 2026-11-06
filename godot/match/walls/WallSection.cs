@@ -38,6 +38,7 @@ public partial class WallSection : Control {
   [Export] public bool EnableMouseInput { get; set; } = true;
 
   public Vector2 CellSize => Size / WallSectionSize;
+  public WallVector WallVectorFromLocalPosition(Vector2 position) => (position / CellSize).ToWallVectorFloor();
 
   private readonly List<(WorkPlacement, WorkTextureRect)> _placements = [];
   private (WorkPlacement, WorkTextureRect)?[,] _grid;
@@ -244,7 +245,7 @@ public partial class WallSection : Control {
     }
   }
   // translate the local position to the corresponding wall vector
-  private void OnPositionFocused(Vector2 position) => OnPositionFocused((position / CellSize).ToWallVectorFloor());
+  private void OnPositionFocused(Vector2 position) => OnPositionFocused(WallVectorFromLocalPosition(position));
 
   private bool _showFocusedWorkValues = false;
   public void ShowFocusedWorkValues() {

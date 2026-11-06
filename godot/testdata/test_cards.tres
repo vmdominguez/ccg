@@ -36,6 +36,7 @@ Work = SubResource("Resource_ofx4l")
 Name = "San Antonio no Bushi"
 Art = ExtResource("1_xg5q6")
 CurrentCost = 1
+BaseCost = 1
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
 [sub_resource type="Resource" id="Resource_t24ol"]
@@ -44,6 +45,7 @@ Size = Vector2i(2, 2)
 Name = "iFlowers"
 Art = ExtResource("3_25ye6")
 CurrentCost = 2
+BaseCost = 2
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
 [sub_resource type="Resource" id="Resource_86iw5"]
@@ -51,6 +53,7 @@ script = ExtResource("6_8ub0v")
 Name = "Props"
 Art = ExtResource("5_iqk3c")
 CurrentCost = 1
+BaseCost = 1
 Description = "Add 1 to your team's score."
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
@@ -60,6 +63,7 @@ Size = Vector2i(2, 2)
 Name = "This card has a really long name"
 Art = ExtResource("4_ny608")
 CurrentCost = 99
+BaseCost = 1
 metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
 
 [resource]

@@ -5,13 +5,8 @@
 [ext_resource type="Script" uid="uid://cr858k16p0x8w" path="res://cards/WorkCard.cs" id="2_5ulrk"]
 [ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_7ik3r"]
 [ext_resource type="Script" uid="uid://0m4pwp1ibvke" path="res://cards/CardRenderer.cs" id="3_5ulrk"]
+[ext_resource type="Resource" uid="uid://cqfamaq6qvyqk" path="res://cards/cost_badge_binding.tres" id="3_e5ldf"]
 [ext_resource type="Texture2D" uid="uid://ej8tdsanrmwi" path="res://art/icons/icon-impact.svg" id="3_kdb76"]
-
-[sub_resource type="Resource" id="Resource_hel13"]
-script = ExtResource("2_7ik3r")
-Badge = NodePath("CostBadge")
-CardDataProperty = "CurrentCost"
-metadata/_custom_type_script = "uid://cajd6pu6in5a7"
 
 [sub_resource type="Resource" id="Resource_auvip"]
 script = ExtResource("2_7ik3r")
@@ -22,10 +17,10 @@ metadata/_custom_type_script = "uid://cajd6pu6in5a7"
 [sub_resource type="Resource" id="Resource_nwj5s"]
 script = ExtResource("3_5ulrk")
 Face = NodePath("CardFacePanel/CardFace")
-BadgeBindings = [SubResource("Resource_hel13"), SubResource("Resource_auvip")]
+BadgeBindings = [ExtResource("3_e5ldf"), SubResource("Resource_auvip")]
 metadata/_custom_type_script = "uid://0m4pwp1ibvke"
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e5ldf"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ui1v6"]
 resource_local_to_scene = true
 draw_center = false
 corner_radius_top_left = 10
@@ -39,7 +34,7 @@ script = ExtResource("2_5ulrk")
 CardRenderer = SubResource("Resource_nwj5s")
 
 [node name="GlowPanel" parent="." index="0" unique_id=172763375]
-theme_override_styles/panel = SubResource("StyleBoxFlat_e5ldf")
+theme_override_styles/panel = SubResource("StyleBoxFlat_ui1v6")
 
 [node name="SizeBadge" parent="." index="3" unique_id=2016226393 instance=ExtResource("2_3dgrc")]
 layout_mode = 1

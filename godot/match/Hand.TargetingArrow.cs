@@ -100,9 +100,6 @@ public partial class Hand {
       if (atPosition.HasValue) {
         _endPoint = atPosition.Value;
       }
-      else {
-        _endPoint = GetLocalMousePosition();
-      }
       _isValidTarget = isValid;
       QueueRedraw();
     }

@@ -10,28 +10,34 @@ public partial class Card : Control {
   [Signal] public delegate void HoveredEventHandler(Card card);
   [Signal] public delegate void UnhoveredEventHandler(Card card);
   [Signal] public delegate void DragStartedEventHandler(Card card);
+  [Signal] public delegate void CurrentCostChangedEventHandler();
 
   private CardHitbox Hitbox => GetNode<CardHitbox>("Hitbox");
 
-  private CardData _cardData;
   [Export]
   public CardData CardData {
-    get => _cardData;
+    get;
     set {
-      _cardData = value;
-      CardRenderer?.UpdateCardControls(this, value);
+      field?.Changed -= UpdateCardControls;
+      field?.CurrentCostChanged -= OnCardDataCurrentCostChanged;
+
+      field = value;
+      UpdateCardControls();
+
+      value?.Changed += UpdateCardControls;
+      value?.CurrentCostChanged += OnCardDataCurrentCostChanged;
     }
   }
   public bool RequiresTarget => CardData is WorkCardData;
-  private CardRenderer _cardRenderer;
   [Export]
   public CardRenderer CardRenderer {
-    get => _cardRenderer;
+    get;
     set {
-      _cardRenderer = value;
-      value?.UpdateCardControls(this, CardData);
+      field = value;
+      UpdateCardControls();
     }
   }
+  private void UpdateCardControls() => CardRenderer?.UpdateCardControls(this, CardData);
   public int HandIndex {
     get {
       var current = GetParent();
@@ -71,9 +77,11 @@ public partial class Card : Control {
   }
 
   public override void _Ready() {
-    CardRenderer?.UpdateCardControls(this, CardData);
+    UpdateCardControls();
     UpdateGlowEffect();
   }
+
+  private void OnCardDataCurrentCostChanged() => EmitSignal(SignalName.CurrentCostChanged);
 
   private void OnHitboxMouseEntered() {
     EmitSignal(SignalName.Hovered, this);

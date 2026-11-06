@@ -55,6 +55,12 @@ var vector_character_spacing := -1
 		value = val
 		if is_node_ready():
 			_update_value_label()
+
+@export var value_color: Color = Color.WHITE:
+	set(value):
+		value_color = value
+		if is_node_ready():
+			_update_value_label()
 		
 @export_category("Appearance")
 
@@ -88,6 +94,8 @@ func _update_value_label() -> void:
 		_:
 			valStr = str(value)
 	value_label.text = valStr
+	
+	value_label.add_theme_color_override("font_color", value_color)
 	
 	
 func _update_margin() -> void:

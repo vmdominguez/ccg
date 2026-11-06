@@ -37,6 +37,7 @@ theme_override_constants/margin_bottom = 100
 layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("2_45syu")
+TeamColor = Color(0.54509807, 0, 0, 1)
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
 [node name="CenterContainer" type="CenterContainer" parent="UILayer/UI" unique_id=161365437]
@@ -60,6 +61,8 @@ script = ExtResource("5_k8j4r")
 
 [connection signal="MatchStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_match_started"]
 [connection signal="TurnStarted" from="." to="UILayer/UI/CenterContainer/CenterMessage" method="_on_turn_started"]
+[connection signal="CardDragStopped" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardDragStopped"]
 [connection signal="CardHovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardHovered"]
 [connection signal="CardPlaced" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardPlaced"]
+[connection signal="CardTargetAcquired" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardTargetAcquired"]
 [connection signal="CardUnhovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardUnhovered"]

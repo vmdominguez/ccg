@@ -23,6 +23,8 @@ public partial class Hand : Control {
   [Signal] public delegate void CardsAddedEventHandler(Card[] cards);
   [Signal] public delegate void CardsArrangedEventHandler();
   [Signal] public delegate void CardHoveredEventHandler(Card card);
+  [Signal] public delegate void CardTargetAcquiredEventHandler(Card card, Vector2 targetGlobalPosition);
+  [Signal] public delegate void CardDragStoppedEventHandler(Card card);
   [Signal] public delegate void CardUnhoveredEventHandler(Card card);
   [Signal] public delegate void CardPlacedEventHandler(Card card);
 
@@ -83,6 +85,7 @@ public partial class Hand : Control {
     var slot = GetCardSlots().ElementAt(index);
     var card = slot.GetChild<Card>(0);
     OnCardUnhovered(card);
+    card.CurrentCostChanged -= UpdateCardGlowStates;
     card.Reparent(newParent, keepGlobalTransform: true);
     slot.Free();
     ArrangeCardsAnimated();
@@ -97,7 +100,8 @@ public partial class Hand : Control {
       return;
     }
 
-    foreach (var child in Cards.GetChildren()) {
+    foreach (var child in Cards.GetChildren().OfType<Card>()) {
+      child.CurrentCostChanged -= UpdateCardGlowStates;
       child.Free();
     }
   }
@@ -124,6 +128,7 @@ public partial class Hand : Control {
 
       var card = Card.From(cardDataRepo.Get(instance), TeamColor);
       card.Glow = instance.CurrentCost <= PlayerAP;
+      card.CurrentCostChanged += UpdateCardGlowStates;
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
@@ -354,7 +359,9 @@ public partial class Hand : Control {
 
 
     _hoveredCard = null;
-    EmitSignal(SignalName.CardUnhovered, card);
+    if (card is not null) {
+      EmitSignal(SignalName.CardUnhovered, card);
+    }
     ArrangeCardsAnimated();
   }
 
@@ -382,6 +389,7 @@ public partial class Hand : Control {
 
     if (_draggedCard.RequiresTarget) {
       Arrow.UpdateTarget(position);
+      EmitSignal(SignalName.CardTargetAcquired, _draggedCard, GlobalPosition + position);
     }
     else {
       _draggedCard.Position = position;
@@ -397,6 +405,7 @@ public partial class Hand : Control {
       GD.PushWarning($"{nameof(StopDraggingCard)} called but {nameof(_draggedCard)} is null");
       return;
     }
+    EmitSignal(SignalName.CardDragStopped, _draggedCard);
 
     if (_draggedCard.RequiresTarget || DraggedCardIsInCancelZone()) {
       if (_draggedCard.RequiresTarget) {
@@ -520,6 +529,7 @@ public partial class Hand : Control {
           }
 
           Arrow.UpdateTarget(canDrop);
+          SetDragPosition(GetLocalMousePosition());
         }
       }
       else if (!_draggedCardIsPlaced) {

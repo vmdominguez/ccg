@@ -45,5 +45,29 @@ public class TestCard {
       $"{nameof(TestCard)}.{nameof(WhenRendered_MatchesSnapshot)}.{Path.GetFileNameWithoutExtension(snakeCaseName)}");
   }
 
+  [TestCase]
+  public static void Costs_AffectBadgeValue() {
+    var cardData = new CardData {
+      Name = "some card",
+      Art = TestCardRepository.GetRandomCardArt(),
+      BaseCost = 1,
+      CurrentCost = 2,
+    };
+    var card = Card.From(cardData);
+    AddNode(card);
+
+    var badge = card.GetNode("CostBadge");
+    AssertInt(badge.Get("value").AsInt32()).IsEqual(2);
+    var positiveDiffColor = badge.Get("value_color");
+    AssertObject(positiveDiffColor).IsNotEqual(Colors.White);
+
+    cardData.CurrentCost = 0;
+
+    AssertInt(badge.Get("value").AsInt32()).IsEqual(0);
+    var negativeDiffColor = badge.Get("value_color");
+    AssertObject(negativeDiffColor).IsNotEqual(Colors.White);
+    AssertObject(negativeDiffColor).IsNotEqual(positiveDiffColor);
+  }
+
   public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p });
 }

@@ -2,21 +2,15 @@
 
 [ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card.cs" id="1_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
-[ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_v1b4m"]
+[ext_resource type="Resource" uid="uid://cqfamaq6qvyqk" path="res://cards/cost_badge_binding.tres" id="2_nwj5s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
 [ext_resource type="Script" uid="uid://0m4pwp1ibvke" path="res://cards/CardRenderer.cs" id="3_pawsq"]
 [ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
 
-[sub_resource type="Resource" id="Resource_4ra8q"]
-script = ExtResource("2_v1b4m")
-Badge = NodePath("CostBadge")
-CardDataProperty = "CurrentCost"
-metadata/_custom_type_script = "uid://cajd6pu6in5a7"
-
 [sub_resource type="Resource" id="Resource_mihup"]
 script = ExtResource("3_pawsq")
 Face = NodePath("CardFacePanel/CardFace")
-BadgeBindings = [SubResource("Resource_4ra8q")]
+BadgeBindings = [ExtResource("2_nwj5s")]
 metadata/_custom_type_script = "uid://0m4pwp1ibvke"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7te8"]
@@ -85,7 +79,7 @@ offset_right = 35.5
 offset_bottom = 38.0
 mouse_filter = 2
 
-[node name="Hitbox" type="Control" parent="."]
+[node name="Hitbox" type="Control" parent="." unique_id=1060053208]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

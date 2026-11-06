@@ -18,8 +18,8 @@ namespace vmd.ccg.Godot.Test.Match;
 public class TestMatch {
   public static readonly IReadOnlyList<WallVector> WallSizes = [new WallVector(2, 2), new WallVector(4, 2)];
   private Godot.Match.Match.MatchSceneContext _context;
-  private ISceneRunner _runner;
   private Godot.Match.Match _match;
+  private Viewport _viewport;
 
   private void Setup(Core.Match.Match coreMatch, TestCardRepository repo) {
     _context = new Godot.Match.Match.MatchSceneContext(
@@ -30,10 +30,14 @@ public class TestMatch {
       repo
     );
 
-    _runner = ISceneRunner.Load("res://match/match.tscn");
-    _runner.SetTimeFactor(2);
-    _match = _runner.Scene() as Godot.Match.Match;
+    var scene = GD.Load<PackedScene>("res://match/match.tscn");
+    _match = scene.Instantiate<Godot.Match.Match>();
+    _match.Hand.EnableMouseInput = false;
     _match.Context = _context;
+    // _runner = ISceneRunner.Load("res://match/match.tscn");
+    var runner = ISceneRunner.Load(_match);
+    runner.SetTimeFactor(2);
+    _viewport = _match.GetViewport();
   }
 
   [TestCase]
@@ -80,8 +84,7 @@ public class TestMatch {
       $"{nameof(TestMatch)}.{nameof(ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot)}.final");
   }
 
-  [TestCase]
-  public async Task FocusingWallSectionPositions_MatchesSnapshot() {
+  private Core.Match.Match SetupWithPlacements(IEnumerable<Func<Core.Match.Match, ICommand>> commands = null) {
     // a car repo where all cards have 0 cost
     var repo = new TestCardRepository(Enumerable.Range(0, 20).ToDictionary(i => i, _ => 0));
     var testCards = Enumerable.Range(0, 20).Select(repo.SeedNextTestCardDefinition);
@@ -99,9 +102,20 @@ public class TestMatch {
     coreMatch.ExecuteCommand(new EndTurnCommand(player1.Id));
     coreMatch.ExecuteCommand(new PlayCardCommand(player2.Id, 0, new PlayWorkCardArgs(1, new WallVector(0, 0))));
     coreMatch.ExecuteCommand(new EndTurnCommand(player2.Id));
-    coreMatch.ExecuteCommand(new PlayCardCommand(player1.Id, 0, new PlayWorkCardArgs(1, new WallVector(1, 0))));
+    if (commands is not null) {
+      foreach (var command in commands) {
+        coreMatch.ExecuteCommand(command(coreMatch));
+      }
+    }
 
     Setup(coreMatch, repo);
+
+    return coreMatch;
+  }
+
+  [TestCase]
+  public async Task FocusingWallSectionPositions_MatchesSnapshot() {
+    var coreMatch = SetupWithPlacements([m => new PlayCardCommand(m.Players.Keys.First(), 0, new PlayWorkCardArgs(1, new WallVector(1, 0)))]);
 
     _match.Wall[0].FocusPosition(new WallVector(0, 0));
     await TestSnapshots.VerifyViewport(
@@ -128,5 +142,40 @@ public class TestMatch {
       _match.GetViewport(),
       "match",
       $"{nameof(TestMatch)}.{nameof(FocusingWallSectionPositions_MatchesSnapshot)}.1_1-0.focused");
+  }
+
+  [TestCase]
+  public async Task PlayCost_AffectsCardWhileTargeting() {
+    SetupWithPlacements();
+    await _viewport.ToSignal(_viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    _match.Hand.DragCard(0);
+    await _match.ToSignal(_match.Hand, Hand.SignalName.CardsArranged);
+    var card = _match.Hand.GetCard(0);
+
+    // target (0, 0)
+    _match.Hand.SetDragPosition(_match.Wall[1].GlobalPosition + new Vector2(1, 1) - _match.Hand.GlobalPosition);
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(4);
+    AssertThat(card.Glow).IsFalse();
+
+    // target (1, 0)
+    _match.Hand.SetDragPosition(
+      _match.Wall[1].GlobalPosition
+      + (_match.Wall[1].CellSize * new Vector2(1, 0))
+      + new Vector2(1, 1)
+      - _match.Hand.GlobalPosition
+    );
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(2);
+    AssertThat(card.Glow).IsTrue();
+
+    // target (2, 0)
+    _match.Hand.SetDragPosition(
+      _match.Wall[1].GlobalPosition
+      + (_match.Wall[1].CellSize * new Vector2(2, 0))
+      + new Vector2(1, 1)
+      - _match.Hand.GlobalPosition
+    );
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(0);
+    AssertThat(card.Glow).IsTrue();
   }
 }
