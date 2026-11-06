@@ -157,6 +157,20 @@ public class TestMatch {
     _match.Hand.SetDragPosition(_match.Wall[1].GlobalPosition + new Vector2(1, 1) - _match.Hand.GlobalPosition);
     AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(4);
     AssertThat(card.Glow).IsFalse();
+    AssertThat(_match.Hand.Arrow.IsValidTarget).IsFalse();
+    AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
+
+    // target (0, 1)
+    _match.Hand.SetDragPosition(
+      _match.Wall[1].GlobalPosition
+      + (_match.Wall[1].CellSize * new Vector2(0, 1))
+      + new Vector2(1, 1)
+      - _match.Hand.GlobalPosition
+    );
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(0);
+    AssertThat(card.Glow).IsTrue();
+    AssertThat(_match.Hand.Arrow.IsValidTarget).IsFalse();
+    AssertThat(_match.Wall[1].TargetRect.Visible).IsFalse();
 
     // target (1, 0)
     _match.Hand.SetDragPosition(
@@ -167,6 +181,8 @@ public class TestMatch {
     );
     AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(2);
     AssertThat(card.Glow).IsTrue();
+    AssertThat(_match.Hand.Arrow.IsValidTarget).IsTrue();
+    AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
 
     // target (2, 0)
     _match.Hand.SetDragPosition(
@@ -177,5 +193,7 @@ public class TestMatch {
     );
     AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(0);
     AssertThat(card.Glow).IsTrue();
+    AssertThat(_match.Hand.Arrow.IsValidTarget).IsTrue();
+    AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
   }
 }

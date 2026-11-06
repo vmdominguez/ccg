@@ -24,6 +24,7 @@ public partial class Hand : Control {
   [Signal] public delegate void CardsArrangedEventHandler();
   [Signal] public delegate void CardHoveredEventHandler(Card card);
   [Signal] public delegate void CardTargetAcquiredEventHandler(Card card, Vector2 targetGlobalPosition);
+  [Signal] public delegate void CardTargetSelectedEventHandler(Card card, Vector2 targetGlobalPosition);
   [Signal] public delegate void CardDragStoppedEventHandler(Card card);
   [Signal] public delegate void CardUnhoveredEventHandler(Card card);
   [Signal] public delegate void CardPlacedEventHandler(Card card);
@@ -371,7 +372,7 @@ public partial class Hand : Control {
     _draggedCard = card;
     _draggedCardIsPlaced = false;
     if (EnableMouseInput) {
-      _draggedCardMousePositionOffset = GetGlobalMousePosition() - _draggedCard.GlobalPosition;
+      _draggedCardMousePositionOffset = GetLocalMousePosition() - _draggedCard.Position;
     }
 
     OnCardUnhovered(_hoveredCard);
@@ -393,6 +394,23 @@ public partial class Hand : Control {
     }
     else {
       _draggedCard.Position = position;
+
+      // change its scale if necessary to indicate whether it will be placed when the drag ends
+      Vector2? newScale = null;
+      if (DraggedCardIsInCancelZone()) {
+        if (_draggedCard.Scale != Vector2.One) {
+          newScale = Vector2.One;
+        }
+      }
+      else {
+        if (_draggedCard.Scale != Vector2.One * HoveredCardScale) {
+          newScale = Vector2.One * HoveredCardScale;
+        }
+      }
+      if (newScale.HasValue) {
+        CreateTween().TweenProperty(_draggedCard, "scale", newScale.Value, PositionTweenDuration)
+          .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+      }
     }
   }
 
@@ -407,17 +425,20 @@ public partial class Hand : Control {
     }
     EmitSignal(SignalName.CardDragStopped, _draggedCard);
 
-    if (_draggedCard.RequiresTarget || DraggedCardIsInCancelZone()) {
-      if (_draggedCard.RequiresTarget) {
-        Arrow.StopTargeting();
-      }
+    if (DraggedCardIsInCancelZone()) {
       ReturnPlacedCard();
       AttachListeners(GetCards());
     }
     else {
-      // not in the cancel zone; the card remains where it was "placed"
-      _draggedCardIsPlaced = true;
-      EmitSignal(SignalName.CardPlaced, _draggedCard);
+      if (_draggedCard.RequiresTarget) {
+        EmitSignal(SignalName.CardTargetSelected, _draggedCard, Arrow.TargetGlobalPosition);
+        Arrow.StopTargeting();
+      }
+      else {
+        // not in the cancel zone; the card remains where it was "placed"
+        _draggedCardIsPlaced = true;
+        EmitSignal(SignalName.CardPlaced, _draggedCard);
+      }
       AttachListeners(GetCards().Where(card => card != _draggedCard));
     }
   }
@@ -463,16 +484,15 @@ public partial class Hand : Control {
   #endregion
 
   #region Player AP
-  private int _playerAp = 0;
   public int PlayerAP {
-    get => _playerAp;
+    get;
     set {
-      _playerAp = value;
+      field = value;
       if (IsNodeReady()) {
         UpdateCardGlowStates();
       }
     }
-  }
+  } = 0;
 
   private void UpdateCardGlowStates() {
     foreach (var card in GetCards()) {
@@ -482,13 +502,12 @@ public partial class Hand : Control {
   #endregion
 
   #region Event/Signal Handling
-  private bool _enableMouseInput = true;
   [Export]
   public bool EnableMouseInput {
-    get => _enableMouseInput;
+    get;
     set {
-      bool prev = _enableMouseInput;
-      _enableMouseInput = value;
+      bool prev = field;
+      field = value;
       if (_draggedCard is null) {
         // we're not dragging a card, so listeners are attached if mouse input was enabled/detached if disabled
         if (value && !prev) {
@@ -507,50 +526,11 @@ public partial class Hand : Control {
   public override void _Process(double delta) {
     if (EnableMouseInput && _draggedCard is not null) {
       if (_draggedCard.RequiresTarget) {
-        if (Arrow is not null) {
-          // dragging a work card; update the targeting arrow
-          var canDrop = false;
-          // check drag data to see if we're on a valid drop target
-          var viewport = GetViewport();
-          var dragData = viewport.GuiGetDragData();
-          if (dragData.VariantType == Variant.Type.Dictionary) {
-            var dict = dragData.AsGodotDictionary();
-            if (dict.TryGetValue("can_drop", out var canDropDictVariant)
-              && canDropDictVariant.VariantType == Variant.Type.Dictionary) {
-              var canDropDict = canDropDictVariant.AsGodotDictionary();
-              if (canDropDict.TryGetValue("can_drop", out var canDropVariant)
-                && canDropVariant.VariantType == Variant.Type.Bool && canDropVariant.AsBool()
-                && canDropDict.TryGetValue("position", out var positionVariant)
-                && positionVariant.VariantType == Variant.Type.Vector2) {
-                var canDropAtGlobalPosition = positionVariant.AsVector2();
-                canDrop = GetGlobalMousePosition() == canDropAtGlobalPosition;
-              }
-            }
-          }
-
-          Arrow.UpdateTarget(canDrop);
-          SetDragPosition(GetLocalMousePosition());
-        }
+        SetDragPosition(GetLocalMousePosition());
       }
       else if (!_draggedCardIsPlaced) {
-        // dragging another kind of card; update its position
-        _draggedCard.GlobalPosition = GetGlobalMousePosition() - _draggedCardMousePositionOffset;
-        // change its scale if necessary to indicate whether it will be placed when the drag ends
-        Vector2? newScale = null;
-        if (DraggedCardIsInCancelZone()) {
-          if (_draggedCard.Scale != Vector2.One) {
-            newScale = Vector2.One;
-          }
-        }
-        else {
-          if (_draggedCard.Scale != Vector2.One * HoveredCardScale) {
-            newScale = Vector2.One * HoveredCardScale;
-          }
-        }
-        if (newScale.HasValue) {
-          CreateTween().TweenProperty(_draggedCard, "scale", newScale.Value, PositionTweenDuration)
-            .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-        }
+        // dragging another kind of card; update its position relative to the drag start offset
+        SetDragPosition(GetLocalMousePosition() - _draggedCardMousePositionOffset);
       }
     }
   }

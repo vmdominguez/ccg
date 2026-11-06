@@ -7,7 +7,6 @@ using System.Threading;
 using global::Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
-using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Match.Walls;
 
@@ -122,25 +121,5 @@ public partial class Match :
     }
     Hand.PlayerAP = player.AP;
     Hand.SetCards(player.Hand);
-  }
-
-  private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
-    if (@event.Player.Id != Context.PerspectivePlayerId) {
-      return;
-    }
-
-    if (_pendingPlayedCards.TryGetValue(@event.Placement.Work, out var card)) {
-      barrier.Add();
-      _pendingPlayedCards.Remove(@event.Placement.Work);
-      await Wall[@event.WallSectionIndex].AddPlacement(card, @event.Placement);
-      barrier.Done();
-    }
-    else {
-      GD.PushWarning($"Pending played card not found for work placement of {@event.Placement.Work.Name}");
-    }
-  }
-
-  private void OnWorkPlacementCompleted(int wallSectionIndex) {
-    EmitSignal(SignalName.WorkPlacementCompleted, wallSectionIndex);
   }
 }

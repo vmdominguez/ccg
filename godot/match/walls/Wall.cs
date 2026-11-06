@@ -44,6 +44,7 @@ public partial class Wall : Node2D {
         Owner = null,
         WallSectionIndex = i,
         WallSectionSize = section.Size.ToGodotI(),
+        EnableMouseInput = true,
       };
       wallSection.WorkFocused += OnWallSectionWorkFocused;
       wallSection.WorkUnfocused += OnWallSectionWorkUnfocused;

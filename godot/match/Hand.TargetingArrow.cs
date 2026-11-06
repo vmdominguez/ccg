@@ -83,7 +83,7 @@ public partial class Hand {
     private Card _source;
     private Vector2 _endPoint;
     public bool IsTargeting { get; private set; } = false;
-    private bool _isValidTarget = false;
+    public bool IsValidTarget { get; private set; } = false;
 
     public void StartTargeting(Card source) {
       _source = source;
@@ -100,10 +100,11 @@ public partial class Hand {
       if (atPosition.HasValue) {
         _endPoint = atPosition.Value;
       }
-      _isValidTarget = isValid;
+      IsValidTarget = isValid;
       QueueRedraw();
     }
-    public void UpdateTarget(Vector2 atPosition) => UpdateTarget(_isValidTarget, atPosition);
+    public void UpdateTarget(Vector2 atPosition) => UpdateTarget(IsValidTarget, atPosition);
+    public Vector2 TargetGlobalPosition => GlobalPosition + _endPoint;
 
     public void StopTargeting() {
       var callable = Callable.From(QueueRedraw);
@@ -118,7 +119,7 @@ public partial class Hand {
     public override void _Draw() {
       if (!IsTargeting || _source is null) return;
 
-      Color currentColor = _isValidTarget ? ValidColor : InvalidColor;
+      Color currentColor = IsValidTarget ? ValidColor : InvalidColor;
 
       var sourceLocalPos = _source.GlobalPosition - GlobalPosition;
       var startPos = sourceLocalPos + new Vector2(_source.Size.X / 2, _source.Size.Y * SourceYOffset);

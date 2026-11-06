@@ -27,7 +27,8 @@ public partial class Match {
     barrier.Done();
   }
 
-  private void OnCardTargetAcquired(Card card, Vector2 globalPosition) {
+  private void HandleCardTarget(Card card, Vector2 globalPosition, bool selected) {
+    var canPlace = false;
     if (card.CardData is WorkCardData
       && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
       var localPosition = globalPosition - targetedSection.GlobalPosition;
@@ -35,14 +36,48 @@ public partial class Match {
       var cardInstance = Context.PerspectivePlayer.Hand[card.HandIndex];
       if (cardInstance.Definition is WorkCardDefinition workCardDefinition
         && Context.Match.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition, placementPosition)) {
+        canPlace = true;
         var playWorkCardArgs = new PlayWorkCardArgs(targetedSection.WallSectionIndex, placementPosition);
         var playCost = cardInstance.Definition.PlayCost(Context.Match, Context.PerspectivePlayer, playWorkCardArgs);
-        card.CardData.CurrentCost = cardInstance.CurrentCost + playCost;
+        var effectiveCurrentCost = cardInstance.CurrentCost + playCost;
+
+        if (selected) {
+          if (Context.PerspectivePlayer.AP >= effectiveCurrentCost) {
+            Context.Match.ExecuteCommand(new PlayCardCommand(Context.PerspectivePlayerId, card.HandIndex, playWorkCardArgs));
+          }
+          Hand.ReturnPlacedCard();
+        }
+        else {
+          card.CardData.CurrentCost = effectiveCurrentCost;
+          targetedSection.ShowTargetRect(placementPosition, workCardDefinition.Size);
+
+          if (Context.PerspectivePlayer.AP >= effectiveCurrentCost) {
+            Hand.Arrow.UpdateTarget(true);
+          }
+        }
+      }
+      else {
+        card.CardData.CurrentCost = cardInstance.CurrentCost;
+      }
+    }
+
+    if (!canPlace) {
+      if (selected) {
+        Hand.ReturnPlacedCard();
+      }
+      else {
+        Hand.Arrow.UpdateTarget(false);
+        HideAllTargetRects();
       }
     }
   }
 
+  private void OnCardTargetAcquired(Card card, Vector2 globalPosition) => HandleCardTarget(card, globalPosition, false);
+  private void OnCardTargetSelected(Card card, Vector2 globalPosition) => HandleCardTarget(card, globalPosition, true);
+
   private void OnCardDragStopped(Card card) {
+    HideAllTargetRects();
+
     var cardHandIndex = card.HandIndex;
     if (cardHandIndex >= 0) {
       var cardInstance = Context.PerspectivePlayer.Hand[cardHandIndex];

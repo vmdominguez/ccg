@@ -5,7 +5,6 @@ using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
-using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Works;
 
@@ -35,7 +34,7 @@ public partial class WallSection : Control {
     }
   } = Vector2I.One;
 
-  [Export] public bool EnableMouseInput { get; set; } = true;
+  [Export] public bool EnableMouseInput { get; set; }
 
   public Vector2 CellSize => Size / WallSectionSize;
   public WallVector WallVectorFromLocalPosition(Vector2 position) => (position / CellSize).ToWallVectorFloor();
@@ -43,21 +42,6 @@ public partial class WallSection : Control {
   private readonly List<(WorkPlacement, WorkTextureRect)> _placements = [];
   private (WorkPlacement, WorkTextureRect)?[,] _grid;
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
-  private WallSectionTargetRect TargetRect => this.EnsureControlNode(
-    name: "TargetRect",
-    factory: () => {
-      var targetRectScene = GD.Load<PackedScene>("res://match/walls/wall_section_target_rect.tscn");
-      var targetRect = targetRectScene.Instantiate<WallSectionTargetRect>();
-      targetRect.Visible = false;
-      return targetRect;
-    },
-    initialize: (t) => {
-      var lastChildIndex = GetChildren().Count - 1;
-      if (t.GetIndex() != lastChildIndex) {
-        MoveChild(t, lastChildIndex);
-      }
-    }
-  );
 
   private bool _isPlacing = false;
   public async Task AddPlacement(Card card, WorkPlacement placement) {
@@ -199,6 +183,12 @@ public partial class WallSection : Control {
     }
   }
 
+  public override void _GuiInput(InputEvent @event) {
+    if (EnableMouseInput && @event is InputEventMouseMotion motion && !_isPlacing) {
+      OnPositionFocused(motion.Position);
+    }
+  }
+
   #region focusing
   private WorkTextureRect _focusedWorkTextureRect = null;
   public void FocusPosition(WallVector position) => OnPositionFocused(position);
@@ -280,54 +270,30 @@ public partial class WallSection : Control {
   }
   #endregion
 
-  #region drag and drop
-  public override bool _CanDropData(Vector2 atPosition, Variant data) {
-    var parsed = ParseDropData(atPosition, data);
-    if (parsed is null) {
-      return false;
+  #region target rect
+  public WallSectionTargetRect TargetRect => this.EnsureControlNode(
+    name: "TargetRect",
+    factory: () => {
+      var targetRectScene = GD.Load<PackedScene>("res://match/walls/wall_section_target_rect.tscn");
+      var targetRect = targetRectScene.Instantiate<WallSectionTargetRect>();
+      targetRect.Visible = false;
+      return targetRect;
+    },
+    initialize: (t) => {
+      var lastChildIndex = GetChildren().Count - 1;
+      if (t.GetIndex() != lastChildIndex) {
+        MoveChild(t, lastChildIndex);
+      }
     }
-    var (dict, matchContext, _, cardInstance, workCardDefinition, placementPosition) = parsed.Value;
+  );
 
-    if (WallSectionIndex < 0 || WallSectionIndex >= matchContext.Match.Wall.Count) {
-      GD.PushWarning($"Match wall does not have a section at index ${WallSectionIndex}");
-      return false;
-    }
-
-    // - player has enough AP
-    // - the work fits in on the wall section at the placement position
-    var canDrop = matchContext.Match.Players[matchContext.PerspectivePlayerId].AP >= cardInstance.CurrentCost
-      && matchContext.Match.Wall[WallSectionIndex].CanPlace(workCardDefinition, placementPosition);
-
-    if (canDrop) {
-      TargetRect.Position = placementPosition.ToGodot() * CellSize;
-      TargetRect.Size = workCardDefinition.Size.ToGodot() * CellSize;
-    }
-    TargetRect.Visible = canDrop;
-
-    // update drop data so it can be used for other UI elements
-    dict["can_drop"] = new global::Godot.Collections.Dictionary() {
-      {"position", GlobalPosition + atPosition},
-      {"can_drop", canDrop},
-    };
-
-    return canDrop;
+  public void ShowTargetRect(WallVector position, WallVector size) {
+    TargetRect.Position = position.ToGodot() * CellSize;
+    TargetRect.Size = size.ToGodot() * CellSize;
+    TargetRect.Visible = true;
   }
-
-  public override void _DropData(Vector2 atPosition, Variant data) {
-    TargetRect.Visible = false;
-
-    var parsed = ParseDropData(atPosition, data);
-    if (parsed is null) {
-      return;
-    }
-    var (_, matchContext, cardIndex, _, _, placementPosition) = parsed.Value;
-
-    matchContext.Match.ExecuteCommand(new PlayCardCommand(
-      matchContext.PerspectivePlayerId,
-      cardIndex,
-      new PlayWorkCardArgs(WallSectionIndex, placementPosition)
-    ));
-  }
+  public void HideTargetRect() => TargetRect.Visible = false;
+  #endregion
 
   private (
     global::Godot.Collections.Dictionary,
@@ -366,12 +332,5 @@ public partial class WallSection : Control {
     }
 
     return (dict, matchContext, cardIndex, card, workCardDefinition, (atPosition / CellSize).ToWallVectorFloor());
-  }
-  #endregion
-
-  public override void _GuiInput(InputEvent @event) {
-    if (EnableMouseInput && @event is InputEventMouseMotion motion && !_isPlacing) {
-      OnPositionFocused(motion.Position);
-    }
   }
 }

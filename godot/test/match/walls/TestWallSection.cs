@@ -259,38 +259,4 @@ public partial class TestWallSection {
     wallSection.RemoveFocus();
     await Verify("focus_removed");
   }
-
-  [TestCase]
-  public void CanDropData_ReturnsExpectedResult() {
-    // card 0 has current cost 1
-    var dropDataCard0 = new global::Godot.Collections.Dictionary() {
-      ["card_index"] = 0,
-    };
-    // card 2 has current cost 99
-    var dropDataCard2 = new global::Godot.Collections.Dictionary() {
-      ["card_index"] = 2,
-    };
-
-    AssertThat(wallSection._CanDropData(new Vector2(6, 2), dropDataCard0)).IsFalse();
-    AssertThat(wallSection._CanDropData(new Vector2(0, 0), dropDataCard0)).IsTrue();
-    AssertThat(wallSection._CanDropData(new Vector2(0, 0), dropDataCard2)).IsFalse();
-  }
-
-  [TestCase]
-  public void DropData_ExecutesExpectedCommand() {
-    wallSection._DropData(
-      new Vector2(1, 0),
-      new global::Godot.Collections.Dictionary() {
-        ["card_index"] = 1,
-      }
-    );
-
-    var entry = match.Log[^1];
-    AssertObject(entry.Command).IsInstanceOf<PlayCardCommand>();
-    var playCardCommand = entry.Command as PlayCardCommand;
-    AssertThat(playCardCommand.CardIndex).IsEqual(1);
-    AssertThat(playCardCommand.PlayerId).IsEqual(0);
-    AssertObject(playCardCommand.Args).IsInstanceOf<PlayWorkCardArgs>();
-    AssertObject(playCardCommand.Args).IsEqual(new PlayWorkCardArgs(0, new Core.WallVector(1, 0)));
-  }
 }
