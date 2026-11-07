@@ -7,6 +7,7 @@ using System.Threading;
 using global::Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Match.Walls;
 
@@ -121,5 +122,20 @@ public partial class Match :
     }
     Hand.PlayerAP = player.AP;
     Hand.SetCards(player.Hand);
+    Hand.EnablePlay = player.Active;
+  }
+
+  private void OnTeamTurnStarted(TurnStartedEvent @event) {
+    if (@event.Team.Players.Values.Contains(Context.PerspectivePlayer)) {
+      Hand.EnablePlay = true;
+      ToggleHUD(true);
+    }
+  }
+
+  private void OnPlayerTurnEnded(PlayerTurnEndedEvent @event) {
+    if (@event.Player == Context.PerspectivePlayer) {
+      Hand.EnablePlay = false;
+      ToggleHUD(false);
+    }
   }
 }

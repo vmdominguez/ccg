@@ -3,8 +3,17 @@
 [ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match.cs" id="1_bfv77"]
 [ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="2_45syu"]
 [ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="3_45syu"]
+[ext_resource type="Texture2D" uid="uid://ct50krns7306s" path="res://art/icons/icon-arrow-left.svg" id="3_is1rr"]
+[ext_resource type="Shader" uid="uid://c42rggqmrgrmk" path="res://shaders/drop_shadow.gdshader" id="3_o01mu"]
+[ext_resource type="Script" uid="uid://cimt6iij6j05k" path="res://DropShadowButton.cs" id="4_fy4bm"]
 [ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
 [ext_resource type="Script" uid="uid://ob6dolt7swbn" path="res://match/tooltip/TooltipLayer.cs" id="5_k8j4r"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o01mu"]
+shader = ExtResource("3_o01mu")
+shader_parameter/shadow_color = Color(1, 1, 1, 1)
+shader_parameter/shadow_offset = Vector2(0, 0)
+shader_parameter/shadow_softness = 0.0
 
 [node name="Match" type="Node2D" unique_id=1647729154]
 script = ExtResource("1_bfv77")
@@ -41,6 +50,49 @@ TeamColor = Color(0.54509807, 0, 0, 1)
 EnableMouseInput = true
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
+[node name="HUD" type="MarginContainer" parent="UILayer/UI" unique_id=1640629321]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UILayer/UI/HUD" unique_id=1512923077]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer" unique_id=617777546]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="MiddleSection" type="Control" parent="UILayer/UI/HUD/VBoxContainer" unique_id=2103561014]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer" unique_id=548995053]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="EndTurnButton" type="TextureButton" parent="UILayer/UI/HUD/VBoxContainer/BottomSection" unique_id=355703249]
+material = SubResource("ShaderMaterial_o01mu")
+custom_minimum_size = Vector2(150, 100)
+layout_mode = 2
+action_mode = 0
+texture_normal = ExtResource("3_is1rr")
+ignore_texture_size = true
+stretch_mode = 6
+flip_h = true
+script = ExtResource("4_fy4bm")
+
 [node name="CenterContainer" type="CenterContainer" parent="UILayer/UI" unique_id=161365437]
 layout_mode = 1
 anchors_preset = 15
@@ -68,3 +120,4 @@ script = ExtResource("5_k8j4r")
 [connection signal="CardTargetAcquired" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardTargetAcquired"]
 [connection signal="CardTargetSelected" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardTargetSelected"]
 [connection signal="CardUnhovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardUnhovered"]
+[connection signal="pressed" from="UILayer/UI/HUD/VBoxContainer/BottomSection/EndTurnButton" to="." method="EndTurn"]

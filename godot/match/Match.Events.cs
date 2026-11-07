@@ -108,6 +108,7 @@ public partial class Match {
         EmitSignal(SignalName.MatchStarted, barrier);
         break;
       case TurnStartedEvent e:
+        OnTeamTurnStarted(e);
         EmitSignal(SignalName.TurnStarted, e.Team.Name, e.Team.Players.ContainsKey(Context.PerspectivePlayerId), barrier);
         break;
       case PlayerAPChangedEvent e:
@@ -121,6 +122,9 @@ public partial class Match {
         break;
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);
+        break;
+      case PlayerTurnEndedEvent e:
+        OnPlayerTurnEnded(e);
         break;
     }
   }

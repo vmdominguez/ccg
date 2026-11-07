@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 shadow_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec2 shadow_offset = vec2(0.0, 0.0);
 // Controls the blur radius (in pixels).
 // 0 = sharp shadow

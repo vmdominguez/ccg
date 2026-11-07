@@ -31,6 +31,8 @@ public partial class Hand : Control {
 
   [Export] public Color TeamColor { get; set; }
 
+  [Export] public bool EnablePlay { get; set; }
+
   public override void _Ready() {
     UpdateCardGlowStates();
     ArrangeCards();
@@ -369,6 +371,10 @@ public partial class Hand : Control {
   public void DragCard(int index) => OnCardDragStarted(GetCard(index));
 
   private void OnCardDragStarted(Card card) {
+    if (!EnablePlay) {
+      return;
+    }
+
     _draggedCard = card;
     _draggedCardIsPlaced = false;
     if (EnableMouseInput) {
@@ -384,6 +390,9 @@ public partial class Hand : Control {
   }
 
   public void SetDragPosition(Vector2 position) {
+    if (!EnablePlay) {
+      return;
+    }
     if (_draggedCard is null) {
       return;
     }
@@ -506,20 +515,20 @@ public partial class Hand : Control {
   public bool EnableMouseInput {
     get;
     set {
-      bool prev = field;
-      field = value;
       if (_draggedCard is null) {
         // we're not dragging a card, so listeners are attached if mouse input was enabled/detached if disabled
-        if (value && !prev) {
+        if (value && !field) {
+          field = value;
           // enable mouse input was toggled on; attach listeners
           AttachListeners(GetCards());
         }
 
-        if (!value && prev) {
+        if (!value && field) {
           // enable mouse input was toggled off; detach listeners
           DetachListeners(GetCards());
         }
       } // else: we're currently dragging a card so listeners aren't attached and shouldn't be
+      field = value;
     }
   }
 
