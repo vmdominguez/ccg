@@ -4,14 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
 [ext_resource type="Resource" uid="uid://cqfamaq6qvyqk" path="res://cards/cost_badge_binding.tres" id="2_nwj5s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
-[ext_resource type="Script" uid="uid://0m4pwp1ibvke" path="res://cards/CardRenderer.cs" id="3_pawsq"]
 [ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
-
-[sub_resource type="Resource" id="Resource_mihup"]
-script = ExtResource("3_pawsq")
-Face = NodePath("CardFacePanel/CardFace")
-BadgeBindings = [ExtResource("2_nwj5s")]
-metadata/_custom_type_script = "uid://0m4pwp1ibvke"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7te8"]
 resource_local_to_scene = true
@@ -36,7 +29,7 @@ anchors_preset = 0
 offset_right = 250.0
 offset_bottom = 350.0
 script = ExtResource("1_v1b4m")
-CardRenderer = SubResource("Resource_mihup")
+BadgeBindings = [ExtResource("2_nwj5s")]
 
 [node name="GlowPanel" type="Panel" parent="." unique_id=172763375]
 layout_mode = 1

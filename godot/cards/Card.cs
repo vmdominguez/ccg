@@ -13,6 +13,7 @@ public partial class Card : Control {
   [Signal] public delegate void CurrentCostChangedEventHandler();
 
   private CardHitbox Hitbox => GetNode<CardHitbox>("Hitbox");
+  public Control CostBadge => GetNode<Control>("CostBadge");
 
   [Export]
   public CardData CardData {
@@ -29,15 +30,41 @@ public partial class Card : Control {
     }
   }
   public bool RequiresTarget => CardData is WorkCardData;
-  [Export]
-  public CardRenderer CardRenderer {
-    get;
-    set {
-      field = value;
-      UpdateCardControls();
+
+  [Export] public BadgeBinding[] BadgeBindings { get; set; }
+  private void UpdateCardControls() {
+    if (CardData is null) {
+      return;
+    }
+
+    var face = GetNode<Control>("CardFacePanel/CardFace");
+    face.Set("card_data", CardData);
+
+    if (BadgeBindings is not null) {
+      foreach (var binding in BadgeBindings) {
+        var badge = GetNode(binding.Badge);
+        var @value = CardData.Get(binding.CardDataProperty);
+        badge.Set("value", @value);
+
+        if (!string.IsNullOrEmpty(binding.CardDataBaseProperty)) {
+          var baseValue = CardData.Get(binding.CardDataBaseProperty);
+          if ((@value.VariantType == Variant.Type.Int || @value.VariantType == Variant.Type.Float)
+            && (baseValue.VariantType == Variant.Type.Int || baseValue.VariantType == Variant.Type.Float)) {
+            var diff = @value.AsDouble() - baseValue.AsDouble();
+            if (diff < 0) {
+              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Positive : Palette.Negative);
+            }
+            else if (diff > 0) {
+              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Negative : Palette.Positive);
+            }
+          }
+          else {
+            GD.PushWarning($"Cannot compare non-numeric variant types");
+          }
+        }
+      }
     }
   }
-  private void UpdateCardControls() => CardRenderer?.UpdateCardControls(this, CardData);
   public int HandIndex {
     get {
       var current = GetParent();
