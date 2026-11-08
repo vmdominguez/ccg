@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="2_3dgrc"]
 [ext_resource type="Script" uid="uid://cr858k16p0x8w" path="res://cards/WorkCard.cs" id="2_5ulrk"]
 [ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_7ik3r"]
-[ext_resource type="Resource" uid="uid://cqfamaq6qvyqk" path="res://cards/cost_badge_binding.tres" id="3_e5ldf"]
 [ext_resource type="Texture2D" uid="uid://ej8tdsanrmwi" path="res://art/icons/icon-impact.svg" id="3_kdb76"]
 
 [sub_resource type="Resource" id="Resource_jsqqk"]
@@ -13,7 +12,7 @@ Badge = NodePath("SizeBadge")
 CardDataProperty = "Size"
 metadata/_custom_type_script = "uid://cajd6pu6in5a7"
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ulrk"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ik3r"]
 resource_local_to_scene = true
 draw_center = false
 corner_radius_top_left = 10
@@ -24,10 +23,10 @@ shadow_color = Color(1, 1, 1, 1)
 
 [node name="WorkCard" unique_id=764178915 instance=ExtResource("1_3dgrc")]
 script = ExtResource("2_5ulrk")
-BadgeBindings = [ExtResource("3_e5ldf"), SubResource("Resource_jsqqk")]
+BadgeBindings = [SubResource("Resource_jsqqk")]
 
 [node name="GlowPanel" parent="." index="0" unique_id=172763375]
-theme_override_styles/panel = SubResource("StyleBoxFlat_5ulrk")
+theme_override_styles/panel = SubResource("StyleBoxFlat_7ik3r")
 
 [node name="SizeBadge" parent="." index="3" unique_id=2016226393 instance=ExtResource("2_3dgrc")]
 layout_mode = 1

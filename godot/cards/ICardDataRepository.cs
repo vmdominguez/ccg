@@ -7,5 +7,5 @@ namespace vmd.ccg.Godot.Cards;
 /// Resolves <see cref="CardData"/> from a <see cref="CardInstance"/>.
 /// </summary>
 public interface ICardDataRepository {
-  public CardData Get(CardInstance instance);
+  public CardData Create(CardInstance instance);
 }

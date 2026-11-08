@@ -10,7 +10,6 @@ public partial class Card : Control {
   [Signal] public delegate void HoveredEventHandler(Card card);
   [Signal] public delegate void UnhoveredEventHandler(Card card);
   [Signal] public delegate void DragStartedEventHandler(Card card);
-  [Signal] public delegate void CurrentCostChangedEventHandler();
 
   private CardHitbox Hitbox => GetNode<CardHitbox>("Hitbox");
   public Control CostBadge => GetNode<Control>("CostBadge");
@@ -19,20 +18,44 @@ public partial class Card : Control {
   public CardData CardData {
     get;
     set {
-      field?.Changed -= UpdateCardControls;
-      field?.CurrentCostChanged -= OnCardDataCurrentCostChanged;
-
       field = value;
       UpdateCardControls();
-
-      value?.Changed += UpdateCardControls;
-      value?.CurrentCostChanged += OnCardDataCurrentCostChanged;
     }
   }
-  public bool RequiresTarget => CardData is WorkCardData;
+  [Export]
+  public int CurrentCost {
+    get;
+    set {
+      field = value;
+      UpdateCostBadge();
+    }
+  }
 
   [Export] public BadgeBinding[] BadgeBindings { get; set; }
+  public bool RequiresTarget => CardData is WorkCardData;
+
+  private void UpdateCostBadge() {
+    CostBadge.Set("value", CurrentCost);
+
+    int diff;
+    if (CardData is null) {
+      diff = 0;
+    }
+    else {
+      diff = CurrentCost - CardData.BaseCost;
+    }
+    Color valueColor;
+    if (diff == 0) {
+      valueColor = Colors.White;
+    }
+    else {
+      valueColor = diff > 0 ? Palette.Negative : Palette.Positive;
+    }
+    CostBadge.Set("value_color", valueColor);
+  }
   private void UpdateCardControls() {
+    UpdateCostBadge();
+
     if (CardData is null) {
       return;
     }
@@ -45,23 +68,6 @@ public partial class Card : Control {
         var badge = GetNode(binding.Badge);
         var @value = CardData.Get(binding.CardDataProperty);
         badge.Set("value", @value);
-
-        if (!string.IsNullOrEmpty(binding.CardDataBaseProperty)) {
-          var baseValue = CardData.Get(binding.CardDataBaseProperty);
-          if ((@value.VariantType == Variant.Type.Int || @value.VariantType == Variant.Type.Float)
-            && (baseValue.VariantType == Variant.Type.Int || baseValue.VariantType == Variant.Type.Float)) {
-            var diff = @value.AsDouble() - baseValue.AsDouble();
-            if (diff < 0) {
-              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Positive : Palette.Negative);
-            }
-            else if (diff > 0) {
-              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Negative : Palette.Positive);
-            }
-          }
-          else {
-            GD.PushWarning($"Cannot compare non-numeric variant types");
-          }
-        }
       }
     }
   }
@@ -107,8 +113,6 @@ public partial class Card : Control {
     UpdateCardControls();
     UpdateGlowEffect();
   }
-
-  private void OnCardDataCurrentCostChanged() => EmitSignal(SignalName.CurrentCostChanged);
 
   private void OnHitboxMouseEntered() {
     EmitSignal(SignalName.Hovered, this);

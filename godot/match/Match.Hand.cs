@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
@@ -13,8 +14,15 @@ namespace vmd.ccg.Godot.Match;
 public partial class Match {
   private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
     if (@event.Player.Id == Context.PerspectivePlayerId) {
-      Hand.PlayerAP = @event.AP;
+      foreach (var card in Hand.GetCards()) {
+        card.Glow = @event.AP >= card.CurrentCost;
+      }
     }
+  }
+
+  private Card.CardState ToCardState(CardInstance cardInstance) {
+    var cardData = Context.CardDataRepository.Create(cardInstance);
+    return new(cardData, cardInstance.CurrentCost, Context.PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 
   private async void OnCardsDrawn(CardsDrawnEvent @event, TaskBarrier barrier) {
@@ -23,7 +31,7 @@ public partial class Match {
     }
 
     barrier.Add();
-    await Hand.AddCards(@event.Cards);
+    await Hand.AddCards(@event.Cards.Select(ToCardState));
     barrier.Done();
   }
 
@@ -48,7 +56,7 @@ public partial class Match {
           Hand.ReturnPlacedCard();
         }
         else {
-          card.CardData.CurrentCost = effectiveCurrentCost;
+          card.CurrentCost = effectiveCurrentCost;
           targetedSection.ShowTargetRect(placementPosition, workCardDefinition.Size);
 
           if (Context.PerspectivePlayer.AP >= effectiveCurrentCost) {
@@ -57,8 +65,9 @@ public partial class Match {
         }
       }
       else {
-        card.CardData.CurrentCost = cardInstance.CurrentCost;
+        card.CurrentCost = cardInstance.CurrentCost;
       }
+      card.Glow = Context.PerspectivePlayer.AP >= card.CurrentCost;
     }
 
     if (!canPlace) {
@@ -81,7 +90,7 @@ public partial class Match {
     var cardHandIndex = card.HandIndex;
     if (cardHandIndex >= 0) {
       var cardInstance = Context.PerspectivePlayer.Hand[cardHandIndex];
-      card.CardData.CurrentCost = cardInstance.CurrentCost;
+      card.CurrentCost = cardInstance.CurrentCost;
     }
   }
 

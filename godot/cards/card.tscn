@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card.cs" id="1_v1b4m"]
 [ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
-[ext_resource type="Resource" uid="uid://cqfamaq6qvyqk" path="res://cards/cost_badge_binding.tres" id="2_nwj5s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
 [ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
 
@@ -29,7 +28,7 @@ anchors_preset = 0
 offset_right = 250.0
 offset_bottom = 350.0
 script = ExtResource("1_v1b4m")
-BadgeBindings = [ExtResource("2_nwj5s")]
+BadgeBindings = []
 
 [node name="GlowPanel" type="Panel" parent="." unique_id=172763375]
 layout_mode = 1
@@ -71,6 +70,7 @@ offset_top = -12.0
 offset_right = 35.5
 offset_bottom = 38.0
 mouse_filter = 2
+value = 0
 
 [node name="Hitbox" type="Control" parent="." unique_id=1060053208]
 layout_mode = 1

@@ -23,7 +23,7 @@ public class TestCard {
     var root = new Node();
     AddNode(root);
 
-    var card = Card.From(cardData, Colors.DarkSeaGreen);
+    var card = Card.From(new Card.CardState(cardData, cardData.BaseCost, false), Colors.DarkSeaGreen);
     card.Position = BadgeOffset;
 
     var subviewport = new SubViewport() {
@@ -51,17 +51,16 @@ public class TestCard {
       Name = "some card",
       Art = TestCardRepository.GetRandomCardArt(),
       BaseCost = 1,
-      CurrentCost = 2,
     };
-    var card = Card.From(cardData);
+    var card = Card.From(new Card.CardState(cardData, 2, false));
     AddNode(card);
 
-    var badge = card.GetNode("CostBadge");
+    var badge = card.CostBadge;
     AssertInt(badge.Get("value").AsInt32()).IsEqual(2);
     var positiveDiffColor = badge.Get("value_color");
     AssertObject(positiveDiffColor).IsNotEqual(Colors.White);
 
-    cardData.CurrentCost = 0;
+    card.CurrentCost = 0;
 
     AssertInt(badge.Get("value").AsInt32()).IsEqual(0);
     var negativeDiffColor = badge.Get("value_color");

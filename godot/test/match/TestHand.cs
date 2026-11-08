@@ -5,6 +5,8 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 using Godot;
 using vmd.ccg.Godot.Match;
+using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Test.Match;
 
@@ -30,11 +32,13 @@ public class TestHand {
 
   public static IEnumerable<object[]> CardCounts => [[0], [1], [3]];
 
+  private static Card.CardState From(CardData cardData) => new(cardData, cardData.BaseCost, false);
+
   [TestCase]
   [DataPoint(nameof(CardCounts))]
   public async Task Layout_MatchesSnapshot(int cardCount) {
     for (int i = 0; i < cardCount; i++) {
-      await hand.AddCards([TestCardRepository.GetNextTestCardInstance(i)]);
+      await hand.AddCards([From(TestCardRepository.GetNextTestCardData(i))]);
     }
 
     await TestSnapshots.VerifyViewport(
@@ -45,7 +49,7 @@ public class TestHand {
 
   [TestCase]
   public async Task Hover_MatchesSnapshot() {
-    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
 
     hand.HoverCard(1);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -66,7 +70,7 @@ public class TestHand {
 
   [TestCase]
   public async Task TargetArrow_MatchesSnapshot() {
-    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
 
     hand.DragCard(0);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -90,7 +94,7 @@ public class TestHand {
 
   [TestCase]
   public async Task DragUntargetedCard_InCancelZone_ReturnsCard() {
-    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
     var originalPosition = hand.GetCards().ElementAt(2).Position;
 
     hand.DragCard(2);
@@ -106,7 +110,7 @@ public class TestHand {
 
   [TestCase]
   public async Task DragUntargetedCard_ToPlacementZone_PlacesCard() {
-    hand.SetCards(TestCardRepository.GenerateTestCardInstances(3));
+    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
 
     hand.DragCard(2);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -124,30 +128,4 @@ public class TestHand {
     [1, new int[] { 0 }],
     [98, new int[] { 0, 1 }],
   ];
-
-  [TestCase]
-  [DataPoint(nameof(PlayerAP))]
-  public async Task PlayerAP_AffectsGlowState(int playerAp, int[] expectedGlowCardIndices) {
-    hand.SetCards(
-      TestCardRepository.TestCards.Index()
-        .Where(pair => pair.Index != 2)
-        .Select(pair => new Core.Match.CardInstance(TestCardRepository.GetTestCardDefinition(pair.Item)))
-    );
-    hand.PlayerAP = playerAp;
-
-    var i = 0;
-    foreach (var card in hand.GetCards()) {
-      if (expectedGlowCardIndices.Contains(i)) {
-        AssertThat(card.Glow)
-          .OverrideFailureMessage($"Card at index {i} should be glowing")
-          .IsTrue();
-      }
-      else {
-        AssertThat(card.Glow)
-          .OverrideFailureMessage($"Card at index {i} should not be glowing")
-          .IsFalse();
-      }
-      i++;
-    }
-  }
 }

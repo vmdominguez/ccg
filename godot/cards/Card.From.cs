@@ -6,14 +6,21 @@ namespace vmd.ccg.Godot.Cards;
 public partial class Card {
   private const string _scenePath = "res://cards/card.tscn";
 
-  public static Card From(CardData cardData, Color? teamColor = null) {
-    if (cardData is WorkCardData workCardData) {
-      return WorkCard.From(workCardData, teamColor);
+  public record CardState(CardData CardData, int CurrentCost, bool Glow);
+
+  public static Card From(CardState state, Color? teamColor = null) {
+    Card card;
+    if (state.CardData is WorkCardData workCardData) {
+      card = WorkCard.From(workCardData, teamColor);
+    }
+    else {
+      var scene = GD.Load<PackedScene>(_scenePath);
+      card = scene.Instantiate<Card>();
+      card.CardData = state.CardData;
     }
 
-    var scene = GD.Load<PackedScene>(_scenePath);
-    var card = scene.Instantiate<Card>();
-    card.CardData = cardData;
+    card.CurrentCost = state.CurrentCost;
+    card.Glow = state.Glow;
     return card;
   }
 }

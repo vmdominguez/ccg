@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Godot;
-using vmd.ccg.Godot.Cards;
-using vmd.ccg.Core;
 using System.Threading.Tasks;
-using vmd.ccg.Core.Match;
+using Godot;
+using vmd.ccg.Core;
+using vmd.ccg.Godot.Cards;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -34,7 +33,6 @@ public partial class Hand : Control {
   [Export] public bool EnablePlay { get; set; }
 
   public override void _Ready() {
-    UpdateCardGlowStates();
     ArrangeCards();
 
     UpdateTargetingArrowPreview();
@@ -65,17 +63,17 @@ public partial class Hand : Control {
 
   #region Add/Remove Cards
   /// <summary>
-  /// Adds the given <see cref="CardInstance"/>s to the hand.
+  /// Adds cards with the given <see cref="Card.CardState"/>s to the hand.
   /// </summary>
   /// <returns>The <see cref="Tween"/> used to position the hand when adding the cards.</returns>
-  public async Task AddCards(IEnumerable<CardInstance> cardDefinitions) {
+  public async Task AddCards(IEnumerable<Card.CardState> cardStates) {
     List<Card> cards = [];
     // add each card with a delay
-    foreach (var cardDefinition in cardDefinitions) {
+    foreach (var cardState in cardStates) {
       if (cards.Count > 0) {
         await ToSignal(GetTree().CreateTimer(CardAddDelay), Timer.SignalName.Timeout);
       }
-      cards.AddRange(AddCardsInternal([cardDefinition]));
+      cards.AddRange(AddCardsInternal([cardState]));
       ArrangeCardsAnimated();
     }
     AttachListeners(cards);
@@ -88,7 +86,6 @@ public partial class Hand : Control {
     var slot = GetCardSlots().ElementAt(index);
     var card = slot.GetChild<Card>(0);
     OnCardUnhovered(card);
-    card.CurrentCostChanged -= UpdateCardGlowStates;
     card.Reparent(newParent, keepGlobalTransform: true);
     slot.Free();
     ArrangeCardsAnimated();
@@ -104,7 +101,6 @@ public partial class Hand : Control {
     }
 
     foreach (var child in Cards.GetChildren().OfType<Card>()) {
-      child.CurrentCostChanged -= UpdateCardGlowStates;
       child.Free();
     }
   }
@@ -112,16 +108,10 @@ public partial class Hand : Control {
   /// <summary>
   /// Instantiates and adds cards to the hand (<b>not</b> animated).
   /// </summary>
-  private List<Card> AddCardsInternal(IEnumerable<CardInstance> instances) {
-    var cardDataRepo = this.GetContext<ICardDataRepository>();
-    if (cardDataRepo is null) {
-      GD.PushWarning($"{nameof(ICardDataRepository)} not found");
-      return [];
-    }
-
+  private List<Card> AddCardsInternal(IEnumerable<Card.CardState> cardStates) {
     List<Card> cards = [];
 
-    foreach (var instance in instances) {
+    foreach (var cardState in cardStates) {
       // create a slot control with a "base" transform so that cards can animate
       // independently and then return to this base transform
       var slot = new Control() {
@@ -129,9 +119,7 @@ public partial class Hand : Control {
         PivotOffsetRatio = new Vector2(0.5f, 0.5f),
       };
 
-      var card = Card.From(cardDataRepo.Get(instance), TeamColor);
-      card.Glow = instance.CurrentCost <= PlayerAP;
-      card.CurrentCostChanged += UpdateCardGlowStates;
+      var card = Card.From(cardState, TeamColor);
 
       // position the node outside the visible viewport rect
       var screenStartPosition = new Vector2(-card.Size.X, 0);
@@ -151,9 +139,9 @@ public partial class Hand : Control {
   /// Clears existing cards and then instantiates and adds cards to the hand and arranges (<b>not</b> animated).
   /// Event listeners are attached to the created cards.
   /// </summary>
-  public List<Card> SetCards(IEnumerable<CardInstance> instances) {
+  public List<Card> SetCards(IEnumerable<Card.CardState> cardStates) {
     ClearCards();
-    var cards = AddCardsInternal(instances);
+    var cards = AddCardsInternal(cardStates);
     AttachListeners(cards);
     ArrangeCards();
     return cards;
@@ -488,24 +476,6 @@ public partial class Hand : Control {
       card.Rotation = 0;
       card.Scale = Vector2.One * HoveredCardScale;
       return;
-    }
-  }
-  #endregion
-
-  #region Player AP
-  public int PlayerAP {
-    get;
-    set {
-      field = value;
-      if (IsNodeReady()) {
-        UpdateCardGlowStates();
-      }
-    }
-  } = 0;
-
-  private void UpdateCardGlowStates() {
-    foreach (var card in GetCards()) {
-      card.Glow = card.CardData?.CurrentCost <= PlayerAP;
     }
   }
   #endregion

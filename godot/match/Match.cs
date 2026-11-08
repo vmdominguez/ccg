@@ -120,8 +120,7 @@ public partial class Match :
     if (Context.TeamColors.TryGetValue(team, out var teamColor)) {
       Hand.TeamColor = teamColor;
     }
-    Hand.PlayerAP = player.AP;
-    Hand.SetCards(player.Hand);
+    Hand.SetCards(player.Hand.Select(ToCardState));
     Hand.EnablePlay = player.Active;
   }
 

@@ -11,7 +11,7 @@ namespace vmd.ccg.Godot.Match;
 
 public static class MatchDebug {
   private static readonly TestCardRepository repo = new(
-    cardApCosts: new Dictionary<int, int>() {
+    cardBaseCosts: new Dictionary<int, int>() {
       [4] = 1,
     }
   );
