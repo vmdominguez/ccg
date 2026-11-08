@@ -66,11 +66,6 @@ public partial class Hand {
 
   [Tool]
   public partial class TargetingArrow : Control {
-    // use the palette's first and second colors for valid/invalid
-    // TODO: can i do this with a theme?
-    private static readonly ColorPalette palette = GD.Load<ColorPalette>("res://palette.tres");
-    private static readonly Color ValidColor = palette.Colors.Length >= 1 ? palette.Colors[0] : Colors.Green;
-    private static readonly Color InvalidColor = palette.Colors.Length >= 2 ? palette.Colors[1] : Colors.Red;
     private const float StrokeWidth = 12.0f;
     private const float SourceYOffset = 0.2f;
     private static readonly Texture2D ArrowHeadTexture = GD.Load<Texture2D>("res://art/img/arrow-head.svg");
@@ -119,7 +114,7 @@ public partial class Hand {
     public override void _Draw() {
       if (!IsTargeting || _source is null) return;
 
-      Color currentColor = IsValidTarget ? ValidColor : InvalidColor;
+      Color currentColor = IsValidTarget ? Palette.Positive : Palette.Negative;
 
       var sourceLocalPos = _source.GlobalPosition - GlobalPosition;
       var startPos = sourceLocalPos + new Vector2(_source.Size.X / 2, _source.Size.Y * SourceYOffset);

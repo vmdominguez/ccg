@@ -6,12 +6,6 @@ namespace vmd.ccg.Godot.Cards;
 [Tool]
 [GlobalClass]
 public partial class CardRenderer : Resource {
-  // use the palette's first and second colors for valid/invalid
-  // TODO: can i do this with a theme?
-  private static readonly ColorPalette palette = GD.Load<ColorPalette>("res://palette.tres");
-  private static readonly Color PositiveColor = palette.Colors.Length >= 1 ? palette.Colors[0] : Colors.Green;
-  private static readonly Color NegativeColor = palette.Colors.Length >= 2 ? palette.Colors[1] : Colors.Red;
-
   [Export] public NodePath Face { get; set; }
   [Export] public BadgeBinding[] BadgeBindings { get; set; }
 
@@ -35,10 +29,10 @@ public partial class CardRenderer : Resource {
             && (baseValue.VariantType == Variant.Type.Int || baseValue.VariantType == Variant.Type.Float)) {
             var diff = @value.AsDouble() - baseValue.AsDouble();
             if (diff < 0) {
-              badge.Set("value_color", binding.PreferNegativeDifference ? PositiveColor : NegativeColor);
+              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Positive : Palette.Negative);
             }
             else if (diff > 0) {
-              badge.Set("value_color", binding.PreferNegativeDifference ? NegativeColor : PositiveColor);
+              badge.Set("value_color", binding.PreferNegativeDifference ? Palette.Negative : Palette.Positive);
             }
           }
           else {
