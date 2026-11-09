@@ -1,12 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using vmd.ccg.Core.Cards;
-using vmd.ccg.Core.Match.Commands;
-using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Match.Walls;
 using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
@@ -16,21 +11,13 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [TestSuite]
 [RequireGodotRuntime]
 public partial class TestWallSection {
-  private Core.Match.Match match;
   private SubViewport viewport;
   private Control wall;
   private WallSection wallSection;
-  private TestWallSceneWorkArtTextureRepository repo;
 
 
   [BeforeTest]
   public void Setup() {
-    match = MatchDebug.CreateMatch();
-    match.ExecuteCommand(new StartMatchCommand());
-    var testMatchRoot = TestContextContainer.From(match);
-    repo = new TestWallSceneWorkArtTextureRepository() { ImageSize = new Vector2I(6, 2) };
-    var testWorkDataRepoContainer = new TestContextContainer.Container<IWorkDataRepository>(repo);
-
     wall = new Control() {
       Size = new Vector2(6, 2),
     };
@@ -47,34 +34,17 @@ public partial class TestWallSection {
     };
     viewport.AddChild(wall);
 
-    testWorkDataRepoContainer.AddChild(viewport);
-    testMatchRoot.AddChild(testWorkDataRepoContainer);
-    AddNode(testMatchRoot);
+    AddNode(viewport);
   }
 
   [TestCase]
   public async Task FocusPosition_EmitsExpectedSignals() {
-    var workCardDefinition1 = TestCardRepository.GetNextTestCardDefinition(0) as WorkCardDefinition;
-    var work1 = new Work();
-    var workCardDefinition2 = TestCardRepository.GetNextTestCardDefinition(1) as WorkCardDefinition;
-    var work2 = new Work();
-    var workCardDefinition3 = new WorkCardDefinition(
-      Guid.NewGuid(),
-      "Work Card 3",
-      1,
-      new Core.WallVector(2, 1)
-    );
-    var work3 = new Work();
-    repo.Seed(new Dictionary<CardDefinition, Work>() {
-      [workCardDefinition1] = work1,
-      [workCardDefinition2] = work2,
-      [workCardDefinition3] = work3,
-    });
+    var imageSize = new Vector2I(6, 2);
 
-    var placement1 = new Core.Match.WorkPlacement(
-      match.CurrentTeam,
-      match.CurrentTeam.Players.Values.First(),
-      workCardDefinition1,
+    var work1 = new Work();
+    var placement1 = new WallSection.Placement(
+      new WorkData(work1, TestColors.ImageFrom(Colors.Red, imageSize)),
+      new TestWorkValues(new int[,] { { 1, 1 }, { 1, 1 } }),
       new Core.WallVector(0, 0)
     );
     wallSection.SetPlacements([placement1]);
@@ -94,16 +64,16 @@ public partial class TestWallSection {
       new Rect2(new Vector2(0, 0), new Vector2(2, 2))
     );
 
-    var placement2 = new Core.Match.WorkPlacement(
-      match.CurrentTeam,
-      match.CurrentTeam.Players.Values.First(),
-      workCardDefinition2,
+    var work2 = new Work();
+    var placement2 = new WallSection.Placement(
+      new WorkData(work2, TestColors.ImageFrom(Colors.Green, imageSize)),
+      new TestWorkValues(new int[,] { { 1, 1 }, { 1, 1 } }),
       new Core.WallVector(2, 0)
     );
-    var placement3 = new Core.Match.WorkPlacement(
-      match.CurrentTeam,
-      match.CurrentTeam.Players.Values.First(),
-      workCardDefinition3,
+    var work3 = new Work();
+    var placement3 = new WallSection.Placement(
+      new WorkData(work3, TestColors.ImageFrom(Colors.Blue, imageSize)),
+      new TestWorkValues(new int[,] { { 1 }, { 1 } }),
       new Core.WallVector(1, 0)
     );
     // place a second work next to the first and a third overlapping both
@@ -148,12 +118,9 @@ public partial class TestWallSection {
     wallSection.WallSectionSize = new Vector2I(6, 2);
     await wallSection.ToSignal(wallSection.GetTree(), SceneTree.SignalName.ProcessFrame);
 
-    var definition = new WorkCardDefinition(Guid.NewGuid(), "Oversized work texture", 1, new Core.WallVector(1, 1));
-    repo.SeedImageSize(definition, (Vector2I)(cellSize * new Vector2(1.5f, 1)));
-    var placement = new Core.Match.WorkPlacement(
-      match.CurrentTeam,
-      match.CurrentTeam.Players.Values.First(),
-      definition,
+    var placement = new WallSection.Placement(
+      new WorkData(new Work(), TestColors.NextImage(0, (Vector2I)(cellSize * new Vector2(1.5f, 1)))),
+      new TestWorkValues(new int[,] { { 1 } }),
       new Core.WallVector(0, 0)
     );
     wallSection.SetPlacements([placement]);
@@ -206,14 +173,11 @@ public partial class TestWallSection {
           values[x, y] = i + 1;
         }
       }
-      var definition = new WorkCardDefinition(Guid.NewGuid(), $"Work {p.Name}", 1, p.Size, values);
-      repo.SeedImageSize(definition, (Vector2I)(cellSize * p.Size.ToGodot()));
-      var team = match.Teams[i % match.Teams.Count];
-      return new Core.Match.WorkPlacement(
-        team,
-        team.Players.Values.First(),
-        definition,
-        p.Position
+      return new WallSection.Placement(
+        new WorkData(new Work(), TestColors.NextImage(i, (Vector2I)(cellSize * p.Size.ToGodot()))),
+        new TestWorkValues(values),
+        p.Position,
+        TestColors.Next(i % 2)
       );
     }).ToList();
     wallSection.SetPlacements(placements);

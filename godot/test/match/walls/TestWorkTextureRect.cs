@@ -2,11 +2,9 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
-using Godot;
 using static GdUnit4.Assertions;
+using Godot;
 using vmd.ccg.Godot.Match.Walls;
-using vmd.ccg.Core.Cards;
-using System;
 
 namespace vmd.ccg.Godot.Test.Match.Walls;
 
@@ -47,28 +45,26 @@ public class TestWorkTextureRect {
 
   [TestCase]
   public async Task Values_MatchesSnapshot() {
-    var repo = new TestWallSceneWorkArtTextureRepository {
-      ImageSize = new Vector2I(300, 200)
-    };
-    var root = new TestContextContainer.Container<IWorkDataRepository>(repo);
-    AddNode(root);
+    var size = new Vector2I(300, 200);
 
-    var workCard = new WorkCardDefinition(Guid.NewGuid(), "test work", 0, new Core.WallVector(3, 2), new int[,] {
-      {1,2,3},
-      {9,8,7},
-    });
-    var workTextureRect = new WorkTextureRect(workCard) {
-      Size = repo.ImageSize,
+    var workTextureRect = new WorkTextureRect() {
+      Size = size,
+      Texture = TestColors.ImageFrom(new Color(Colors.Maroon, 0.8f), size),
+      Values = new TestWorkValues(new int[,] {
+        {1,9},
+        {2,8},
+        {3,7},
+      }),
     };
     workTextureRect.ShowValues();
 
     var subviewport = new SubViewport() {
-      Size = repo.ImageSize,
+      Size = size,
       RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
       TransparentBg = true,
     };
 
-    root.AddChild(subviewport);
+    AddNode(subviewport);
     subviewport.AddChild(workTextureRect);
 
     workTextureRect.Progress = 1;

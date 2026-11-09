@@ -19,12 +19,11 @@ public record PlayWorkCardArgs(int WallSectionIndex, WallVector Position) : IPla
     => new(d.Get<int>("wallSectionIndex"), WallVector.FromDictionary(d.Get<IDictionary>("position")));
 }
 
-public record WorkCardDefinition : CardDefinition {
+public record WorkCardDefinition : CardDefinition, IWorkValues {
   public WallVector Size { get; }
   private readonly int[,] _values;
-  public int this[WallVector position] {
-    get => _values[position.X, position.Y];
-  }
+  public int this[int x, int y] => _values[x, y];
+  public int this[WallVector position] => this[position.X, position.Y];
 
   public WorkCardDefinition(Guid id, string name, int baseCost, WallVector size, int[,]? values = null)
     : base(id, name, baseCost) {

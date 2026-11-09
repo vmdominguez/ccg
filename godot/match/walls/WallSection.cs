@@ -3,8 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Core;
-using vmd.ccg.Core.Cards;
-using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Cards;
 using vmd.ccg.Godot.Works;
 
@@ -13,6 +11,8 @@ namespace vmd.ccg.Godot.Match.Walls;
 [GlobalClass]
 [Tool]
 public partial class WallSection : Control {
+  public record Placement(WorkData WorkData, IWorkValues Values, WallVector Position, Color? TeamColor = null);
+
   [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Work work, Rect2 placementRect);
   [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
@@ -39,12 +39,12 @@ public partial class WallSection : Control {
   public Vector2 CellSize => Size / WallSectionSize;
   public WallVector WallVectorFromLocalPosition(Vector2 position) => (position / CellSize).ToWallVectorFloor();
 
-  private readonly List<(WorkPlacement, WorkTextureRect)> _placements = [];
-  private (WorkPlacement, WorkTextureRect)?[,] _grid;
+  private readonly List<(Placement, WorkTextureRect)> _placements = [];
+  private (Placement WorkPlacement, WorkTextureRect WorkTextureRect)?[,] _grid;
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
 
   private bool _isPlacing = false;
-  public async Task AddPlacement(Card card, WorkPlacement placement) {
+  public async Task AddPlacement(Card card, Placement placement) {
     _isPlacing = true;
     RemoveFocus();
 
@@ -100,10 +100,10 @@ public partial class WallSection : Control {
     }
 
     _placements.Clear();
-    _grid = new (WorkPlacement, WorkTextureRect)?[WallSectionSize.X, WallSectionSize.Y];
+    _grid = new (Placement, WorkTextureRect)?[WallSectionSize.X, WallSectionSize.Y];
   }
 
-  public void SetPlacements(IEnumerable<WorkPlacement> placements) {
+  public void SetPlacements(IEnumerable<Placement> placements) {
     ClearPlacements();
 
     foreach (var placement in placements) {
@@ -112,14 +112,17 @@ public partial class WallSection : Control {
     }
   }
 
-  private WorkTextureRect AddPlacementInternal(WorkPlacement placement) {
+  private WorkTextureRect AddPlacementInternal(Placement placement) {
     var placementRect = GetPlacementRect(placement);
-    var workTextureRect = new WorkTextureRect(placement.Work) {
+
+    var workTextureRect = new WorkTextureRect() {
       Owner = null,
       Position = placementRect.Position,
       Size = placementRect.Size,
+      Texture = placement.WorkData.Art,
+      Values = placement.Values,
     };
-    if (GetTeamColor(placement) is { } teamColor) {
+    if (placement.TeamColor is { } teamColor) {
       workTextureRect.TeamColor = teamColor;
     }
     Works.AddChild(workTextureRect);
@@ -129,7 +132,7 @@ public partial class WallSection : Control {
 
     /* Update our grid, which maps WallPosition to the work placed there, if any. */
     var metadata = (placement, workTextureRect);
-    var placementFinalPosition = placement.Position + placement.Work.Size;
+    var placementFinalPosition = placement.Position + placement.Values.Size;
     // we're placing a work between placement.Position and placementFinalPosition
     for (int x = placement.Position.X; x < placementFinalPosition.X; x++) {
       for (int y = placement.Position.Y; y < placementFinalPosition.Y; y++) {
@@ -152,24 +155,12 @@ public partial class WallSection : Control {
 
       workTextureRect.Position = placementRect.Position;
       workTextureRect.Size = placementRect.Size;
-
-      if (GetTeamColor(placement) is { } teamColor) {
-        workTextureRect.TeamColor = teamColor;
-      }
     }
   }
 
-  private Rect2 GetPlacementRect(WorkPlacement placement)
-    => new(CellSize * placement.Position.ToGodot(), CellSize * placement.Work.Size.ToGodot());
+  private Rect2 GetPlacementRect(Placement placement)
+    => new(CellSize * placement.Position.ToGodot(), CellSize * placement.Values.Size.ToGodot());
 
-  private Color? GetTeamColor(WorkPlacement placement) {
-    var matchContext = this.GetContext<MatchContext>();
-    if (matchContext is not null && matchContext.TeamColors.TryGetValue(placement.Team, out var color)) {
-      return color;
-    }
-
-    return null;
-  }
 
   public override void _Notification(int what) {
     switch ((long)what) {
@@ -198,19 +189,19 @@ public partial class WallSection : Control {
       workTexture.ShowValues();
     }
 
-    var positionMetadata = _grid[position.X, position.Y];
-    if (positionMetadata.HasValue) {
+    var maybePositionMetadata = _grid[position.X, position.Y];
+    if (maybePositionMetadata is { } positionMetadata) {
       var prevFocusedWorkTextureRect = _focusedWorkTextureRect;
       RemoveWorkFocus(emit: false);
-      _focusedWorkTextureRect = positionMetadata.Value.Item2;
+      _focusedWorkTextureRect = positionMetadata.WorkTextureRect;
       if (!_showFocusedWorkValues) {
         _focusedWorkTextureRect.HideValues();
       }
 
       // determine which of the work's cells are currently visible
       List<WallVector> visibleCells = [];
-      var placement = positionMetadata.Value.Item1;
-      var placementFinalPosition = placement.Position + placement.Work.Size;
+      var placement = positionMetadata.WorkPlacement;
+      var placementFinalPosition = placement.Position + placement.Values.Size;
       for (var x = placement.Position.X; x < placementFinalPosition.X; x++) {
         for (var y = placement.Position.Y; y < placementFinalPosition.Y; y++) {
           if (_grid[x, y] == positionMetadata) {
@@ -222,8 +213,8 @@ public partial class WallSection : Control {
       // move the WorkTextureRect to be the last child so it is visible on top of all of the other works
       Works.MoveChild(_focusedWorkTextureRect, _placements.Count - 1);
 
-      if (_focusedWorkTextureRect.Work != default) {
-        EmitSignal(SignalName.WorkFocused, WallSectionIndex, _focusedWorkTextureRect.Work, GetPlacementRect(placement));
+      if (placement.WorkData.Work != default) {
+        EmitSignal(SignalName.WorkFocused, WallSectionIndex, placement.WorkData.Work, GetPlacementRect(placement));
       }
       else if (prevFocusedWorkTextureRect is not null) {
         EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
@@ -294,43 +285,4 @@ public partial class WallSection : Control {
   }
   public void HideTargetRect() => TargetRect.Visible = false;
   #endregion
-
-  private (
-    global::Godot.Collections.Dictionary,
-    MatchContext,
-    int, CardInstance,
-    WorkCardDefinition,
-    WallVector
-  )? ParseDropData(Vector2 atPosition, Variant data) {
-    if (data.VariantType != Variant.Type.Dictionary) {
-      return null;
-    }
-    var dict = data.AsGodotDictionary();
-    if (!dict.TryGetValue("card_index", out var indexVariant)
-      || indexVariant.VariantType != Variant.Type.Int) {
-      return null;
-    }
-    var cardIndex = indexVariant.As<int>();
-    if (cardIndex < 0) {
-      GD.PushWarning("Could not determine hand index of card");
-      return null;
-    }
-
-    var matchContext = this.GetContext<MatchContext>();
-    if (matchContext is null) {
-      GD.PushWarning($"{nameof(MatchContext)} not found");
-      return null;
-    }
-
-    if (cardIndex >= matchContext.Match.Players[matchContext.PerspectivePlayerId].Hand.Count) {
-      GD.PushWarning($"{matchContext.Match.Players[matchContext.PerspectivePlayerId].Name} does not have a work card in their hand at index {cardIndex}");
-      return null;
-    }
-    var card = matchContext.Match.Players[matchContext.PerspectivePlayerId].Hand[cardIndex];
-    if (card.Definition is not WorkCardDefinition workCardDefinition) {
-      return null;
-    }
-
-    return (dict, matchContext, cardIndex, card, workCardDefinition, (atPosition / CellSize).ToWallVectorFloor());
-  }
 }

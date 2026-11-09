@@ -62,7 +62,7 @@ public partial class TestCardRepository(
   CardData ICardDataRepository.Create(CardInstance instance)
     => Ensure(instance.Definition.Id).Data.Duplicate() as CardData;
 
-  IWorkDataRepository.WorkData IWorkDataRepository.Get(Guid id) {
+  WorkData IWorkDataRepository.Get(Guid id) {
     if (Ensure(id).Data is WorkCardData workCardData) {
       return new(workCardData.Work, workCardData.Art);
     }

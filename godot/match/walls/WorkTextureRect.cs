@@ -2,8 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using vmd.ccg.Core.Cards;
-using vmd.ccg.Godot.Works;
+using vmd.ccg.Core;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
@@ -12,10 +11,7 @@ namespace vmd.ccg.Godot.Match.Walls;
 public partial class WorkTextureRect : TextureRect {
   public WorkTextureRect() : base() {
     MouseFilter = MouseFilterEnum.Ignore;
-  }
-
-  public WorkTextureRect(WorkCardDefinition definition) : this() {
-    Definition = definition;
+    ExpandMode = ExpandModeEnum.IgnoreSize;
   }
 
   private const int NumRows = 5;
@@ -36,7 +32,7 @@ public partial class WorkTextureRect : TextureRect {
     set {
       field = value;
       if (IsNodeReady()) {
-        foreach (var cell in Values.GetChildren().OfType<Control>()) {
+        foreach (var cell in ValuesContainer.GetChildren().OfType<Control>()) {
           foreach (var badge in cell.GetChildren().OfType<Control>()) {
             badge.Set("background_spray_color", TeamColor);
           }
@@ -56,21 +52,19 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
-  public Work Work { get; private set; }
-
-  public WorkCardDefinition Definition {
+  public IWorkValues Values {
     get;
-    private set {
+    set {
       field = value;
       if (IsNodeReady()) {
-        UpdateWorkVisuals();
+        UpdateValues();
       }
     }
   }
 
-  private GridContainer Values => this.EnsureControlNode<GridContainer>("Values", n => n.Visible = false);
-  public void ShowValues() => Values.Visible = true;
-  public void HideValues() => Values.Visible = false;
+  private GridContainer ValuesContainer => this.EnsureControlNode<GridContainer>("Values", n => n.Visible = false);
+  public void ShowValues() => ValuesContainer.Visible = true;
+  public void HideValues() => ValuesContainer.Visible = false;
 
   public const float ValueBadgeAspectRatio = 37f / 40f;
   public const float ValueBadgeHeightRatio = 3f / 5f;
@@ -78,8 +72,8 @@ public partial class WorkTextureRect : TextureRect {
   public override void _Ready() {
     StretchMode = StretchModeEnum.KeepAspectCovered;
 
-    UpdateWorkVisuals();
     UpdateProgress();
+    UpdateValues();
   }
 
   public override void _Notification(int what) {
@@ -90,42 +84,30 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
-  private void UpdateWorkVisuals() {
-    if (Definition is null) {
-      return;
-    }
-
-    var repo = this.GetContext<IWorkDataRepository>();
-    if (repo is null) {
-      GD.PushWarning($"{nameof(IWorkDataRepository)} not found");
-      return;
-    }
-
-    var workData = repo.Get(Definition.Id);
-    Work = workData.Work;
-    Texture = workData.Art;
-    ExpandMode = ExpandModeEnum.IgnoreSize;
-
-
+  private void UpdateValues() {
     /* (re)create badges representing the work's values */
 
-    foreach (var child in Values.GetChildren()) {
+    foreach (var child in ValuesContainer.GetChildren()) {
       child.Free();
     }
-    Values.Columns = Definition.Size.X;
+
+    if (Values is null) {
+      return;
+    }
+
+    ValuesContainer.Columns = Values.Size.X;
 
     var (cellSize, badgeSize) = ValuesSizes();
-    var matchContext = this.GetContext<MatchContext>();
 
-    for (int y = 0; y < Definition.Size.Y; y++) {
-      for (int x = 0; x < Definition.Size.X; x++) {
+    for (int row = 0; row < Values.Size.Y; row++) {
+      for (int col = 0; col < Values.Size.X; col++) {
         var cell = new CenterContainer() {
           Owner = null,
           CustomMinimumSize = cellSize,
           MouseFilter = MouseFilterEnum.Ignore,
         };
 
-        var @value = Definition[new Core.WallVector(x, y)];
+        var @value = Values[col, row];
         var badgeScene = GD.Load<PackedScene>("res://match/walls/work_value_badge.tscn");
         var badge = badgeScene.Instantiate<Control>();
         badge.Set("value", @value);
@@ -133,13 +115,14 @@ public partial class WorkTextureRect : TextureRect {
         badge.CustomMinimumSize = badgeSize;
 
         cell.AddChild(badge);
-        Values.AddChild(cell);
+        ValuesContainer.AddChild(cell);
       }
     }
+
   }
 
   private (Vector2, Vector2) ValuesSizes() {
-    var cellSize = Size / Definition.Size.ToGodot();
+    var cellSize = Size / Values.Size.ToGodotI();
     var badgeHeight = cellSize.Y * ValueBadgeHeightRatio;
     var badgeWidth = badgeHeight * ValueBadgeAspectRatio;
     var badgeSize = new Vector2(badgeWidth, badgeHeight);
@@ -148,12 +131,12 @@ public partial class WorkTextureRect : TextureRect {
   }
 
   private void ResizeValues() {
-    if (Definition is null) {
+    if (Values is null) {
       return;
     }
 
     var (cellSize, badgeSize) = ValuesSizes();
-    foreach (var cell in Values.GetChildren().OfType<Control>()) {
+    foreach (var cell in ValuesContainer.GetChildren().OfType<Control>()) {
       cell.CustomMinimumSize = cellSize;
       foreach (var badge in cell.GetChildren().OfType<Control>()) {
         badge.CustomMinimumSize = badgeSize;

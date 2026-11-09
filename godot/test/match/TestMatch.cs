@@ -24,7 +24,10 @@ public class TestMatch {
   private void Setup(Core.Match.Match coreMatch, TestCardRepository repo) {
     _context = new Godot.Match.Match.MatchSceneContext(
       coreMatch,
-      TestContextContainer.TeamColors(coreMatch),
+      coreMatch.Teams.Index().ToDictionary(
+        pair => pair.Item,
+        pair => TestColors.Next(pair.Index)
+      ),
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
       repo,
       repo

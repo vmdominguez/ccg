@@ -112,7 +112,11 @@ public partial class Match :
     wall.WorkFocused += OnWorkFocused;
     wall.WorkUnfocused += OnWorkUnfocused;
     wall.WorkPlacementCompleted += OnWorkPlacementCompleted;
-    wall.SetSections(Context.Match.Wall);
+    wall.SetSections(
+      Context.Match.Wall.Select(s
+        => new Wall.SectionState(s.Size, s.Works.Select(ToGodotPlacement))
+      )
+    );
     WallContainer.AddChild(wall);
 
     var player = Context.PerspectivePlayer;
