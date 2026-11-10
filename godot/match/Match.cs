@@ -104,13 +104,14 @@ public partial class Match : Node2D {
     );
     WallContainer.AddChild(wall);
 
-    var player = Context.PerspectivePlayer;
+    UpdateAPBadge();
+
     var team = Context.Match.Teams.First(t => t.Players.Keys.Contains(Context.PerspectivePlayerId));
     if (Context.TeamColors.TryGetValue(team, out var teamColor)) {
       Hand.TeamColor = teamColor;
     }
-    Hand.SetCards(player.Hand.Select(ToCardState));
-    Hand.EnablePlay = player.Active;
+    Hand.SetCards(Context.PerspectivePlayer.Hand.Select(ToCardState));
+    Hand.EnablePlay = Context.PerspectivePlayer.Active;
   }
 
   private void OnTeamTurnStarted(TurnStartedEvent @event) {

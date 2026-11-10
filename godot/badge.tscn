@@ -17,6 +17,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_74ybd")
 
 [node name="BackgroundSpray" type="TextureRect" parent="." unique_id=223251003]
@@ -27,6 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 expand_mode = 5
 stretch_mode = 5
 
@@ -37,6 +39,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 5
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 5
@@ -45,6 +48,7 @@ theme_override_constants/margin_bottom = 5
 [node name="Icon" type="TextureRect" parent="MarginContainer" unique_id=1282573235]
 self_modulate = Color(0, 0, 0, 1)
 layout_mode = 2
+mouse_filter = 2
 expand_mode = 5
 stretch_mode = 5
 
@@ -56,6 +60,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_1jf6b")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 24
 text = "0"
 horizontal_alignment = 1

@@ -61,6 +61,12 @@ var vector_character_spacing := -1
 		value_color = value
 		if is_node_ready():
 			_update_value_label()
+			
+@export var vector_separator: String = "×":
+	set(value):
+		vector_separator = value
+		if is_node_ready():
+			_update_value_label()
 		
 @export_category("Appearance")
 
@@ -90,7 +96,7 @@ func _update_value_label() -> void:
 	var valStr: String
 	match typeof(value):
 		TYPE_VECTOR2I:
-			valStr = "%d×%d" % [value.x, value.y]
+			valStr = "%d%s%d" % [value.x, vector_separator, value.y]
 		_:
 			valStr = str(value)
 	value_label.text = valStr

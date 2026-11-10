@@ -14,6 +14,8 @@ namespace vmd.ccg.Godot.Match;
 public partial class Match {
   private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
     if (@event.Player.Id == Context.PerspectivePlayerId) {
+      UpdateAPBadge();
+
       foreach (var card in Hand.GetCards()) {
         card.Glow = @event.AP >= card.CurrentCost;
       }

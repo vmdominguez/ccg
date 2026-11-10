@@ -3,13 +3,16 @@
 [ext_resource type="Script" uid="uid://b2nah5ho5b2vw" path="res://match/Match.cs" id="1_bfv77"]
 [ext_resource type="Script" uid="uid://bccm3cfcnk5g0" path="res://match/Hand.cs" id="2_45syu"]
 [ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="3_45syu"]
+[ext_resource type="PackedScene" uid="uid://cqmi8nny4rf4x" path="res://badge.tscn" id="3_bv6ra"]
 [ext_resource type="Texture2D" uid="uid://ct50krns7306s" path="res://art/icons/icon-arrow-left.svg" id="3_is1rr"]
 [ext_resource type="Shader" uid="uid://c42rggqmrgrmk" path="res://shaders/drop_shadow.gdshader" id="3_o01mu"]
 [ext_resource type="Script" uid="uid://cimt6iij6j05k" path="res://DropShadowButton.cs" id="4_fy4bm"]
 [ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
+[ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="4_m6kq4"]
+[ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="5_bv6ra"]
 [ext_resource type="Script" uid="uid://ob6dolt7swbn" path="res://match/tooltip/TooltipLayer.cs" id="5_k8j4r"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_o01mu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1vuqr"]
 shader = ExtResource("3_o01mu")
 shader_parameter/shadow_color = Color(1, 1, 1, 1)
 shader_parameter/shadow_offset = Vector2(0, 0)
@@ -47,6 +50,7 @@ layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("2_45syu")
 TeamColor = Color(0.54509807, 0, 0, 1)
+EnablePlay = true
 EnableMouseInput = true
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
 
@@ -80,10 +84,24 @@ mouse_filter = 2
 [node name="BottomSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer" unique_id=548995053]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 24
 alignment = 2
 
+[node name="APBadge" parent="UILayer/UI/HUD/VBoxContainer/BottomSection" unique_id=1990055612 instance=ExtResource("3_bv6ra")]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+background_spray_texture = ExtResource("4_m6kq4")
+background_spray_color = Color(0.67058825, 0.27450982, 0.9372549, 1)
+icon_texture = ExtResource("5_bv6ra")
+icon_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+icon_drop_shadow = true
+icon_drop_shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+vector_separator = "/"
+margin = 10
+font_size = 36
+
 [node name="EndTurnButton" type="TextureButton" parent="UILayer/UI/HUD/VBoxContainer/BottomSection" unique_id=355703249]
-material = SubResource("ShaderMaterial_o01mu")
+material = SubResource("ShaderMaterial_1vuqr")
 custom_minimum_size = Vector2(150, 100)
 layout_mode = 2
 action_mode = 0
