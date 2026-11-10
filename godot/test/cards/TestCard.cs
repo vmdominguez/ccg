@@ -68,5 +68,5 @@ public class TestCard {
     AssertObject(negativeDiffColor).IsNotEqual(positiveDiffColor);
   }
 
-  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p });
+  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p.CardData });
 }

@@ -10,6 +10,8 @@ public class WallSection(WallVector size) {
   private readonly List<WorkPlacement> _works = [];
   public IReadOnlyList<WorkPlacement> Works => _works;
 
+  public WorkPlacement this[WallVector position] => _placements[position.X, position.Y];
+
   public bool CanPlace(WorkCardDefinition work, WallVector position)
     => (position + work.Size) <= Size;
 

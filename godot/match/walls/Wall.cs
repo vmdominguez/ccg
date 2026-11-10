@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using vmd.ccg.Core;
-using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
@@ -11,7 +10,7 @@ namespace vmd.ccg.Godot.Match.Walls;
 public partial class Wall : Node2D {
   public record SectionState(WallVector Size, IEnumerable<WallSection.Placement> Placements);
 
-  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Work work, Rect2 placementRect);
+  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Vector2I wallPosition, Rect2 placementRect);
   [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
 
@@ -75,8 +74,8 @@ public partial class Wall : Node2D {
     }
   }
 
-  private void OnWallSectionWorkFocused(int sectionIndex, Work work, Rect2 placementRect)
-    => EmitSignal(SignalName.WorkFocused, sectionIndex, work, placementRect);
+  private void OnWallSectionWorkFocused(int sectionIndex, Vector2I wallPosition, Rect2 placementRect)
+    => EmitSignal(SignalName.WorkFocused, sectionIndex, wallPosition, placementRect);
   private void OnWallSectionWorkUnfocused(int sectionIndex)
     => EmitSignal(SignalName.WorkUnfocused, sectionIndex);
   private void OnWallSectionWorkPlacementCompleted(int sectionIndex) {

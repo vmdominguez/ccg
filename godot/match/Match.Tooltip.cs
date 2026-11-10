@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using Godot;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Godot.Cards;
-using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Tooltip;
-using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -13,26 +12,38 @@ public partial class Match {
   public static readonly Vector2 TooltipOffset = new(16, 0);
 
   private void OnCardHovered(Card card) {
-    if (card.CardData is WorkCardData workCardData && workCardData.Work != default) {
-      List<Control> content = [new WorkArtistsTooltipContent(workCardData.Work)];
-      if (card.HandIndex >= 0
-        && Context.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
-        content.Add(WorkValuesTooltipContent.From(workCardDefinition));
+    if (card.HandIndex >= 0
+      && Context.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
+      List<Control> content = [];
+      if (Context.ResourceRepository.GetWorkData(workCardDefinition) is { } workData) {
+        content.Add(new WorkArtistsTooltipContent(workData));
       }
+      content.Add(WorkValuesTooltipContent.From(workCardDefinition));
 
       TooltipLayer.ShowTooltip(card.GetGlobalRect(), content, TooltipOffset);
     }
   }
 
-  private void OnWorkFocused(int wallSectionIndex, Work work, Rect2 placementRect) {
-    if (work == default || Hand.IsTargeting) {
+  private void OnWorkFocused(int wallSectionIndex, Vector2I wallPosition, Rect2 placementRect) {
+    if (Hand.IsTargeting) {
+      return;
+    }
+
+    var placement = Context.Match.Wall[wallSectionIndex][wallPosition.ToWallVector()];
+    if (placement is null) {
+      GD.PushWarning($"Couldn't find {nameof(WorkPlacement)} on wall at position {wallPosition}");
+      return;
+    }
+    var workData = Context.ResourceRepository.GetWorkData(placement.Work);
+    if (workData is null) {
+      TooltipLayer.HideTooltip();
       return;
     }
 
     var wallSectionGlobalPosition = Wall[wallSectionIndex].GlobalPosition;
     TooltipLayer.ShowTooltip(
       new Rect2(wallSectionGlobalPosition + placementRect.Position, placementRect.Size),
-      [new WorkArtistsTooltipContent(work)],
+      [new WorkArtistsTooltipContent(workData)],
       TooltipOffset
     );
   }

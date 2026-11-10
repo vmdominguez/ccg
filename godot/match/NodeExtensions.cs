@@ -4,17 +4,6 @@ using Godot;
 namespace vmd.ccg.Godot.Match;
 
 public static class NodeExtensions {
-  public static TContext GetContext<TContext>(this Node node) {
-    Node current = node.GetParent();
-    while (current is not null) {
-      if (current is IContextContainer<TContext> container) {
-        return container.Context;
-      }
-      current = current.GetParent();
-    }
-    return default;
-  }
-
   public static T EnsureNode<T>(this Node parent, string name, Func<T> factory, Action<T> initialize = null) where T : Node {
     var node = parent.GetNodeOrNull<T>(name);
     if (node is null) {

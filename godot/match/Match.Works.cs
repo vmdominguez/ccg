@@ -13,7 +13,7 @@ public partial class Match {
 
   private WallSection.Placement ToGodotPlacement(Core.Match.WorkPlacement corePlacement)
     => new(
-          Context.WorkRepository.Get(corePlacement.Work.Id),
+          Context.ResourceRepository.GetWorkArt(corePlacement.Work),
           corePlacement.Work,
           corePlacement.Position,
           Context.TeamColors.TryGetValue(corePlacement.Team, out var teamColor) ? teamColor : null

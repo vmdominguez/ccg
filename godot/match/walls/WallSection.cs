@@ -4,16 +4,15 @@ using System.Threading.Tasks;
 using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Godot.Cards;
-using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Walls;
 
 [GlobalClass]
 [Tool]
 public partial class WallSection : Control {
-  public record Placement(WorkData WorkData, IWorkValues Values, WallVector Position, Color? TeamColor = null);
+  public record Placement(Texture2D Art, IWorkValues Values, WallVector Position, Color? TeamColor = null);
 
-  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Work work, Rect2 placementRect);
+  [Signal] public delegate void WorkFocusedEventHandler(int sectionIndex, Vector2I wallPosition, Rect2 placementRect);
   [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
 
@@ -119,7 +118,7 @@ public partial class WallSection : Control {
       Owner = null,
       Position = placementRect.Position,
       Size = placementRect.Size,
-      Texture = placement.WorkData.Art,
+      Texture = placement.Art,
       Values = placement.Values,
     };
     if (placement.TeamColor is { } teamColor) {
@@ -213,12 +212,7 @@ public partial class WallSection : Control {
       // move the WorkTextureRect to be the last child so it is visible on top of all of the other works
       Works.MoveChild(_focusedWorkTextureRect, _placements.Count - 1);
 
-      if (placement.WorkData.Work != default) {
-        EmitSignal(SignalName.WorkFocused, WallSectionIndex, placement.WorkData.Work, GetPlacementRect(placement));
-      }
-      else if (prevFocusedWorkTextureRect is not null) {
-        EmitSignal(SignalName.WorkUnfocused, WallSectionIndex);
-      }
+      EmitSignal(SignalName.WorkFocused, WallSectionIndex, placement.Position.ToGodotI(), GetPlacementRect(placement));
     }
     else {
       Overlay.ClearHighlightedCells();

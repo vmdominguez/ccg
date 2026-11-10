@@ -17,19 +17,19 @@ namespace vmd.ccg.Godot.Test.Match;
 [RequireGodotRuntime]
 public class TestMatch {
   public static readonly IReadOnlyList<WallVector> WallSizes = [new WallVector(2, 2), new WallVector(4, 2)];
-  private Godot.Match.Match.MatchSceneContext _context;
+  private MatchContext _context;
   private Godot.Match.Match _match;
   private Viewport _viewport;
 
   private void Setup(Core.Match.Match coreMatch, TestCardRepository repo) {
-    _context = new Godot.Match.Match.MatchSceneContext(
+    _context = new MatchContext(
       coreMatch,
+      coreMatch.Teams[0].Players.First().Key,
       coreMatch.Teams.Index().ToDictionary(
         pair => pair.Item,
         pair => TestColors.Next(pair.Index)
       ),
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
-      repo,
       repo
     );
 

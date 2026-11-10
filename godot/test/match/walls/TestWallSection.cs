@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using vmd.ccg.Godot.Match.Walls;
-using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
 
 namespace vmd.ccg.Godot.Test.Match.Walls;
@@ -41,9 +40,8 @@ public partial class TestWallSection {
   public async Task FocusPosition_EmitsExpectedSignals() {
     var imageSize = new Vector2I(6, 2);
 
-    var work1 = new Work();
     var placement1 = new WallSection.Placement(
-      new WorkData(work1, TestColors.ImageFrom(Colors.Red, imageSize)),
+      TestColors.ImageFrom(Colors.Red, imageSize),
       new TestWorkValues(new int[,] { { 1, 1 }, { 1, 1 } }),
       new Core.WallVector(0, 0)
     );
@@ -60,19 +58,17 @@ public partial class TestWallSection {
       1,
       WallSection.SignalName.WorkFocused,
       0,
-      work1,
+      new Vector2I(0, 0),
       new Rect2(new Vector2(0, 0), new Vector2(2, 2))
     );
 
-    var work2 = new Work();
     var placement2 = new WallSection.Placement(
-      new WorkData(work2, TestColors.ImageFrom(Colors.Green, imageSize)),
+      TestColors.ImageFrom(Colors.Green, imageSize),
       new TestWorkValues(new int[,] { { 1, 1 }, { 1, 1 } }),
       new Core.WallVector(2, 0)
     );
-    var work3 = new Work();
     var placement3 = new WallSection.Placement(
-      new WorkData(work3, TestColors.ImageFrom(Colors.Blue, imageSize)),
+      TestColors.ImageFrom(Colors.Blue, imageSize),
       new TestWorkValues(new int[,] { { 1 }, { 1 } }),
       new Core.WallVector(1, 0)
     );
@@ -84,7 +80,7 @@ public partial class TestWallSection {
       2,
       WallSection.SignalName.WorkFocused,
       0,
-      work1,
+      new Vector2I(0, 0),
       new Rect2(new Vector2(0, 0), new Vector2(2, 2))
     );
 
@@ -93,7 +89,7 @@ public partial class TestWallSection {
       1,
       WallSection.SignalName.WorkFocused,
       0,
-      work3,
+      new Vector2I(1, 0),
       new Rect2(new Vector2(1, 0), new Vector2(2, 1))
     );
 
@@ -102,7 +98,7 @@ public partial class TestWallSection {
       1,
       WallSection.SignalName.WorkFocused,
       0,
-      work2,
+      new Vector2I(2, 0),
       new Rect2(new Vector2(2, 0), new Vector2(2, 2))
     );
 
@@ -119,7 +115,7 @@ public partial class TestWallSection {
     await wallSection.ToSignal(wallSection.GetTree(), SceneTree.SignalName.ProcessFrame);
 
     var placement = new WallSection.Placement(
-      new WorkData(new Work(), TestColors.NextImage(0, (Vector2I)(cellSize * new Vector2(1.5f, 1)))),
+      TestColors.NextImage(0, (Vector2I)(cellSize * new Vector2(1.5f, 1))),
       new TestWorkValues(new int[,] { { 1 } }),
       new Core.WallVector(0, 0)
     );
@@ -174,7 +170,7 @@ public partial class TestWallSection {
         }
       }
       return new WallSection.Placement(
-        new WorkData(new Work(), TestColors.NextImage(i, (Vector2I)(cellSize * p.Size.ToGodot()))),
+        TestColors.NextImage(i, (Vector2I)(cellSize * p.Size.ToGodot())),
         new TestWorkValues(values),
         p.Position,
         TestColors.Next(i % 2)

@@ -21,7 +21,7 @@ public partial class Match {
   }
 
   private Card.CardState ToCardState(CardInstance cardInstance) {
-    var cardData = Context.CardDataRepository.Create(cardInstance);
+    var cardData = Context.ResourceRepository.CreateCardData(cardInstance);
     return new(cardData, cardInstance.CurrentCost, Context.PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 

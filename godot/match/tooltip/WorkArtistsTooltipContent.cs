@@ -5,8 +5,8 @@ using vmd.ccg.Godot.Works;
 namespace vmd.ccg.Godot.Match.Tooltip;
 
 [Tool]
-public partial class WorkArtistsTooltipContent(Work work) : VBoxContainer {
-  private readonly Work _work = work;
+public partial class WorkArtistsTooltipContent(WorkData work) : VBoxContainer {
+  private readonly WorkData _work = work;
 
   public override void _Ready() {
     if (_work.Artists is not null && _work.Artists.Length != 0) {

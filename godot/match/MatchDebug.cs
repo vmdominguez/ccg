@@ -24,11 +24,11 @@ public static class MatchDebug {
       [
         new Team(
           "Team 1",
-          new Player(0, "player 1", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
+          new Player(0, "player 1", Enumerable.Range(0, 10).Select(TestCardRepository.GetNextTestCardDefinition).Reverse())
         ),
         new Team(
           "Team 2",
-          new Player(1, "player 2", TestCardRepository.GenerateTestCardDefinitions(cardCount, reverse: true))
+          new Player(1, "player 2", Enumerable.Range(10, 10).Select(TestCardRepository.GetNextTestCardDefinition).Reverse())
         ),
       ]
     );
@@ -41,15 +41,15 @@ public static class MatchDebug {
   public static PackedScene LoadDebugWallScene() =>
     GD.Load<PackedScene>("res://match/walls/braga/braga.tscn");
 
-  public static Match.MatchSceneContext DebugContext(Core.Match.Match match)
+  public static MatchContext DebugContext(Core.Match.Match match)
     => new(
         match,
+        match.Teams[0].Players.First().Key,
         match.Teams.ToDictionary(
           team => team,
           team => team.Name == "Team 1" ? Colors.DarkRed : Colors.SeaGreen
         ),
         LoadDebugWallScene(),
-        repo,
         repo
       );
 }
