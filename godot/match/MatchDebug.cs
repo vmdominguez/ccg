@@ -23,11 +23,11 @@ public static class MatchDebug {
       wallSizes ?? [new WallVector(6, 2)],
       [
         new Team(
-          "Team 1",
+          "Charolastras",
           new Player(0, "player 1", Enumerable.Range(0, 10).Select(TestCardRepository.GetNextTestCardDefinition).Reverse())
         ),
         new Team(
-          "Team 2",
+          "GG's",
           new Player(1, "player 2", Enumerable.Range(10, 10).Select(TestCardRepository.GetNextTestCardDefinition).Reverse())
         ),
       ]
@@ -47,7 +47,7 @@ public static class MatchDebug {
         match.Teams[0].Players.First().Key,
         match.Teams.ToDictionary(
           team => team,
-          team => team.Name == "Team 1" ? Colors.DarkRed : Colors.SeaGreen
+          team => new Color(TestColors.Next(match.Teams.Index().First(t => t.Item == team).Index), 1f)
         ),
         LoadDebugWallScene(),
         repo

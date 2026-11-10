@@ -123,8 +123,14 @@ public partial class Match {
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);
         break;
+      case ScoresChangedEvent e:
+        UpdateTeamScores(e);
+        break;
       case PlayerTurnEndedEvent e:
         OnPlayerTurnEnded(e);
+        break;
+      case TeamTurnEndedEvent e:
+        OnTeamTurnEnded(e);
         break;
     }
   }

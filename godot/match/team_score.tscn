@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://di0jklyb01ap3"]
+
+[ext_resource type="PackedScene" uid="uid://cqmi8nny4rf4x" path="res://badge.tscn" id="1_iijaw"]
+[ext_resource type="Script" uid="uid://vihb6k2x7ga1" path="res://match/TeamScore.cs" id="1_upvpw"]
+[ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="2_upvpw"]
+[ext_resource type="Texture2D" uid="uid://cgit05toxgoic" path="res://art/icons/icon-crown.svg" id="3_hfp6v"]
+[ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="4_ay354"]
+
+[node name="TeamScore" type="HBoxContainer" unique_id=2122823585]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_upvpw")
+TeamName = "Team 1"
+Active = true
+
+[node name="ScoreBadge" parent="." unique_id=1990055612 instance=ExtResource("1_iijaw")]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+background_spray_texture = ExtResource("2_upvpw")
+background_spray_color = Color(0, 0, 0, 0)
+icon_texture = ExtResource("3_hfp6v")
+icon_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+icon_drop_shadow = true
+icon_drop_shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
+value = 0
+margin = 10
+font_size = 42
+
+[node name="TeamNameLabel" type="Label" parent="." unique_id=139787543]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(1, 1, 1, 0.6)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 4
+theme_override_fonts/font = ExtResource("4_ay354")
+theme_override_font_sizes/font_size = 42
+text = "Team 1"

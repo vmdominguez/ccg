@@ -1,10 +1,15 @@
+using System.Linq;
 using Godot;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
   private Control HUD => GetNode<Control>("UILayer/UI/HUD");
+  private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
+  private TeamScore GetTeamScore(Team team) => TeamScores.GetChild<TeamScore>(Context.Match.Teams.Index().First(t => t.Item == team).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
 
   private void ToggleHUD(bool enabled, Node root = null) {
@@ -24,6 +29,23 @@ public partial class Match {
         }
       }
       ToggleHUD(enabled, child);
+    }
+  }
+
+  private void ResetTeamScores() {
+    foreach (var child in TeamScores.GetChildren()) {
+      child.Free();
+    }
+
+    foreach (var team in Context.Match.Teams) {
+      var teamScore = TeamScore.From(team.Name, Context.TeamColors.TryGetValue(team, out var teamColor) ? teamColor : Colors.Black, team.Score, Context.Match.CurrentTeam == team);
+      TeamScores.AddChild(teamScore);
+    }
+  }
+
+  private void UpdateTeamScores(ScoresChangedEvent @event) {
+    foreach (var (team, (score, _)) in @event.ScoreChanges) {
+      GetTeamScore(team).Score = score;
     }
   }
 

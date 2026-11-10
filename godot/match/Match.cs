@@ -104,6 +104,7 @@ public partial class Match : Node2D {
     );
     WallContainer.AddChild(wall);
 
+    ResetTeamScores();
     UpdateAPBadge();
 
     var team = Context.Match.Teams.First(t => t.Players.Keys.Contains(Context.PerspectivePlayerId));
@@ -119,6 +120,11 @@ public partial class Match : Node2D {
       Hand.EnablePlay = true;
       ToggleHUD(true);
     }
+    GetTeamScore(@event.Team).Active = true;
+  }
+
+  private void OnTeamTurnEnded(TeamTurnEndedEvent @event) {
+    GetTeamScore(@event.Team).Active = false;
   }
 
   private void OnPlayerTurnEnded(PlayerTurnEndedEvent @event) {
