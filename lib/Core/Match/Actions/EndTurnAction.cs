@@ -29,6 +29,9 @@ internal sealed record EndTeamTurnAction(Team Team) : IAction {
     }
 
     context.Match.CurrentTeamIndex = (context.Match.CurrentTeamIndex + 1) % context.Match.Teams.Count;
+    if (context.Match.CurrentTeamIndex == 0) {
+      context.Match.Turn += 1;
+    }
     context.PublishEvent(new TeamTurnEndedEvent(Team));
 
     context.EnqueueAction(new StartTurnAction());

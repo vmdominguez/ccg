@@ -1,5 +1,6 @@
 ﻿namespace vmd.ccg.Core.Test.Match;
 
+using FluentAssertions;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Events;
@@ -67,6 +68,7 @@ public class MatchTest {
     match.ExecuteCommand(new EndTurnCommand(34));
 
     Assert.True(match.Completed);
+    match.Players[99].Hand.Count.Should().BeGreaterThan(2);
     Assert.Equal(match.Log[^1].Events.Last(), new MatchCompletedEvent(match.Teams[0]));
   }
 }
