@@ -8,11 +8,11 @@ public partial class WorkValuesTooltipContent : HBoxContainer {
   public const int ValueCellMargin = 10;
   public const float ImpactIconMarginRatio = 1 / 3f;
 
-  private WorkCardDefinition Work {
+  private WorkCardDefinition? Work {
     get;
     set {
       field = value;
-      if (IsNodeReady()) {
+      if (IsNodeReady() && value is not null) {
         Grid.GridSize = value.Size.ToGodotI();
       }
     }

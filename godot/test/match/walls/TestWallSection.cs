@@ -10,9 +10,9 @@ namespace vmd.ccg.Godot.Test.Match.Walls;
 [TestSuite]
 [RequireGodotRuntime]
 public partial class TestWallSection {
-  private SubViewport viewport;
-  private Control wall;
-  private WallSection wallSection;
+  private SubViewport viewport = null!;
+  private Control wall = null!;
+  private WallSection wallSection = null!;
 
 
   [BeforeTest]

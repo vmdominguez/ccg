@@ -35,7 +35,7 @@ public partial class WallSection {
 
     public override void _Draw() {
       var ancestor = GetParent();
-      WallSection wallSection = null;
+      WallSection? wallSection = null;
       while (ancestor is not null) {
         if (ancestor is WallSection ws) {
           wallSection = ws;

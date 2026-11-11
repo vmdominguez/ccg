@@ -10,7 +10,7 @@ public partial class Tooltip : PanelContainer {
     Color = Colors.White,
   };
 
-  public Control[] Content {
+  public Control[]? Content {
     get;
     set {
       field = value;
@@ -33,7 +33,7 @@ public partial class Tooltip : PanelContainer {
     if (content is null) {
       if (Engine.IsEditorHint()) {
         content = [
-          new WorkArtistsTooltipContent(TestCardRepository.TestWorkCards.First().WorkData),
+          new WorkArtistsTooltipContent(TestCardRepository.TestWorkCards.First().WorkData!),
           new Label() { Owner = null, Text = "This is preview content in another section." },
         ];
       }

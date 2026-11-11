@@ -49,12 +49,12 @@ public partial class Match {
         }
 
         // find the index of the current entry
-        var currentEntryIndex = Context.Match.Log
+        var currentEntryIndex = Context?.Match.Log
           .Index()
           .Where(x => x.Item == currentEntry)
           .Select(x => x.Index)
           .DefaultIfEmpty(-1)
-          .First();
+          .First() ?? -1;
         EmitSignal(SignalName.MatchLogEntryProcessed, currentEntryIndex);
       }
 
@@ -109,7 +109,7 @@ public partial class Match {
         break;
       case TurnStartedEvent e:
         OnTeamTurnStarted(e);
-        EmitSignal(SignalName.TurnStarted, e.Team.Name, e.Team.Players.ContainsKey(Context.PerspectivePlayerId), barrier);
+        EmitSignal(SignalName.TurnStarted, e.Team.Name, e.Team.Players.ContainsKey(Context!.PerspectivePlayerId), barrier);
         break;
       case PlayerAPChangedEvent e:
         OnPlayerAPChanged(e);

@@ -17,9 +17,9 @@ namespace vmd.ccg.Godot.Test.Match;
 [RequireGodotRuntime]
 public class TestMatch {
   public static readonly IReadOnlyList<WallVector> WallSizes = [new WallVector(2, 2), new WallVector(4, 2)];
-  private MatchContext _context;
-  private Godot.Match.Match _match;
-  private Viewport _viewport;
+  private MatchContext _context = null!;
+  private Godot.Match.Match _match = null!;
+  private Viewport _viewport = null!;
 
   private void Setup(Core.Match.Match coreMatch, TestCardRepository repo) {
     _context = new MatchContext(
@@ -87,7 +87,7 @@ public class TestMatch {
       $"{nameof(TestMatch)}.{nameof(ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot)}.final");
   }
 
-  private Core.Match.Match SetupWithPlacements(IEnumerable<Func<Core.Match.Match, ICommand>> commands = null) {
+  private Core.Match.Match SetupWithPlacements(IEnumerable<Func<Core.Match.Match, ICommand>>? commands = null) {
     // a car repo where all cards have 0 cost
     var repo = new TestCardRepository(Enumerable.Range(0, 20).ToDictionary(i => i, _ => 0));
     var testCards = Enumerable.Range(0, 20).Select(repo.SeedNextTestCardDefinition);

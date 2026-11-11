@@ -36,7 +36,7 @@ public partial class Match {
   }
 
   private void OnControllerCommandSubmitted(ICommand command)
-    => Context.Match.ExecuteCommand(command);
+    => Context?.Match.ExecuteCommand(command);
 
   private class AIPlayerController : IMatchController {
     private readonly Core.Match.AI.AIPlayerController _coreController;
@@ -50,9 +50,9 @@ public partial class Match {
       _match.MatchLogEntryProcessed += OnMatchLogEntryProcessed;
     }
 
-    public event Action<ICommand> CommandSubmitted;
+    public event Action<ICommand>? CommandSubmitted;
 
-    public void OnMatchStateChanged(IMatchState match, MatchLogEntry entry) {
+    public void OnMatchStateChanged(IMatchState match, MatchLogEntry? entry) {
       if (entry is null) {
         _coreController.OnMatchStateChanged(match, null);
       }
@@ -62,12 +62,14 @@ public partial class Match {
     }
 
     private void OnMatchLogEntryProcessed(int entryIndex) {
-      _match.GetTree().CreateTimer(Random.Shared.NextDouble() * 2)
-        .Connect(
-          Timer.SignalName.Timeout,
-          Callable.From(() => _coreController.OnMatchStateChanged(_match.Context.Match, _match.Context.Match.Log[entryIndex])),
-          (uint)ConnectFlags.OneShot
-        );
+      if (_match.Context is not null) {
+        _match.GetTree().CreateTimer(Random.Shared.NextDouble() * 2)
+          .Connect(
+            Timer.SignalName.Timeout,
+            Callable.From(() => _coreController.OnMatchStateChanged(_match.Context.Match, _match.Context.Match.Log[entryIndex])),
+            (uint)ConnectFlags.OneShot
+          );
+      }
     }
   }
 }

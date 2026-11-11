@@ -15,7 +15,7 @@ public partial class Card : Control {
   public Control CostBadge => GetNode<Control>("CostBadge");
 
   [Export]
-  public CardData CardData {
+  public CardData? CardData {
     get;
     set {
       field = value;
@@ -31,7 +31,7 @@ public partial class Card : Control {
     }
   }
 
-  [Export] public BadgeBinding[] BadgeBindings { get; set; }
+  [Export] public BadgeBinding[]? BadgeBindings { get; set; }
   public bool RequiresTarget => CardData is WorkCardData;
 
   private void UpdateCostBadge() {
@@ -65,9 +65,11 @@ public partial class Card : Control {
 
     if (BadgeBindings is not null) {
       foreach (var binding in BadgeBindings) {
-        var badge = GetNode(binding.Badge);
-        var @value = CardData.Get(binding.CardDataProperty);
-        badge.Set("value", @value);
+        if (binding.CardDataProperty is not null) {
+          var badge = GetNode(binding.Badge);
+          var @value = CardData.Get(binding.CardDataProperty);
+          badge.Set("value", @value);
+        }
       }
     }
   }
@@ -127,12 +129,12 @@ public partial class Card : Control {
   private void UpdateGlowEffect() {
     var panel = GetNode<Panel>("GlowPanel");
     var stylebox = panel.GetThemeStylebox("panel") as StyleBoxFlat;
-    stylebox.ShadowColor = GlowColor;
+    stylebox?.ShadowColor = GlowColor;
     if (Glow) {
-      stylebox.ShadowSize = GlowShadowSize;
+      stylebox?.ShadowSize = GlowShadowSize;
     }
     else {
-      stylebox.ShadowSize = 0;
+      stylebox?.ShadowSize = 0;
     }
   }
 }

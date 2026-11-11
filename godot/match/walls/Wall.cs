@@ -14,10 +14,10 @@ public partial class Wall : Node2D {
   [Signal] public delegate void WorkUnfocusedEventHandler(int sectionIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int sectionIndex);
 
-  [Export] public NodePath[] SectionAnchors { get; set; }
+  [Export] public NodePath[]? SectionAnchors { get; set; }
 
   private void ClearSections() {
-    foreach (var anchor in SectionAnchors) {
+    foreach (var anchor in SectionAnchors ?? []) {
       var anchorNode = GetNode(anchor);
       foreach (var child in anchorNode.GetChildren()) {
         if (child is WallSection wallSection) {
@@ -33,6 +33,12 @@ public partial class Wall : Node2D {
 
   public void SetSections(IEnumerable<SectionState> sections) {
     ClearSections();
+
+    if (SectionAnchors is null) {
+      GD.PushWarning("No section anchors to set wall sections");
+      return;
+    }
+
     var i = 0;
     foreach (var section in sections) {
       if (i >= SectionAnchors.Length) {
@@ -58,8 +64,8 @@ public partial class Wall : Node2D {
     }
   }
 
-  public WallSection this[int i] => GetNode(SectionAnchors[i]).GetChild<WallSection>(0);
-  public IEnumerable<WallSection> Sections => SectionAnchors.Select(a => GetNode(a).GetChild<WallSection>(0));
+  public WallSection this[int i] => GetNode(SectionAnchors![i]).GetChild<WallSection>(0);
+  public IEnumerable<WallSection> Sections => SectionAnchors!.Select(a => GetNode(a).GetChild<WallSection>(0));
 
   public void ShowFocusedWorkValues() {
     foreach (var wallSection in Sections) {

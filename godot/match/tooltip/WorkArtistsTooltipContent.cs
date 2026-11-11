@@ -26,7 +26,7 @@ public partial class WorkArtistsTooltipContent(WorkData work) : VBoxContainer {
       AddChild(new Label() { Text = txt });
     }
 
-    var artistHandles = _work.Artists is null ? [] : _work.Artists.Where(a => a.Handles is not null).SelectMany(a => a.Handles);
+    var artistHandles = _work.Artists is null ? [] : _work.Artists.SelectMany(a => a.Handles ?? []);
     foreach (var artistHandle in artistHandles) {
       var handleContainer = new HBoxContainer();
       handleContainer.AddThemeConstantOverride("separation", 10);

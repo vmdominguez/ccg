@@ -9,6 +9,6 @@ public partial class ArtistHandle : Resource {
     Instagram
   }
 
-  [Export] public string Handle { get; set; }
+  [Export] public string? Handle { get; set; }
   [Export] public ArtistHandleKind Kind { get; set; }
 }

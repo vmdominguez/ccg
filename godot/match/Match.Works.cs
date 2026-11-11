@@ -13,14 +13,14 @@ public partial class Match {
 
   private WallSection.Placement ToGodotPlacement(Core.Match.WorkPlacement corePlacement)
     => new(
-          Context.ResourceRepository.GetWorkArt(corePlacement.Work),
+          Context!.ResourceRepository.GetWorkArt(corePlacement.Work),
           corePlacement.Work,
           corePlacement.Position,
           Context.TeamColors.TryGetValue(corePlacement.Team, out var teamColor) ? teamColor : null
         );
 
   private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
-    if (@event.Player.Id != Context.PerspectivePlayerId) {
+    if (@event.Player.Id != Context!.PerspectivePlayerId) {
       return;
     }
 

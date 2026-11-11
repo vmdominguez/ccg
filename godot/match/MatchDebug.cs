@@ -17,7 +17,7 @@ public static class MatchDebug {
   );
 
   public static Core.Match.Match CreateMatch(
-    IEnumerable<WallVector> wallSizes = null
+    IEnumerable<WallVector>? wallSizes = null
   ) => new(
       wallSizes ?? [new WallVector(6, 2)],
       [

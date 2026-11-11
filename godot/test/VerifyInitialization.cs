@@ -40,7 +40,7 @@ public static class TestSnapshots {
 
     var snapshotDirectory = Path.GetFullPath(
       Path.Combine(SnapshotRoot(), snapshotGroup));
-    VerifySettings settings = null;
+    VerifySettings? settings = null;
     if (ssimThreshold is { } threshold) {
       settings = new VerifySettings();
       settings.SsimThreshold(threshold);
@@ -50,6 +50,6 @@ public static class TestSnapshots {
     await verifier.Verify(image);
   }
 
-  private static string SnapshotRoot([CallerFilePath] string sourceFile = "") =>
-  Path.Combine(Path.GetDirectoryName(sourceFile), "snapshots");
+  private static string SnapshotRoot([CallerFilePath] string sourceFile = "")
+    => Path.Combine(Path.GetDirectoryName(sourceFile) ?? "", "snapshots");
 }

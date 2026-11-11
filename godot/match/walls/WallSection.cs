@@ -39,7 +39,7 @@ public partial class WallSection : Control {
   public WallVector WallVectorFromLocalPosition(Vector2 position) => (position / CellSize).ToWallVectorFloor();
 
   private readonly List<(Placement, WorkTextureRect)> _placements = [];
-  private (Placement WorkPlacement, WorkTextureRect WorkTextureRect)?[,] _grid;
+  private (Placement WorkPlacement, WorkTextureRect WorkTextureRect)?[,] _grid = new (Placement, WorkTextureRect)?[0, 0];
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
 
   private bool _isPlacing = false;
@@ -180,7 +180,7 @@ public partial class WallSection : Control {
   }
 
   #region focusing
-  private WorkTextureRect _focusedWorkTextureRect = null;
+  private WorkTextureRect? _focusedWorkTextureRect = null;
   public void FocusPosition(WallVector position) => OnPositionFocused(position);
   private void OnPositionFocused(WallVector position) {
     Overlay.Visible = true;

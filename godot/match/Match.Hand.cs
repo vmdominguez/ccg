@@ -13,7 +13,7 @@ namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
   private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
-    if (@event.Player.Id == Context.PerspectivePlayerId) {
+    if (@event.Player.Id == Context!.PerspectivePlayerId) {
       UpdateAPBadge();
 
       foreach (var card in Hand.GetCards()) {
@@ -23,12 +23,12 @@ public partial class Match {
   }
 
   private Card.CardState ToCardState(CardInstance cardInstance) {
-    var cardData = Context.ResourceRepository.CreateCardData(cardInstance);
+    var cardData = Context!.ResourceRepository.CreateCardData(cardInstance);
     return new(cardData, cardInstance.CurrentCost, Context.PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 
   private async void OnCardsDrawn(CardsDrawnEvent @event, TaskBarrier barrier) {
-    if (@event.Player.Id != Context.PerspectivePlayerId) {
+    if (@event.Player.Id != Context!.PerspectivePlayerId) {
       return;
     }
 
@@ -43,7 +43,7 @@ public partial class Match {
       && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
       var localPosition = globalPosition - targetedSection.GlobalPosition;
       var placementPosition = targetedSection.WallVectorFromLocalPosition(localPosition);
-      var cardInstance = Context.PerspectivePlayer.Hand[card.HandIndex];
+      var cardInstance = Context!.PerspectivePlayer.Hand[card.HandIndex];
       if (cardInstance.Definition is WorkCardDefinition workCardDefinition
         && Context.Match.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition, placementPosition)) {
         canPlace = true;
@@ -91,7 +91,7 @@ public partial class Match {
 
     var cardHandIndex = card.HandIndex;
     if (cardHandIndex >= 0) {
-      var cardInstance = Context.PerspectivePlayer.Hand[cardHandIndex];
+      var cardInstance = Context!.PerspectivePlayer.Hand[cardHandIndex];
       card.CurrentCost = cardInstance.CurrentCost;
     }
   }
@@ -99,7 +99,7 @@ public partial class Match {
   private readonly Dictionary<CardDefinition, Card> _pendingPlayedCards = [];
 
   private void OnCardPlaced(Card card) {
-    var cardInstance = Context.PerspectivePlayer.Hand[card.HandIndex];
+    var cardInstance = Context!.PerspectivePlayer.Hand[card.HandIndex];
     if (Context.PerspectivePlayer.AP >= cardInstance.CurrentCost) {
       Context.Match.ExecuteCommand(new PlayCardCommand(Context.PerspectivePlayerId, card.HandIndex));
     }
@@ -109,7 +109,7 @@ public partial class Match {
   }
 
   private void OnCardPlayed(CardPlayedEvent @event) {
-    if (@event.Player.Id != Context.PerspectivePlayerId) {
+    if (@event.Player.Id != Context!.PerspectivePlayerId) {
       return;
     }
 

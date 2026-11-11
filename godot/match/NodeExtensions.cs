@@ -4,7 +4,7 @@ using Godot;
 namespace vmd.ccg.Godot.Match;
 
 public static class NodeExtensions {
-  public static T EnsureNode<T>(this Node parent, string name, Func<T> factory, Action<T> initialize = null) where T : Node {
+  public static T EnsureNode<T>(this Node parent, string name, Func<T> factory, Action<T>? initialize = null) where T : Node {
     var node = parent.GetNodeOrNull<T>(name);
     if (node is null) {
       node = factory();
@@ -16,14 +16,14 @@ public static class NodeExtensions {
     return node;
   }
 
-  public static T EnsureControlNode<T>(this Node parent, string name, Func<T> factory, Action<T> initialize = null) where T : Control
+  public static T EnsureControlNode<T>(this Node parent, string name, Func<T> factory, Action<T>? initialize = null) where T : Control
     => EnsureNode(parent, name, () => {
       var node = factory();
       node.MouseFilter = Control.MouseFilterEnum.Ignore;
       return node;
     }, initialize);
 
-  public static T EnsureControlNode<T>(this Node parent, string name, Action<T> initialize = null, bool fullRect = true) where T : Control, new()
+  public static T EnsureControlNode<T>(this Node parent, string name, Action<T>? initialize = null, bool fullRect = true) where T : Control, new()
   => EnsureControlNode(parent, name, () => {
     var node = new T();
     if (fullRect) {

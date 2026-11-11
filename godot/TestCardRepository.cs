@@ -18,7 +18,7 @@ namespace vmd.ccg.Godot;
 /// </summary>
 [GlobalClass]
 public partial class TestCardRepository(
-  IDictionary<int, int> cardBaseCosts = null
+  IDictionary<int, int>? cardBaseCosts = null
 ) :
   Resource,
   IReadOnlyCardRepository,
@@ -51,32 +51,32 @@ public partial class TestCardRepository(
     => ValueTask.FromResult(true);
 
   public static TestCardArray TestCardDataArray => GD.Load<TestCardArray>("res://testdata/test_cards.tres");
-  public static IReadOnlyList<TestCard> TestCards => TestCardDataArray.Items;
+  public static IReadOnlyList<TestCard> TestCards => TestCardDataArray.Items!;
   public static IEnumerable<TestWorkCard> TestWorkCards => TestCards.OfType<TestWorkCard>();
 
-  public static Texture2D GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].CardData.Art;
+  public static Texture2D? GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].CardData?.Art;
 
   public CardData CreateCardData(CardInstance instance)
-    => Ensure(instance.Definition.Id).TestCard.CardData.Duplicate() as CardData;
+    => (CardData)Ensure(instance.Definition.Id).TestCard.CardData!.Duplicate();
 
   public WorkData GetWorkData(WorkCardDefinition definition) {
     if (Ensure(definition.Id).TestCard is TestWorkCard testWorkCard) {
-      return testWorkCard.WorkData;
+      return testWorkCard.WorkData!;
     }
     throw new ArgumentException($"Card with id {definition.Id} does not have a {nameof(WorkData)} associated with it");
   }
 
   public Texture2D GetWorkArt(WorkCardDefinition definition) {
     if (Ensure(definition.Id).TestCard is TestWorkCard testWorkCard) {
-      return testWorkCard.CardData.Art;
+      return testWorkCard.CardData!.Art!;
     }
     throw new ArgumentException($"Card with id {definition.Id} does not have work art associated with it");
   }
 
   private CardDefinition GetCardDefinition(RepoCard repoCard) {
-    var cardData = repoCard.TestCard.CardData;
+    CardData cardData = repoCard.TestCard.CardData!;
     if (_cardBaseCosts.TryGetValue(repoCard.Index, out var baseCost)) {
-      cardData = cardData.Duplicate() as CardData;
+      cardData = (CardData)cardData.Duplicate();
       cardData.BaseCost = baseCost;
     }
     return GetTestCardDefinition(cardData);
@@ -105,11 +105,11 @@ public partial class TestCardRepository(
     }
   }
 
-  public static CardData GetNextTestCardData(int cardIndex) => GetNextTestCard(cardIndex).CardData;
+  public static CardData GetNextTestCardData(int cardIndex) => GetNextTestCard(cardIndex).CardData!;
 
   public static CardDefinition GetTestCardDefinition(CardData cardData)
     => cardData switch {
-      WorkCardData workCardData => new WorkCardDefinition(Guid.NewGuid(), cardData.Name, cardData.BaseCost, workCardData.Size.ToWallVector()),
+      WorkCardData workCardData => new WorkCardDefinition(Guid.NewGuid(), cardData.Name!, cardData.BaseCost, workCardData.Size.ToWallVector()),
       _ => new PropsCardDefinition(Guid.NewGuid(), cardData.BaseCost, 1),
     };
 

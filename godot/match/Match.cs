@@ -24,25 +24,27 @@ public record MatchContext(
 public partial class Match : Node2D {
   private readonly CancellationTokenSource _cts = new();
 
-  private MatchContext _ctx;
-  public MatchContext Context {
-    get => _ctx;
+  public MatchContext? Context {
+    get;
     set {
-      if (!value.Match.Teams.Any(t => t.Players.ContainsKey(value.PerspectivePlayerId))) {
+      if (value is not null && !value.Match.Teams.Any(t => t.Players.ContainsKey(value.PerspectivePlayerId))) {
         throw new ArgumentOutOfRangeException(nameof(Context), $"{nameof(Context)}.{nameof(Context.PerspectivePlayerId)} must be an id of a player within {nameof(Context)}.{nameof(MatchContext.Match)}");
       }
 
-      if (_ctx is not null) {
-        _ctx.Match.CommandExecuted -= OnCommandExecuted;
+      if (field is not null) {
+        field.Match.CommandExecuted -= OnCommandExecuted;
         foreach (var controller in _controllers) {
-          DetachController(controller, _ctx.Match);
+          DetachController(controller, field.Match);
         }
       }
 
-      _ctx = value;
-      value.Match.CommandExecuted += OnCommandExecuted;
-      foreach (var controller in _controllers) {
-        AttachController(controller, value.Match);
+      field = value;
+
+      if (value is not null) {
+        value.Match.CommandExecuted += OnCommandExecuted;
+        foreach (var controller in _controllers) {
+          AttachController(controller, value.Match);
+        }
       }
 
       if (IsNodeReady()) {
@@ -92,7 +94,7 @@ public partial class Match : Node2D {
   }
 
   public override void _ExitTree() {
-    _ctx?.Match.CommandExecuted -= OnCommandExecuted;
+    Context?.Match.CommandExecuted -= OnCommandExecuted;
     _cts.Cancel();
   }
 
@@ -133,7 +135,7 @@ public partial class Match : Node2D {
   }
 
   private void OnTeamTurnStarted(TurnStartedEvent @event) {
-    if (@event.Team.Players.Values.Contains(Context.PerspectivePlayer)) {
+    if (@event.Team.Players.Values.Contains(Context?.PerspectivePlayer)) {
       Hand.EnablePlay = true;
       ToggleHUD(true);
     }
@@ -145,7 +147,7 @@ public partial class Match : Node2D {
   }
 
   private void OnPlayerTurnEnded(PlayerTurnEndedEvent @event) {
-    if (@event.Player == Context.PerspectivePlayer) {
+    if (@event.Player == Context!.PerspectivePlayer) {
       Hand.EnablePlay = false;
       ToggleHUD(false);
     }

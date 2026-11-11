@@ -35,7 +35,7 @@ public class TestCard {
     root.AddChild(subviewport);
     subviewport.AddChild(card);
 
-    var snakeCaseName = Regex.Replace(cardData.Name, @"([a-z0-9])([A-Z])", "$1_$2")
+    var snakeCaseName = Regex.Replace(cardData.Name!, @"([a-z0-9])([A-Z])", "$1_$2")
                 .Replace(" ", "_")
                 .ToLowerInvariant();
     snakeCaseName = snakeCaseName[..Math.Min(snakeCaseName.Length, 24)];
@@ -68,5 +68,5 @@ public class TestCard {
     AssertObject(negativeDiffColor).IsNotEqual(positiveDiffColor);
   }
 
-  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p.CardData });
+  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p.CardData! });
 }

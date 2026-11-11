@@ -10,7 +10,7 @@ public partial class TeamScore : HBoxContainer {
   public Label TeamNameLabel => GetNode<Label>("TeamNameLabel");
 
   [Export]
-  public string TeamName {
+  public string? TeamName {
     get;
     set {
       field = value;

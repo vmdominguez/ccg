@@ -52,7 +52,7 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
-  public IWorkValues Values {
+  public IWorkValues? Values {
     get;
     set {
       field = value;
@@ -122,7 +122,7 @@ public partial class WorkTextureRect : TextureRect {
   }
 
   private (Vector2, Vector2) ValuesSizes() {
-    var cellSize = Size / Values.Size.ToGodotI();
+    var cellSize = Size / Values!.Size.ToGodotI();
     var badgeHeight = cellSize.Y * ValueBadgeHeightRatio;
     var badgeWidth = badgeHeight * ValueBadgeAspectRatio;
     var badgeSize = new Vector2(badgeWidth, badgeHeight);

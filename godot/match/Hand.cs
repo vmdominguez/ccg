@@ -164,13 +164,13 @@ public partial class Hand : Control {
       layoutCardSlots.Select(pivot => pivot.Size.X)
     );
 
-    var draggedCardIndex = GetIndex(_draggedCard);
+    var draggedCardIndex = _draggedCard is null ? -1 : GetIndex(_draggedCard);
     for (var i = 0; i < cardSlots.Count(); i++) {
       Transform transform;
       if (i == draggedCardIndex) {
         // move the card to the targeting position
         transform = new(new System.Numerics.Vector2(
-          (Size.X - _draggedCard.Size.X) / 2,
+          (Size.X - _draggedCard!.Size.X) / 2,
           -TargetingPositionOffset
         ));
       }
@@ -216,12 +216,12 @@ public partial class Hand : Control {
     }
   }
 
-  private Card _hoveredCard;
-  private Card _draggedCard;
+  private Card? _hoveredCard;
+  private Card? _draggedCard;
   // the position (relative to the dragged card) of the mouse when its drag was started
   private Vector2 _draggedCardMousePositionOffset;
   private bool _draggedCardIsPlaced;
-  private Tween _layoutTween;
+  private Tween? _layoutTween;
 
   private void ArrangeCardsAnimated() {
     _layoutTween?.Kill();
@@ -343,7 +343,7 @@ public partial class Hand : Control {
     ArrangeCardsAnimated();
   }
 
-  private void OnCardUnhovered(Card card) {
+  private void OnCardUnhovered(Card? card) {
     if (_hoveredCard != card) {
       return;
     }

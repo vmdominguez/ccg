@@ -13,17 +13,17 @@ namespace vmd.ccg.Godot.Test.Match;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestHand {
-  ISceneRunner runner;
-  private Node scene;
-  private Viewport viewport;
-  private Hand hand;
+  ISceneRunner runner = null!;
+  private Node scene = null!;
+  private Viewport viewport = null!;
+  private Hand hand = null!;
 
   [BeforeTest]
   public async Task Setup() {
     runner = ISceneRunner.Load("res://test/match/test_hand.tscn");
-    scene = runner.Scene();
+    scene = runner.Scene()!;
     viewport = scene.GetViewport();
-    hand = runner.FindChild("Hand") as Hand;
+    hand = (Hand)runner.FindChild("Hand");
     hand.TeamColor = Colors.Aquamarine;
     hand.EnableMouseInput = false;
 
@@ -82,7 +82,7 @@ public class TestHand {
       $"{nameof(TestHand)}.{nameof(TargetArrow_MatchesSnapshot)}.drag_start",
       ssimThreshold: 0.96);
 
-    var target = runner.FindChild("DragTarget") as Control;
+    var target = (Control)runner.FindChild("DragTarget");
     hand.SetDragPosition(target.GlobalPosition + target.Size / 2 - hand.GlobalPosition);
 
     await TestSnapshots.VerifyViewport(

@@ -13,7 +13,7 @@ public partial class Match {
 
   private void OnCardHovered(Card card) {
     if (card.HandIndex >= 0
-      && Context.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
+      && Context?.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
       List<Control> content = [];
       if (Context.ResourceRepository.GetWorkData(workCardDefinition) is { } workData) {
         content.Add(new WorkArtistsTooltipContent(workData));
@@ -25,7 +25,7 @@ public partial class Match {
   }
 
   private void OnWorkFocused(int wallSectionIndex, Vector2I wallPosition, Rect2 placementRect) {
-    if (Hand.IsTargeting) {
+    if (Hand.IsTargeting || Context is null) {
       return;
     }
 

@@ -9,10 +9,10 @@ namespace vmd.ccg.Godot.Match;
 public partial class Match {
   private Control HUD => GetNode<Control>("UILayer/UI/HUD");
   private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
-  private TeamScore GetTeamScore(Team team) => TeamScores.GetChild<TeamScore>(Context.Match.Teams.Index().First(t => t.Item == team).Index);
+  private TeamScore GetTeamScore(Team team) => TeamScores.GetChild<TeamScore>(Context!.Match.Teams.Index().First(t => t.Item == team).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
 
-  private void ToggleHUD(bool enabled, Node root = null) {
+  private void ToggleHUD(bool enabled, Node? root = null) {
     root ??= HUD;
     foreach (var child in root.GetChildren()) {
       if (child is BaseButton baseButton) {
@@ -37,6 +37,10 @@ public partial class Match {
       child.Free();
     }
 
+    if (Context is null) {
+      return;
+    }
+
     foreach (var team in Context.Match.Teams) {
       var teamScore = TeamScore.From(team.Name, Context.TeamColors.TryGetValue(team, out var teamColor) ? teamColor : Colors.Black, team.Score, Context.Match.CurrentTeam == team);
       TeamScores.AddChild(teamScore);
@@ -49,7 +53,7 @@ public partial class Match {
     }
   }
 
-  private void UpdateAPBadge() => APBadge.Set("value", new Vector2I(Context.PerspectivePlayer.AP, Context.PerspectivePlayer.StartAP));
+  private void UpdateAPBadge() => APBadge.Set("value", new Vector2I(Context!.PerspectivePlayer.AP, Context.PerspectivePlayer.StartAP));
 
-  public void EndTurn() => Context.Match.ExecuteCommand(new EndTurnCommand(Context.PerspectivePlayerId));
+  public void EndTurn() => Context?.Match.ExecuteCommand(new EndTurnCommand(Context.PerspectivePlayerId));
 }

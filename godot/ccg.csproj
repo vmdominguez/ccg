@@ -7,6 +7,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>vmd.ccg.Godot</RootNamespace>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <!-- test dependencies -->
   <ItemGroup>

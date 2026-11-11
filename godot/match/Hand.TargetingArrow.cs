@@ -21,12 +21,11 @@ public partial class Hand {
     }
   }
 
-  private Control _targetingArrowPreviewEndpoint;
   [Export]
-  public Control TargetingArrowPreviewEndpoint {
-    get => _targetingArrowPreviewEndpoint;
+  public Control? TargetingArrowPreviewEndpoint {
+    get;
     set {
-      _targetingArrowPreviewEndpoint = value;
+      field = value;
       UpdateTargetingArrowPreview();
     }
   }
@@ -75,12 +74,12 @@ public partial class Hand {
     private static readonly Vector2 StartControlScale = new(-0.5f, 0.2f);
     private static readonly Vector2 EndControlScale = new(-0.5f, -0.2f);
 
-    private Card _source;
+    private Card? _source;
     private Vector2 _endPoint;
     public bool IsTargeting { get; private set; } = false;
     public bool IsValidTarget { get; private set; } = false;
 
-    public void StartTargeting(Card source) {
+    public void StartTargeting(Card? source) {
       _source = source;
       IsTargeting = true;
       Visible = true;
