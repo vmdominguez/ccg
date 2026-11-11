@@ -111,9 +111,11 @@ margin = 10
 font_size = 36
 
 [node name="EndTurnButton" type="TextureButton" parent="UILayer/UI/HUD/VBoxContainer/BottomSection" unique_id=355703249]
+self_modulate = Color(1, 1, 1, 0.6)
 material = SubResource("ShaderMaterial_bv6ra")
 custom_minimum_size = Vector2(150, 100)
 layout_mode = 2
+disabled = true
 action_mode = 0
 texture_normal = ExtResource("3_is1rr")
 ignore_texture_size = true

@@ -17,6 +17,13 @@ public partial class DropShadowButton : TextureButton {
     FocusExited += () => shaderMaterial.SetShaderParameter("shadow_softness", 0);
     ButtonDown += () => shaderMaterial.SetShaderParameter("shadow_softness", Disabled ? 0 : 15f);
     ButtonUp += () => shaderMaterial.SetShaderParameter("shadow_softness", 0);
+
+    if (Disabled) {
+      Disable();
+    }
+    else {
+      Enable();
+    }
   }
 
   public void Disable() {
