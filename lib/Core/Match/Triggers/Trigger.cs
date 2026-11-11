@@ -9,7 +9,7 @@ namespace vmd.ccg.Core.Match.Triggers;
 public abstract class Trigger {
   internal Trigger() { }
 
-  internal abstract IEnumerable<IAction> Resolve(IAction lastAction, IReadOnlyMatch match);
+  internal abstract IEnumerable<IAction> Resolve(IAction lastAction, IMatchState match);
 }
 
 /// <summary>

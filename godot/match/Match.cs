@@ -32,10 +32,18 @@ public partial class Match : Node2D {
         throw new ArgumentOutOfRangeException(nameof(Context), $"{nameof(Context)}.{nameof(Context.PerspectivePlayerId)} must be an id of a player within {nameof(Context)}.{nameof(MatchContext.Match)}");
       }
 
-      _ctx?.Match.CommandExecuted -= OnCommandExecuted;
+      if (_ctx is not null) {
+        _ctx.Match.CommandExecuted -= OnCommandExecuted;
+        foreach (var controller in _controllers) {
+          DetachController(controller, _ctx.Match);
+        }
+      }
 
       _ctx = value;
       value.Match.CommandExecuted += OnCommandExecuted;
+      foreach (var controller in _controllers) {
+        AttachController(controller, value.Match);
+      }
 
       if (IsNodeReady()) {
         UpdateMatchContext();
@@ -60,6 +68,15 @@ public partial class Match : Node2D {
       if (Debug) {
         var match = MatchDebug.CreateMatch();
         Context = MatchDebug.DebugContext(match);
+
+        // create AI player controllers for non-perspective players
+        foreach (var (playerId, _) in match.Players) {
+          if (playerId == Context.PerspectivePlayerId) {
+            continue;
+          }
+
+          AddController(new AIPlayerController(playerId, this));
+        }
       }
       else {
         throw new InvalidOperationException($"{nameof(Match)} requires {nameof(Match)} to be assigned.");

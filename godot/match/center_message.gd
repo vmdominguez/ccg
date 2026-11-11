@@ -32,12 +32,12 @@ func enqueue_message(msg: String) -> int:
 func _process_queue() -> void:
 	while _message_queue.size() > 0:
 		var current := _message_queue.pop_front() as Dictionary
-		
+
 		# show the message
 		text = current["message"]
 		show()
 		message_displayed.emit(current["id"], current["message"])
-		
+
 		# wait message_duration
 		await get_tree().create_timer(message_duration).timeout
 
@@ -50,7 +50,7 @@ func _process_queue() -> void:
 		modulate.a = 1.0
 
 	_processing_queue = false
-	
+
 func _enqueue_message_with_task_barrier(
 	message: String,
 	barrier: TaskBarrier,
@@ -84,5 +84,5 @@ func _on_turn_started(
 	_enqueue_message_with_task_barrier(
 		"Your Turn" if is_perspective_player_team else ("Team %s's Turn" % team_name),
 		barrier,
-		true
+		false
 	)

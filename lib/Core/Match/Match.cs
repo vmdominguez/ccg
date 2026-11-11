@@ -7,10 +7,11 @@ namespace vmd.ccg.Core.Match;
 
 public sealed record MatchLogEntry(ICommand Command, IEnumerable<IEvent> Events);
 
-public interface IReadOnlyMatch {
+public interface IMatchState {
   public IReadOnlyList<Team> Teams { get; }
   public Team CurrentTeam { get; }
   public IReadOnlyDictionary<int, Player> Players { get; }
+  public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
   public IReadOnlyList<WallSection> Wall { get; }
   public IReadOnlyList<Trigger> Triggers { get; }
   public bool Started { get; }
@@ -23,11 +24,12 @@ public interface IReadOnlyMatch {
 /// <see cref="Match"/> is the aggregate root for the domain of a single match, meaning access to
 /// domain objects should be performed through this class.
 /// </summary>
-public class Match : IReadOnlyMatch {
+public class Match : IMatchState {
   public IReadOnlyList<Team> Teams { get; }
   internal int CurrentTeamIndex { get; set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
   public IReadOnlyDictionary<int, Player> Players { get; }
+  public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
   private readonly List<WallSection> _wall;
   public IReadOnlyList<WallSection> Wall => _wall;
   private readonly List<Trigger> _triggers;
@@ -47,7 +49,7 @@ public class Match : IReadOnlyMatch {
   public int Turn { get; internal set; } = 0;
   private readonly List<MatchLogEntry> _log = [];
   public IReadOnlyList<MatchLogEntry> Log => _log;
-  public event EventHandler<MatchLogEntry>? CommandExecuted;
+  public event EventHandler<IMatchState, MatchLogEntry>? CommandExecuted;
 
   public Match(
     IEnumerable<WallVector> wallSectionSizes,
@@ -64,6 +66,7 @@ public class Match : IReadOnlyMatch {
 
     Teams = [.. teams];
     Players = teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
+    PlayerTeams = Players.Values.ToDictionary(p => p, p => teams.First(t => t.Players.ContainsKey(p.Id)));
     _wall = [.. wallSectionSizes.Select(size => new WallSection(size))];
     InitialTriggers = triggers is null ? [] : [.. triggers];
     _triggers = [.. InitialTriggers];

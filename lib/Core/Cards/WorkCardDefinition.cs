@@ -46,7 +46,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
 
   // play cost for a work card is the values of works at all positions this work would cover that do _not_ belong
   // to the player's team
-  public override int PlayCost(IReadOnlyMatch match, Player player, IPlayCardArgs? args = null) {
+  public override int PlayCost(IMatchState match, Player player, IPlayCardArgs? args = null) {
     if (args is not PlayWorkCardArgs playWorkCardArgs) {
       var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
       throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(PlayCost)} called with incompatible {argsMsg}");

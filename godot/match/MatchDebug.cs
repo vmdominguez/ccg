@@ -17,7 +17,6 @@ public static class MatchDebug {
   );
 
   public static Core.Match.Match CreateMatch(
-    int cardCount = 10,
     IEnumerable<WallVector> wallSizes = null
   ) => new(
       wallSizes ?? [new WallVector(6, 2)],

@@ -4,15 +4,15 @@ using vmd.ccg.Core.Match.Actions;
 namespace vmd.ccg.Core.Match.Triggers;
 
 public abstract class WinCondition : InitialTrigger {
-  internal WinCondition(string id, string description, Func<IAction, IReadOnlyMatch, Team?> predicate) : base(id) {
+  internal WinCondition(string id, string description, Func<IAction, IMatchState, Team?> predicate) : base(id) {
     Description = description;
     _predicate = predicate;
   }
 
-  private readonly Func<IAction, IReadOnlyMatch, Team?> _predicate;
+  private readonly Func<IAction, IMatchState, Team?> _predicate;
   public override string Description { get; }
 
-  internal override IEnumerable<IAction> Resolve(IAction lastAction, IReadOnlyMatch match) {
+  internal override IEnumerable<IAction> Resolve(IAction lastAction, IMatchState match) {
     var winner = _predicate(lastAction, match);
     if (winner is not null) {
       return [new CompleteMatchAction(winner)];
