@@ -55,6 +55,7 @@ public partial class TestCardRepository(
   public static IEnumerable<TestWorkCard> TestWorkCards => TestCards.OfType<TestWorkCard>();
 
   public static Texture2D? GetRandomCardArt() => TestCards[Random.Shared.Next(0, TestCards.Count)].CardData?.Art;
+  public static Texture2D? GetNextCardArt(int index) => TestCards[index % TestCards.Count].CardData?.Art;
 
   public CardData CreateCardData(CardInstance instance)
     => (CardData)Ensure(instance.Definition.Id).TestCard.CardData!.Duplicate();
@@ -98,7 +99,7 @@ public partial class TestCardRepository(
       return new TestCard {
         CardData = new CardData {
           Name = $"Card {index + 1}",
-          Art = GetRandomCardArt(),
+          Art = GetNextCardArt(index),
           BaseCost = index + 1,
         },
       };
