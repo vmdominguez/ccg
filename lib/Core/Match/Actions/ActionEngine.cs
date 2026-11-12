@@ -31,8 +31,13 @@ internal static class ActionEngine {
       action.Resolve(context);
 
       foreach (var trigger in match.Triggers) {
-        foreach (var triggerAction in trigger.Resolve(action, match)) {
+        var triggerActions = trigger.Resolve(action, match);
+        foreach (var triggerAction in triggerActions) {
           triggerAction.Resolve(context);
+        }
+
+        if (triggerActions.Any()) {
+          events.Add(new TriggerActivatedEvent(trigger));
         }
       }
 

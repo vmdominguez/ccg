@@ -5,6 +5,7 @@ using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Core.Match;
+using vmd.ccg.Core.Match.Triggers;
 
 public class MatchTest {
   [Fact]
@@ -69,6 +70,9 @@ public class MatchTest {
 
     Assert.True(match.Completed);
     match.Players[99].Hand.Count.Should().BeGreaterThan(2);
+    match.Log[^1].Events
+      .OfType<TriggerActivatedEvent>()
+      .Should().ContainSingle(triggerEvent => triggerEvent.Trigger is WorkPlacementTrigger);
     Assert.Equal(match.Log[^1].Events.Last(), new MatchCompletedEvent(match.Teams[0]));
   }
 }
