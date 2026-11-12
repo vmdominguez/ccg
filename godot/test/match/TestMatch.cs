@@ -7,8 +7,11 @@ using GdUnit4.Asserts;
 using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match;
+using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
 
 namespace vmd.ccg.Godot.Test.Match;
@@ -16,12 +19,53 @@ namespace vmd.ccg.Godot.Test.Match;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestMatch {
+  public static Core.Match.Match CreateMatch(
+    IEnumerable<WallVector> wallSizes,
+    IEnumerable<CardDefinition>? player2Cards = null,
+    int player1BaseAP = 3,
+    int player2BaseAP = 3
+  ) {
+    var cardDefinitions = Enumerable.Range(0, 10)
+      .Select(i => i >= TestCardCollection.Shared.Count ?
+          TestCardCollection.Shared.Select(t => t.CardDefinition).OfType<PropsCardDefinition>().First()
+          :
+          TestCardCollection.Shared[i].CardDefinition
+        )
+      .Reverse();
+    player2Cards ??= cardDefinitions;
+
+    return new(
+      wallSizes,
+      [
+        new Team("Charolastras", new Player(0, "player 1", cardDefinitions, player1BaseAP)),
+        new Team("GG's", new Player(1, "player 2", player2Cards, player2BaseAP)),
+      ]
+    );
+  }
+
+  public class TestResourceRepository : IResourceRepository {
+    public static IResourceRepository Shared => new TestResourceRepository();
+    public readonly HashSet<TestCard> _addedCards = [];
+
+    public TestCard FindByDefinition(CardDefinition definition)
+      => _addedCards.FirstOrDefault(t => t.CardDefinitionId == definition.Id) ?? TestCardCollection.Shared.First(t => t.CardDefinitionId == definition.Id);
+
+    public CardData GetCardData(CardDefinition definition) => FindByDefinition(definition).CardData;
+
+    public Texture2D GetWorkArt(WorkCardDefinition definition) => FindByDefinition(definition).Art
+      ?? throw new InvalidOperationException($"Could not find art for {nameof(WorkCardDefinition)} {definition.Name}");
+
+    public WorkData? GetWorkData(WorkCardDefinition definition) => FindByDefinition(definition).GetResource<WorkData>("work");
+
+    public void AddCard(TestCard testCard) => _addedCards.Add(testCard);
+  }
+
   public static readonly IReadOnlyList<WallVector> WallSizes = [new WallVector(2, 2), new WallVector(4, 2)];
   private MatchContext _context = null!;
   private Godot.Match.Match _match = null!;
   private Viewport _viewport = null!;
 
-  private void Setup(Core.Match.Match coreMatch, TestCardRepository repo) {
+  private void Setup(Core.Match.Match coreMatch, IResourceRepository repo) {
     _context = new MatchContext(
       coreMatch,
       coreMatch.Teams[0].Players.First().Key,
@@ -37,7 +81,6 @@ public class TestMatch {
     _match = scene.Instantiate<Godot.Match.Match>();
     _match.Hand.EnableMouseInput = false;
     _match.Context = _context;
-    // _runner = ISceneRunner.Load("res://match/match.tscn");
     var runner = ISceneRunner.Load(_match);
     runner.SetTimeFactor(2);
     _viewport = _match.GetViewport();
@@ -45,8 +88,8 @@ public class TestMatch {
 
   [TestCase]
   public async Task ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot() {
-    var coreMatch = MatchDebug.CreateMatch(wallSizes: WallSizes);
-    Setup(coreMatch, new TestCardRepository());
+    var coreMatch = CreateMatch(WallSizes);
+    Setup(coreMatch, TestResourceRepository.Shared);
 
     // match should start on its own
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
@@ -88,16 +131,18 @@ public class TestMatch {
   }
 
   private Core.Match.Match SetupWithPlacements(IEnumerable<Func<Core.Match.Match, ICommand>>? commands = null) {
-    // a car repo where all cards have 0 cost
-    var repo = new TestCardRepository(Enumerable.Range(0, 20).ToDictionary(i => i, _ => 0));
-    var testCards = Enumerable.Range(0, 20).Select(repo.SeedNextTestCardDefinition);
-
-    var player1 = new Core.Match.Player(0, "player 1", testCards.Take(3).Concat(testCards.Skip(4).Take(7)).Reverse());
-    var player2 = new Core.Match.Player(1, "player 2", testCards.Skip(3).Take(1).Concat(testCards.Skip(11).Take(9)).Reverse());
-    var coreMatch = new Core.Match.Match(
+    var p2WorkCard = (TestCard)TestCardCollection.Shared[3].Duplicate();
+    p2WorkCard.CardDefinitionId = Guid.NewGuid();
+    p2WorkCard.BaseCost = 0;
+    var repo = new TestResourceRepository();
+    repo.AddCard(p2WorkCard);
+    var coreMatch = CreateMatch(
       WallSizes,
-      [new Core.Match.Team("Team 1", player1), new Core.Match.Team("Team 2", player2)]
+      player1BaseAP: 5,
+      player2Cards: [.. Enumerable.Range(0, 9).Select(_ => TestCardCollection.Shared.Select(t => t.CardDefinition).OfType<PropsCardDefinition>().First()), p2WorkCard.CardDefinition]
     );
+    var player1 = coreMatch.Teams[0].Players.Values.First();
+    var player2 = coreMatch.Teams[1].Players.Values.First();
 
     // set up a match with a couple of work placements
     coreMatch.ExecuteCommand(new StartMatchCommand());
@@ -158,7 +203,7 @@ public class TestMatch {
 
     // target (0, 0)
     _match.Hand.SetDragPosition(_match.Wall[1].GlobalPosition + new Vector2(1, 1) - _match.Hand.GlobalPosition);
-    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(4);
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(6);
     AssertThat(card.Glow).IsFalse();
     AssertThat(_match.Hand.Arrow.IsValidTarget).IsFalse();
     AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
@@ -170,7 +215,7 @@ public class TestMatch {
       + new Vector2(1, 1)
       - _match.Hand.GlobalPosition
     );
-    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(0);
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(2);
     AssertThat(card.Glow).IsTrue();
     AssertThat(_match.Hand.Arrow.IsValidTarget).IsFalse();
     AssertThat(_match.Wall[1].TargetRect.Visible).IsFalse();
@@ -182,7 +227,7 @@ public class TestMatch {
       + new Vector2(1, 1)
       - _match.Hand.GlobalPosition
     );
-    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(2);
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(4);
     AssertThat(card.Glow).IsTrue();
     AssertThat(_match.Hand.Arrow.IsValidTarget).IsTrue();
     AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
@@ -194,7 +239,7 @@ public class TestMatch {
       + new Vector2(1, 1)
       - _match.Hand.GlobalPosition
     );
-    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(0);
+    AssertThat(card.GetNode("CostBadge").Get("value").AsInt32()).IsEqual(2);
     AssertThat(card.Glow).IsTrue();
     AssertThat(_match.Hand.Arrow.IsValidTarget).IsTrue();
     AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();

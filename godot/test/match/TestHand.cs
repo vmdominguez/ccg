@@ -37,9 +37,7 @@ public class TestHand {
   [TestCase]
   [DataPoint(nameof(CardCounts))]
   public async Task Layout_MatchesSnapshot(int cardCount) {
-    for (int i = 0; i < cardCount; i++) {
-      await hand.AddCards([From(TestCardRepository.GetNextTestCardData(i))]);
-    }
+    await hand.AddCards(TestCardCollection.Shared.Take(cardCount).Select(c => From(c.CardData)));
 
     await TestSnapshots.VerifyViewport(
       viewport,
@@ -49,7 +47,7 @@ public class TestHand {
 
   [TestCase]
   public async Task Hover_MatchesSnapshot() {
-    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
+    hand.SetCards(TestCardCollection.Shared.Take(3).Select(c => From(c.CardData)));
 
     hand.HoverCard(1);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -70,7 +68,7 @@ public class TestHand {
 
   [TestCase]
   public async Task TargetArrow_MatchesSnapshot() {
-    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
+    hand.SetCards(TestCardCollection.Shared.Take(3).Select(c => From(c.CardData)));
 
     hand.DragCard(0);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);
@@ -94,7 +92,7 @@ public class TestHand {
 
   [TestCase]
   public async Task DragUntargetedCard_InCancelZone_ReturnsCard() {
-    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
+    hand.SetCards(TestCardCollection.Shared.Take(3).Select(c => From(c.CardData)));
     var originalPosition = hand.GetCards().ElementAt(2).Position;
 
     hand.DragCard(2);
@@ -110,7 +108,7 @@ public class TestHand {
 
   [TestCase]
   public async Task DragUntargetedCard_ToPlacementZone_PlacesCard() {
-    hand.SetCards(Enumerable.Range(0, 3).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
+    hand.SetCards(TestCardCollection.Shared.Take(3).Select(c => From(c.CardData)));
 
     hand.DragCard(2);
     await hand.ToSignal(hand, Hand.SignalName.CardsArranged);

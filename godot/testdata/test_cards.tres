@@ -1,90 +1,64 @@
-[gd_resource type="Resource" script_class="TestCardArray" format=3 uid="uid://clbr27y7sb34r"]
+[gd_resource type="Resource" script_class="TestCardCollection" format=3 uid="uid://8unl8mi2jixy"]
 
-[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_xg5q6"]
-[ext_resource type="Script" uid="uid://c6ems8iost8ha" path="res://cards/data/WorkCardData.cs" id="2_l5ewm"]
-[ext_resource type="Script" uid="uid://c7vf87ddt3rba" path="res://works/ArtistHandle.cs" id="2_ny608"]
-[ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_25ye6"]
-[ext_resource type="Script" uid="uid://n2fxsp5feu0w" path="res://works/Artist.cs" id="3_iqk3c"]
-[ext_resource type="Script" uid="uid://lln8fe1n1sw0" path="res://works/WorkData.cs" id="4_8ub0v"]
-[ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="4_ny608"]
-[ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="5_iqk3c"]
-[ext_resource type="Script" uid="uid://bvh7mjwiqg5q0" path="res://test/TestWorkCard.cs" id="6_6fwrt"]
-[ext_resource type="Script" uid="uid://b0qeaib6qvwq8" path="res://cards/data/CardData.cs" id="6_8ub0v"]
-[ext_resource type="Script" uid="uid://c32di0fakf76f" path="res://test/TestCard.cs" id="10_t24ol"]
-[ext_resource type="Script" uid="uid://b6nbgyaj03gjy" path="res://test/TestCardArray.cs" id="12_44inl"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_2hpv1"]
+[ext_resource type="Script" uid="uid://c2a5ykhwm33y5" path="res://test/TestCardCollection.cs" id="1_jwk6r"]
+[ext_resource type="Script" uid="uid://0jm6swac2vq" path="res://test/TestCard.cs" id="2_2hpv1"]
+[ext_resource type="Resource" uid="uid://tr84frmoeksc" path="res://testdata/work_data.san_antonio_no_bushi.tres" id="2_qo6y8"]
+[ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_fd5gc"]
+[ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="4_3ydhl"]
+[ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="5_qo6y8"]
 
-[sub_resource type="Resource" id="Resource_fbksq"]
-script = ExtResource("2_l5ewm")
-Size = Vector2i(2, 2)
-Name = "San Antonio no Bushi"
-Art = ExtResource("1_xg5q6")
+[sub_resource type="Resource" id="Resource_my4v6"]
+script = ExtResource("2_2hpv1")
+Id = "6b7e667b-6187-4c86-ade0-76b1ed4809cd"
 BaseCost = 1
-metadata/_custom_type_script = "uid://c6ems8iost8ha"
+Art = ExtResource("1_2hpv1")
+Args = Dictionary[String, Variant]({
+"name": "San Antonio no Bushi",
+"size": Vector2i(2, 2)
+})
+Resources = {
+"work": ExtResource("2_qo6y8")
+}
+metadata/_custom_type_script = "uid://0jm6swac2vq"
 
-[sub_resource type="Resource" id="Resource_8e1w4"]
-script = ExtResource("2_ny608")
-Handle = "caseykawaguchi"
-metadata/_custom_type_script = "uid://c7vf87ddt3rba"
-
-[sub_resource type="Resource" id="Resource_mwfge"]
-script = ExtResource("3_iqk3c")
-Name = "Casey Kawaguchi"
-Handles = [SubResource("Resource_8e1w4")]
-metadata/_custom_type_script = "uid://n2fxsp5feu0w"
-
-[sub_resource type="Resource" id="Resource_vpimh"]
-script = ExtResource("4_8ub0v")
-Artists = [SubResource("Resource_mwfge")]
-Year = 2018
-Location = "San Antonio, TX"
-metadata/_custom_type_script = "uid://lln8fe1n1sw0"
-
-[sub_resource type="Resource" id="Resource_ia40r"]
-script = ExtResource("6_6fwrt")
-WorkData = SubResource("Resource_vpimh")
-CardData = SubResource("Resource_fbksq")
-metadata/_custom_type_script = "uid://bvh7mjwiqg5q0"
-
-[sub_resource type="Resource" id="Resource_t3hqu"]
-script = ExtResource("2_l5ewm")
-Size = Vector2i(2, 2)
-Name = "iFlowers"
-Art = ExtResource("3_25ye6")
+[sub_resource type="Resource" id="Resource_fd5gc"]
+script = ExtResource("2_2hpv1")
+Id = "f6718595-e7ca-42a9-a09e-14ce63cf5243"
 BaseCost = 2
-metadata/_custom_type_script = "uid://c6ems8iost8ha"
+Art = ExtResource("3_fd5gc")
+Args = Dictionary[String, Variant]({
+"name": "iFlowers",
+"size": Vector2i(2, 2)
+})
+Resources = {}
+metadata/_custom_type_script = "uid://0jm6swac2vq"
 
-[sub_resource type="Resource" id="Resource_n3v75"]
-script = ExtResource("6_6fwrt")
-CardData = SubResource("Resource_t3hqu")
-metadata/_custom_type_script = "uid://bvh7mjwiqg5q0"
-
-[sub_resource type="Resource" id="Resource_xdh12"]
-script = ExtResource("6_8ub0v")
-Name = "Props"
-Art = ExtResource("5_iqk3c")
+[sub_resource type="Resource" id="Resource_ovph8"]
+script = ExtResource("2_2hpv1")
+Id = "3e075708-f769-406f-aec8-6a1e1ad9d840"
+Kind = 1
 BaseCost = 1
-Description = "Add 1 to your team's score."
-metadata/_custom_type_script = "uid://b0qeaib6qvwq8"
+Art = ExtResource("4_3ydhl")
+Args = Dictionary[String, Variant]({
+"score_delta": 1
+})
+Resources = {}
+metadata/_custom_type_script = "uid://0jm6swac2vq"
 
-[sub_resource type="Resource" id="Resource_cjd2g"]
-script = ExtResource("10_t24ol")
-CardData = SubResource("Resource_xdh12")
-metadata/_custom_type_script = "uid://c32di0fakf76f"
-
-[sub_resource type="Resource" id="Resource_v6n4u"]
-script = ExtResource("2_l5ewm")
-Size = Vector2i(2, 2)
-Name = "This card has a really long name"
-Art = ExtResource("4_ny608")
+[sub_resource type="Resource" id="Resource_3ydhl"]
+script = ExtResource("2_2hpv1")
+Id = "bc2782f1-2271-4764-925a-0ed40c83e77b"
 BaseCost = 99
-metadata/_custom_type_script = "uid://c6ems8iost8ha"
-
-[sub_resource type="Resource" id="Resource_okkmj"]
-script = ExtResource("6_6fwrt")
-CardData = SubResource("Resource_v6n4u")
-metadata/_custom_type_script = "uid://bvh7mjwiqg5q0"
+Art = ExtResource("5_qo6y8")
+Args = Dictionary[String, Variant]({
+"name": "This card has a really long name",
+"size": Vector2i(2, 2)
+})
+Resources = {}
+metadata/_custom_type_script = "uid://0jm6swac2vq"
 
 [resource]
-script = ExtResource("12_44inl")
-Items = Array[Object]([SubResource("Resource_ia40r"), SubResource("Resource_n3v75"), SubResource("Resource_cjd2g"), SubResource("Resource_okkmj")])
-metadata/_custom_type_script = "uid://b6nbgyaj03gjy"
+script = ExtResource("1_jwk6r")
+Items = [SubResource("Resource_my4v6"), SubResource("Resource_fd5gc"), SubResource("Resource_ovph8"), SubResource("Resource_3ydhl")]
+metadata/_custom_type_script = "uid://c2a5ykhwm33y5"

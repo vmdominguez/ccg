@@ -49,7 +49,6 @@ public class TestCard {
   public static void Costs_AffectBadgeValue() {
     var cardData = new CardData {
       Name = "some card",
-      Art = TestCardRepository.GetRandomCardArt(),
       BaseCost = 1,
     };
     var card = Card.From(new Card.CardState(cardData, 2, false));
@@ -68,5 +67,5 @@ public class TestCard {
     AssertObject(negativeDiffColor).IsNotEqual(positiveDiffColor);
   }
 
-  public static IEnumerable<object[]> TestCardData => TestCardRepository.TestCards.Select(p => new object[] { p.CardData! });
+  public static IEnumerable<object[]> TestCardData => TestCardCollection.Shared.Select(c => new object[] { c.CardData });
 }

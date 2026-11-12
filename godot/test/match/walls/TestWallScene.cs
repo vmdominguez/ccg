@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
-using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Match.Walls;
 using static GdUnit4.Assertions;
 
@@ -30,7 +29,6 @@ public class TestWallScene {
     wall.EnableAnimation = false;
 
     // place a work in each section
-    var match = MatchDebug.CreateMatch();
     for (var i = 0; i < numSections; i++) {
       wall[i].SetPlacements([new WallSection.Placement(
         TestColors.NextImage(i, (Vector2I)wall[i].Size),

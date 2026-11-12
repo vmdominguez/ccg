@@ -17,12 +17,12 @@ public partial class TestHandScene : Node2D {
   public async void AddCard() {
     var cardIndex = cardCount;
     cardCount += 1;
-    await Hand.AddCards([From(TestCardRepository.GetNextTestCardData(cardIndex))]);
+    await Hand.AddCards([From(TestCardCollection.Shared[cardIndex].CardData)]);
   }
 
   public override void _Ready() {
     if (Engine.IsEditorHint()) {
-      Hand.SetCards(Enumerable.Range(0, 4).Select(i => From(TestCardRepository.GetNextTestCardData(i))));
+      Hand.SetCards(TestCardCollection.Shared.Take(4).Select(c => From(c.CardData)));
     }
   }
 

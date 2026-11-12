@@ -5,10 +5,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using global::Godot;
+using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Match.Walls;
+using vmd.ccg.Godot.Test.Match;
 
 public record MatchContext(
   Core.Match.Match Match,
@@ -61,15 +63,19 @@ public partial class Match : Node2D {
   public bool Debug { get; set; } = false;
 
   public override async void _Ready() {
-    if (Engine.IsEditorHint()) {
-      var match = await MatchDebug.LoadPreviewMatch(_cts.Token);
-      Context = MatchDebug.DebugContext(match);
-    }
-
     if (Context == null) {
       if (Debug) {
-        var match = MatchDebug.CreateMatch();
-        Context = MatchDebug.DebugContext(match);
+        var match = TestMatch.CreateMatch([new WallVector(6, 2)]);
+        Context = new(
+          match,
+          match.Teams[0].Players.First().Key,
+          match.Teams.ToDictionary(
+            team => team,
+            team => new Color(Test.TestColors.Next(match.Teams.Index().First(t => t.Item == team).Index), 1f)
+          ),
+          GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
+          TestMatch.TestResourceRepository.Shared
+        );
 
         // create AI player controllers for non-perspective players
         foreach (var (playerId, _) in match.Players) {

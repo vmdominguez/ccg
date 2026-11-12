@@ -1,6 +1,6 @@
 using Godot;
 
-namespace vmd.ccg.Godot;
+namespace vmd.ccg.Godot.Test;
 
 public static class TestColors {
   public static Color Next(int index) => Color.FromHsv(index * 0.618034f % 1f, 0.6f, 0.9f, 0.8f);

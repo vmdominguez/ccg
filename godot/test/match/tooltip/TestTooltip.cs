@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using vmd.ccg.Godot.Match.Tooltip;
+using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
 
 namespace vmd.ccg.Godot.Test.Match.Tooltip;
@@ -17,7 +18,9 @@ public class TestTooltip {
 
     var scene = GD.Load<PackedScene>("res://match/tooltip/tooltip.tscn");
     var tooltip = scene.Instantiate<Godot.Match.Tooltip.Tooltip>();
-    tooltip.Content = [new WorkArtistsTooltipContent(TestCardRepository.TestWorkCards.First().WorkData!)];
+    tooltip.Content = [new WorkArtistsTooltipContent(
+      TestCardCollection.Shared.First(c => c.Kind == TestCard.CardDefinitionKind.Work).GetResource<WorkData>("work")!
+    )];
 
     var subviewport = new SubViewport() {
       TransparentBg = true,

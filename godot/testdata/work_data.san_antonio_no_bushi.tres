@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorkData" format=3 uid="uid://tr84frmoeksc"]
+
+[ext_resource type="Script" uid="uid://c7vf87ddt3rba" path="res://works/ArtistHandle.cs" id="1_ygdp1"]
+[ext_resource type="Script" uid="uid://n2fxsp5feu0w" path="res://works/Artist.cs" id="2_jc7nr"]
+[ext_resource type="Script" uid="uid://lln8fe1n1sw0" path="res://works/WorkData.cs" id="3_gewkd"]
+
+[sub_resource type="Resource" id="Resource_8e1w4"]
+script = ExtResource("1_ygdp1")
+Handle = "caseykawaguchi"
+metadata/_custom_type_script = "uid://c7vf87ddt3rba"
+
+[sub_resource type="Resource" id="Resource_mwfge"]
+script = ExtResource("2_jc7nr")
+Name = "Casey Kawaguchi"
+Handles = [SubResource("Resource_8e1w4")]
+metadata/_custom_type_script = "uid://n2fxsp5feu0w"
+
+[resource]
+script = ExtResource("3_gewkd")
+Artists = [SubResource("Resource_mwfge")]
+Year = 2018
+Location = "San Antonio, TX"
+metadata/_custom_type_script = "uid://lln8fe1n1sw0"

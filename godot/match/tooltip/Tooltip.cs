@@ -1,5 +1,7 @@
 using System.Linq;
 using Godot;
+using vmd.ccg.Godot.Test;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Match.Tooltip;
 
@@ -33,7 +35,9 @@ public partial class Tooltip : PanelContainer {
     if (content is null) {
       if (Engine.IsEditorHint()) {
         content = [
-          new WorkArtistsTooltipContent(TestCardRepository.TestWorkCards.First().WorkData!),
+          new WorkArtistsTooltipContent(
+            TestCardCollection.Shared.First(c => c.Kind == TestCard.CardDefinitionKind.Work).GetResource<WorkData>("work")!
+          ),
           new Label() { Owner = null, Text = "This is preview content in another section." },
         ];
       }
