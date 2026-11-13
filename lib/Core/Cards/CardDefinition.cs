@@ -15,7 +15,7 @@ public interface IPlayCardArgs {
 /// <summary>
 /// Represents the definition of a single card.
 /// </summary>
-public abstract record CardDefinition(Guid Id, string Name, int BaseCost) {
+public abstract record CardDefinition(Guid Id, string Name, int BaseCost, string? Description = null) {
   public virtual int PlayCost(IMatchState match, Player player, IPlayCardArgs? args = null) => 0;
   internal abstract void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null);
 }

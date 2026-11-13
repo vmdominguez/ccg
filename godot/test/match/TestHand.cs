@@ -6,7 +6,6 @@ using static GdUnit4.Assertions;
 using Godot;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Cards;
-using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Test.Match;
 

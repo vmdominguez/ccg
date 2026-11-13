@@ -9,7 +9,6 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
-using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
@@ -50,10 +49,10 @@ public class TestMatch {
     public TestCard FindByDefinition(CardDefinition definition)
       => _addedCards.FirstOrDefault(t => t.CardDefinitionId == definition.Id) ?? TestCardCollection.Shared.First(t => t.CardDefinitionId == definition.Id);
 
-    public CardData GetCardData(CardDefinition definition) => FindByDefinition(definition).CardData;
-
-    public Texture2D GetWorkArt(WorkCardDefinition definition) => FindByDefinition(definition).Art
+    public Texture2D GetCardArt(CardDefinition definition) => FindByDefinition(definition).Art
       ?? throw new InvalidOperationException($"Could not find art for {nameof(WorkCardDefinition)} {definition.Name}");
+
+    public Texture2D GetWorkArt(WorkCardDefinition definition) => GetCardArt(definition);
 
     public WorkData? GetWorkData(WorkCardDefinition definition) => FindByDefinition(definition).GetResource<WorkData>("work");
 

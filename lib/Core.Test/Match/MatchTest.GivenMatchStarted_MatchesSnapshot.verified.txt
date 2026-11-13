@@ -9,7 +9,8 @@
         },
         Id: Guid_1,
         Name: Card 2,
-        BaseCost: 2
+        BaseCost: 2,
+        Description: null
       }
     },
     {
@@ -21,7 +22,8 @@
         },
         Id: Guid_2,
         Name: Card 1,
-        BaseCost: 1
+        BaseCost: 1,
+        Description: null
       }
     },
     {
@@ -33,7 +35,8 @@
         },
         Id: Guid_3,
         Name: Card 5,
-        BaseCost: 5
+        BaseCost: 5,
+        Description: null
       }
     },
     {
@@ -45,7 +48,8 @@
         },
         Id: Guid_4,
         Name: Card 4,
-        BaseCost: 4
+        BaseCost: 4,
+        Description: null
       }
     },
     {
@@ -57,7 +61,8 @@
         },
         Id: Guid_5,
         Name: Card 2,
-        BaseCost: 2
+        BaseCost: 2,
+        Description: null
       }
     },
     {
@@ -69,7 +74,8 @@
         },
         Id: Guid_6,
         Name: Card 1,
-        BaseCost: 1
+        BaseCost: 1,
+        Description: null
       }
     },
     {
@@ -81,7 +87,8 @@
         },
         Id: Guid_7,
         Name: Card 5,
-        BaseCost: 5
+        BaseCost: 5,
+        Description: null
       }
     },
     {
@@ -93,7 +100,8 @@
         },
         Id: Guid_8,
         Name: Card 4,
-        BaseCost: 4
+        BaseCost: 4,
+        Description: null
       }
     },
     {
@@ -105,7 +113,8 @@
         },
         Id: Guid_9,
         Name: Card 3,
-        BaseCost: 3
+        BaseCost: 3,
+        Description: null
       }
     },
     {
@@ -117,7 +126,8 @@
         },
         Id: Guid_10,
         Name: Card 3,
-        BaseCost: 3
+        BaseCost: 3,
+        Description: null
       }
     }
   ],

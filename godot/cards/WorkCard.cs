@@ -1,5 +1,4 @@
 using Godot;
-using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Cards;
 
@@ -10,14 +9,51 @@ public partial class WorkCard : Card {
 
   public Control SizeBadge => GetNode<Control>("SizeBadge");
 
+  [Export]
+  public Vector2I WorkSize {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        SizeBadge.Set("value", WorkSize);
+      }
+    }
+  }
+  [Export]
+  public Color SizeBadgeBackgroundSprayColor {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        SizeBadge.Set("background_spray_color", SizeBadgeBackgroundSprayColor);
+      }
+    }
+  } = Colors.Black;
+
+  public override void _Ready() {
+    base._Ready();
+
+    SizeBadge.Set("value", WorkSize);
+    SizeBadge.Set("background_spray_color", SizeBadgeBackgroundSprayColor);
+  }
+
+  protected override void OnCardDataSet(CardData cardData) {
+    if (cardData is WorkCardData workCardData) {
+      WorkSize = workCardData.Size;
+    }
+    else {
+      GD.PushWarning($"{nameof(WorkCard)}.{nameof(CardData)} set with {nameof(Cards.CardData)} of type {typeof(CardData)}");
+    }
+  }
+
   public static WorkCard From(WorkCardData cardData, Color? sizeBadgeBackgroundSprayColor = null) {
     var scene = GD.Load<PackedScene>(_workCardScenePath);
     var card = scene.Instantiate<WorkCard>();
 
-    if (sizeBadgeBackgroundSprayColor.HasValue && sizeBadgeBackgroundSprayColor.Value != default) {
-      card.SizeBadge.Set("background_spray_color", sizeBadgeBackgroundSprayColor.Value);
-    }
     card.CardData = cardData;
+    if (sizeBadgeBackgroundSprayColor is { } color) {
+      card.SizeBadgeBackgroundSprayColor = color;
+    }
 
     return card;
   }

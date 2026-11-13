@@ -1,9 +1,17 @@
 [gd_scene format=3 uid="uid://dfqs2erhce3s7"]
 
 [ext_resource type="Script" uid="uid://18y4ea31b6l1" path="res://cards/Card.cs" id="1_v1b4m"]
-[ext_resource type="PackedScene" uid="uid://cud6i7y0me1vh" path="res://cards/card_face.tscn" id="2_lviyt"]
+[ext_resource type="Script" uid="uid://iemipoftf2qg" path="res://cards/card_face.gd" id="2_l8rp0"]
+[ext_resource type="Texture2D" uid="uid://bx1r7yqj5up77" path="res://art/img/card-info-bg.png" id="3_e258s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
+[ext_resource type="Texture2D" uid="uid://bfl0skr1tmn3b" path="res://art/img/whitewashed_brick_ao_4k.png" id="4_8uw76"]
+[ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="5_1de77"]
+[ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="6_iootb"]
 [ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
+[ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="7_0tfah"]
+[ext_resource type="FontFile" uid="uid://bns6p4pr28luc" path="res://art/fonts/DropShade-Shadow.ttf" id="8_2eeoa"]
+[ext_resource type="Script" uid="uid://bei08xax12mrt" path="res://cards/card_name_label.gd" id="9_hwwr4"]
+[ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="10_1sf5n"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7te8"]
 resource_local_to_scene = true
@@ -21,6 +29,17 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 shadow_color = Color(1, 1, 1, 1)
 shadow_size = 1
+
+[sub_resource type="Theme" id="Theme_r7te8"]
+default_font = ExtResource("8_2eeoa")
+default_font_size = 40
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_acvkr"]
+bg_color = Color(1, 0.96333337, 0.78, 0.93333334)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [node name="Card" type="Control" unique_id=764178915]
 layout_mode = 3
@@ -50,18 +69,162 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_4ra8q")
 
-[node name="CardFace" parent="CardFacePanel" unique_id=37884673 instance=ExtResource("2_lviyt")]
+[node name="CardFace" type="Control" parent="CardFacePanel" unique_id=37884673]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_l8rp0")
 max_name_font_size = 18
 description_font_size = 18
+
+[node name="Background" type="Control" parent="CardFacePanel/CardFace" unique_id=1769156295]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BaseColor" type="ColorRect" parent="CardFacePanel/CardFace/Background" unique_id=1380403513]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.88235295, 0.3019608, 1)
+
+[node name="BackgroundSpray" type="TextureRect" parent="CardFacePanel/CardFace/Background" unique_id=905014638]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("3_e258s")
+expand_mode = 5
+stretch_mode = 4
+
+[node name="BrickTexture" type="TextureRect" parent="CardFacePanel/CardFace/Background" unique_id=1650930543]
+modulate = Color(1, 1, 1, 0.24705882)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_8uw76")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CardFacePanel/CardFace" unique_id=1351726633]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="CardFacePanel/CardFace/VBoxContainer" unique_id=508554057]
+layout_mode = 2
+ratio = 1.25
+stretch_mode = 0
+alignment_vertical = 0
+
+[node name="Art" type="TextureRect" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer" unique_id=2058465664]
+layout_mode = 2
+texture = ExtResource("5_1de77")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NamePlate" type="Control" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art" unique_id=27594125]
+custom_minimum_size = Vector2(0, 83.07692)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -41.53846
+offset_bottom = 41.53846
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("6_iootb")
+
+[node name="CenterContainer" type="CenterContainer" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate" unique_id=707893947]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundSpray" type="NinePatchRect" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" unique_id=115269202]
+self_modulate = Color(0.18039216, 0.07450981, 0.2509804, 1)
+custom_minimum_size = Vector2(692, 121)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("7_0tfah")
+patch_margin_left = 75
+patch_margin_right = 75
+axis_stretch_horizontal = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" unique_id=176028984]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 20
+
+[node name="Name" type="Label" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" unique_id=1412840258]
+layout_mode = 2
+size_flags_vertical = 1
+theme = SubResource("Theme_r7te8")
+theme_override_font_sizes/font_size = 40
+text = "San Antonio no Bushi"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("9_hwwr4")
+
+[node name="DescriptionContainer" type="AspectRatioContainer" parent="CardFacePanel/CardFace/VBoxContainer" unique_id=938022908]
+layout_mode = 2
+size_flags_vertical = 3
+ratio = 1.9
+stretch_mode = 0
+alignment_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer" unique_id=222492756]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Panel" type="Panel" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer" unique_id=699447756]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_acvkr")
+
+[node name="MarginContainer" type="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel" unique_id=2112335279]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Description" type="Label" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer" unique_id=114778763]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("10_1sf5n")
+theme_override_font_sizes/font_size = 48
+text = "This is the card description."
 
 [node name="CostBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
 layout_mode = 1
@@ -69,7 +232,6 @@ offset_left = -12.0
 offset_top = -12.0
 offset_right = 35.5
 offset_bottom = 38.0
-mouse_filter = 2
 value = 0
 
 [node name="Hitbox" type="Control" parent="." unique_id=1060053208]
@@ -81,5 +243,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_nwj5s")
 
+[connection signal="resized" from="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" to="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate" method="_on_margin_container_resized"]
 [connection signal="mouse_entered" from="Hitbox" to="." method="OnHitboxMouseEntered"]
 [connection signal="mouse_exited" from="Hitbox" to="." method="OnHitboxMouseExited"]

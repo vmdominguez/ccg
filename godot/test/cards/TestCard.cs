@@ -1,12 +1,11 @@
-using System.IO;
-using System.Threading.Tasks;
 using System.Collections.Generic;
-using GdUnit4;
-using Godot;
-using vmd.ccg.Godot.Cards;
-using static GdUnit4.Assertions;
+using System.IO;
 using System.Linq;
-using vmd.ccg.Godot.Cards.Data;
+using System.Threading.Tasks;
+using Godot;
+using GdUnit4;
+using static GdUnit4.Assertions;
+using vmd.ccg.Godot.Cards;
 using System.Text.RegularExpressions;
 using System;
 
@@ -47,10 +46,7 @@ public class TestCard {
 
   [TestCase]
   public static void Costs_AffectBadgeValue() {
-    var cardData = new CardData {
-      Name = "some card",
-      BaseCost = 1,
-    };
+    var cardData = new CardData("some card", new PlaceholderTexture2D(), 1);
     var card = Card.From(new Card.CardState(cardData, 2, false));
     AddNode(card);
 

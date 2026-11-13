@@ -3,16 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://dfqs2erhce3s7" path="res://cards/card.tscn" id="1_3dgrc"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="2_3dgrc"]
 [ext_resource type="Script" uid="uid://cr858k16p0x8w" path="res://cards/WorkCard.cs" id="2_5ulrk"]
-[ext_resource type="Script" uid="uid://cajd6pu6in5a7" path="res://BadgeBinding.cs" id="2_7ik3r"]
 [ext_resource type="Texture2D" uid="uid://ej8tdsanrmwi" path="res://art/icons/icon-impact.svg" id="3_kdb76"]
 
-[sub_resource type="Resource" id="Resource_jsqqk"]
-script = ExtResource("2_7ik3r")
-Badge = NodePath("SizeBadge")
-CardDataProperty = "Size"
-metadata/_custom_type_script = "uid://cajd6pu6in5a7"
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ik3r"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kdb76"]
 resource_local_to_scene = true
 draw_center = false
 corner_radius_top_left = 10
@@ -23,10 +16,43 @@ shadow_color = Color(1, 1, 1, 1)
 
 [node name="WorkCard" unique_id=764178915 instance=ExtResource("1_3dgrc")]
 script = ExtResource("2_5ulrk")
-BadgeBindings = [SubResource("Resource_jsqqk")]
+WorkSize = Vector2i(0, 0)
+SizeBadgeBackgroundSprayColor = Color(0, 0, 0, 1)
 
 [node name="GlowPanel" parent="." index="0" unique_id=172763375]
-theme_override_styles/panel = SubResource("StyleBoxFlat_7ik3r")
+theme_override_styles/panel = SubResource("StyleBoxFlat_kdb76")
+
+[node name="BackgroundSpray" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" parent_id_path=PackedInt32Array(707893947) index="0" unique_id=115269202]
+custom_minimum_size = Vector2(248, 55)
+
+[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" parent_id_path=PackedInt32Array(707893947) index="1" unique_id=176028984]
+theme_override_constants/margin_left = 21
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 21
+theme_override_constants/margin_bottom = 14
+
+[node name="Name" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" index="0" unique_id=1412840258]
+theme_override_font_sizes/font_size = 13
+max_font_size = 18
+
+[node name="DescriptionContainer" parent="CardFacePanel/CardFace/VBoxContainer" parent_id_path=PackedInt32Array(1351726633) index="1" unique_id=938022908]
+visible = false
+
+[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer" index="0" unique_id=222492756]
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel" parent_id_path=PackedInt32Array(699447756) index="0" unique_id=2112335279]
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Description" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer" index="0" unique_id=114778763]
+theme_override_font_sizes/font_size = 18
+text = ""
 
 [node name="SizeBadge" parent="." index="3" unique_id=2016226393 instance=ExtResource("2_3dgrc")]
 layout_mode = 1
@@ -38,7 +64,7 @@ offset_top = -38.0
 offset_right = 35.5
 offset_bottom = 12.0
 grow_vertical = 0
-background_spray_color = Color(1, 0.21960784, 0.20392157, 1)
+background_spray_color = Color(0, 0, 0, 1)
 icon_texture = ExtResource("3_kdb76")
-value = "2×2"
+value = Vector2i(0, 0)
 font_size = 16

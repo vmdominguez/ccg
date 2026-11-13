@@ -1,7 +1,7 @@
 using System;
 using Godot;
 using vmd.ccg.Core.Cards;
-using vmd.ccg.Godot.Cards.Data;
+using vmd.ccg.Godot.Cards;
 
 namespace vmd.ccg.Godot.Test;
 
@@ -41,29 +41,7 @@ public partial class TestCard : Resource {
   public T? GetResource<T>(string key) where T : Resource
     => Resources is not null && Resources.TryGetValue(key, out var resource) && resource is T tResource ? tResource : null;
 
-  public CardData CardData {
-    get {
-      if (field is null) {
-        var cardData = Kind switch {
-          CardDefinitionKind.Work => new WorkCardData() {
-            Name = GetArg<string>("name"),
-            Size = GetArg<Vector2I>("size"),
-          },
-          CardDefinitionKind.Props => new CardData() {
-            Name = CardDefinition.Name,
-            Description = ((PropsCardDefinition)CardDefinition).Description,
-          },
-          _ => new CardData() { Name = "Test Card" }
-        };
-
-        cardData.BaseCost = BaseCost;
-        cardData.Art = Art;
-
-        field = cardData;
-      }
-      return field;
-    }
-  }
+  public CardData CardData => CardData.From(CardDefinition, Art ?? GD.Load<Texture2D>("res://art/icons/icon-construction.svg"));
 
   public CardDefinition CardDefinition => field ??= Kind switch {
     CardDefinitionKind.Work => new WorkCardDefinition(CardDefinitionId, GetArg<string>("name"), BaseCost, GetArg<Vector2I>("size").ToWallVector()),

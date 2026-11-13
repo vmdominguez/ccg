@@ -1,5 +1,4 @@
 using Godot;
-using vmd.ccg.Godot.Cards.Data;
 
 namespace vmd.ccg.Godot.Cards;
 
@@ -7,6 +6,19 @@ public partial class Card {
   private const string _scenePath = "res://cards/card.tscn";
 
   public record CardState(CardData CardData, int CurrentCost, bool Glow);
+
+  public CardData CardData {
+    set {
+      CardName = value.Name;
+      BaseCost = value.BaseCost;
+      Art = value.Art;
+      Description = value.Description;
+
+      OnCardDataSet(value);
+    }
+  }
+
+  protected virtual void OnCardDataSet(CardData _) { }
 
   public static Card From(CardState state, Color? teamColor = null) {
     Card card;

@@ -4,8 +4,7 @@ using vmd.ccg.Core.Match.Actions;
 namespace vmd.ccg.Core.Cards;
 
 public abstract record EffectCardDefinition(Guid Id, string Name, int BaseCost, string Description) :
-  CardDefinition(Id, Name, BaseCost) {
-
+  CardDefinition(Id, Name, BaseCost, Description) {
   internal abstract IEnumerable<IAction> Resolve(IResolutionContext context, Player player, IPlayCardArgs? args);
 
   internal override void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null) {

@@ -1,6 +1,5 @@
 using Godot;
 using vmd.ccg.Core.Cards;
-using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot;
@@ -9,7 +8,7 @@ namespace vmd.ccg.Godot;
 /// Responsible for mapping between core type instances and Godot <see cref="Resource"/>s to represent their data.
 /// </summary>
 public interface IResourceRepository {
-  public CardData GetCardData(CardDefinition definition);
+  public Texture2D GetCardArt(CardDefinition definition);
   public WorkData? GetWorkData(WorkCardDefinition definition);
   public Texture2D GetWorkArt(WorkCardDefinition definition);
 }

@@ -1,5 +1,4 @@
 using Godot;
-using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot.Cards;
@@ -11,15 +10,48 @@ public partial class Card : Control {
   [Signal] public delegate void UnhoveredEventHandler(Card card);
   [Signal] public delegate void DragStartedEventHandler(Card card);
 
+  private Control CardFace => GetNode<Control>("CardFacePanel/CardFace");
   private CardHitbox Hitbox => GetNode<CardHitbox>("Hitbox");
   public Control CostBadge => GetNode<Control>("CostBadge");
 
   [Export]
-  public CardData? CardData {
+  public string? CardName {
     get;
     set {
       field = value;
-      UpdateCardControls();
+      if (IsNodeReady()) {
+        CardFace.Set("card_name", CardName ?? "");
+      }
+    }
+  }
+  [Export]
+  int BaseCost {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        UpdateCostBadge();
+      }
+    }
+  }
+  [Export]
+  public Texture2D? Art {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        CardFace.Set("art", Art ?? default(Variant));
+      }
+    }
+  }
+  [Export]
+  public string? Description {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        CardFace.Set("description", Description ?? "");
+      }
     }
   }
   [Export]
@@ -31,19 +63,12 @@ public partial class Card : Control {
     }
   }
 
-  [Export] public BadgeBinding[]? BadgeBindings { get; set; }
-  public bool RequiresTarget => CardData is WorkCardData;
+  public bool RequiresTarget => this is WorkCard;
 
   private void UpdateCostBadge() {
     CostBadge.Set("value", CurrentCost);
 
-    int diff;
-    if (CardData is null) {
-      diff = 0;
-    }
-    else {
-      diff = CurrentCost - CardData.BaseCost;
-    }
+    var diff = CurrentCost - BaseCost;
     Color valueColor;
     if (diff == 0) {
       valueColor = Colors.White;
@@ -53,26 +78,7 @@ public partial class Card : Control {
     }
     CostBadge.Set("value_color", valueColor);
   }
-  private void UpdateCardControls() {
-    UpdateCostBadge();
 
-    if (CardData is null) {
-      return;
-    }
-
-    var face = GetNode<Control>("CardFacePanel/CardFace");
-    face.Set("card_data", CardData);
-
-    if (BadgeBindings is not null) {
-      foreach (var binding in BadgeBindings) {
-        if (binding.CardDataProperty is not null) {
-          var badge = GetNode(binding.Badge);
-          var @value = CardData.Get(binding.CardDataProperty);
-          badge.Set("value", @value);
-        }
-      }
-    }
-  }
   public int HandIndex {
     get {
       var current = GetParent();
@@ -112,7 +118,10 @@ public partial class Card : Control {
   }
 
   public override void _Ready() {
-    UpdateCardControls();
+    CardFace.Set("card_name", CardName ?? "");
+    CardFace.Set("art", Art ?? default(Variant));
+    CardFace.Set("description", Description ?? "");
+    UpdateCostBadge();
     UpdateGlowEffect();
   }
 

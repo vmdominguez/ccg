@@ -6,7 +6,6 @@ using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Godot.Cards;
-using vmd.ccg.Godot.Cards.Data;
 using vmd.ccg.Godot.Match.Walls;
 
 namespace vmd.ccg.Godot.Match;
@@ -23,7 +22,8 @@ public partial class Match {
   }
 
   private Card.CardState ToCardState(CardInstance cardInstance) {
-    var cardData = Context!.ResourceRepository.GetCardData(cardInstance.Definition);
+    var cardArt = Context!.ResourceRepository.GetCardArt(cardInstance.Definition);
+    var cardData = CardData.From(cardInstance.Definition, cardArt);
     return new(cardData, cardInstance.CurrentCost, Context.PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 
@@ -39,8 +39,7 @@ public partial class Match {
 
   private void HandleCardTarget(Card card, Vector2 globalPosition, bool selected) {
     var canPlace = false;
-    if (card.CardData is WorkCardData
-      && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
+    if (card.RequiresTarget && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
       var localPosition = globalPosition - targetedSection.GlobalPosition;
       var placementPosition = targetedSection.WallVectorFromLocalPosition(localPosition);
       var cardInstance = Context!.PerspectivePlayer.Hand[card.HandIndex];
@@ -116,7 +115,7 @@ public partial class Match {
     // reparent to our pending played card zone so the card doesn't lose its positioning
     var card = Hand.RemoveCard(@event.CardIndex, this);
 
-    if (card.CardData is WorkCardData) {
+    if (card is WorkCard) {
       // other events will handle the rest of the card's lifespan
       _pendingPlayedCards[@event.Card.Definition] = card;
     }
