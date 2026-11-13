@@ -107,13 +107,32 @@ public partial class Match {
     }
   }
 
-  private void OnCardPlayed(CardPlayedEvent @event) {
-    if (@event.Player.Id != Context!.PerspectivePlayerId) {
-      return;
-    }
+  private async void OnCardPlayed(CardPlayedEvent @event, TaskBarrier taskBarrier) {
+    taskBarrier.Add();
 
-    // reparent to our pending played card zone so the card doesn't lose its positioning
-    var card = Hand.RemoveCard(@event.CardIndex, this);
+    Card card;
+    if (@event.Player.Id == Context!.PerspectivePlayerId) {
+      // reparent to our pending played card zone so the card doesn't lose its positioning
+      card = Hand.RemoveCard(@event.CardIndex, this);
+    }
+    else {
+      // create the card off-screen
+      var cardState = ToCardState(@event.Card);
+      card = Card.From(cardState, GetTeamColor(Context.Match.PlayerTeams[@event.Player]));
+      var viewportRect = GetViewportRect();
+      card.Position = new Vector2(viewportRect.Size.X / 2 - card.Size.X / 2, -card.Size.Y);
+      AddChild(card);
+
+      if (card is not WorkCard) {
+        // move it to the very center of the screen
+        var tween = CreateTween();
+        tween.TweenProperty(card, "position", new Vector2(card.Position.X, viewportRect.Size.Y / 2 - card.Size.Y / 2), 0.5f)
+          .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
+        await ToSignal(tween, Tween.SignalName.Finished);
+        // slight delay so the player can see before it goes away
+        await ToSignal(GetTree().CreateTimer(1), Timer.SignalName.Timeout);
+      }
+    }
 
     if (card is WorkCard) {
       // other events will handle the rest of the card's lifespan
@@ -125,5 +144,8 @@ public partial class Match {
       tween.TweenProperty(card, "modulate:a", 0, 0.7f);
       tween.Finished += () => card.QueueFree();
     }
+
+    EmitSignal(SignalName.CardPlayed, @event.Player.Id, @event.CardIndex);
+    taskBarrier.Done();
   }
 }

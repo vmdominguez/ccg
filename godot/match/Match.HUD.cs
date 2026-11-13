@@ -9,7 +9,7 @@ namespace vmd.ccg.Godot.Match;
 public partial class Match {
   private Control HUD => GetNode<Control>("UILayer/UI/HUD");
   private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
-  private TeamScore GetTeamScore(Team team) => TeamScores.GetChild<TeamScore>(Context!.Match.Teams.Index().First(t => t.Item == team).Index);
+  public TeamScore GetTeamScore(Team team) => TeamScores.GetChild<TeamScore>(Context!.Match.Teams.Index().First(t => t.Item == team).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
 
   private void ToggleHUD(bool enabled, Node? root = null) {
@@ -42,7 +42,7 @@ public partial class Match {
     }
 
     foreach (var team in Context.Match.Teams) {
-      var teamScore = TeamScore.From(team.Name, Context.TeamColors.TryGetValue(team, out var teamColor) ? teamColor : Colors.Black, team.Score, Context.Match.CurrentTeam == team);
+      var teamScore = TeamScore.From(team.Name, GetTeamColor(team) ?? Colors.Black, team.Score, Context.Match.CurrentTeam == team);
       TeamScores.AddChild(teamScore);
     }
   }

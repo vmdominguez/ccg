@@ -16,14 +16,10 @@ public partial class Match {
           Context!.ResourceRepository.GetWorkArt(corePlacement.Work),
           corePlacement.Work,
           corePlacement.Position,
-          Context.TeamColors.TryGetValue(corePlacement.Team, out var teamColor) ? teamColor : null
+          GetTeamColor(corePlacement.Team)
         );
 
   private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
-    if (@event.Player.Id != Context!.PerspectivePlayerId) {
-      return;
-    }
-
     if (_pendingPlayedCards.TryGetValue(@event.Placement.Work, out var card)) {
       barrier.Add();
       _pendingPlayedCards.Remove(@event.Placement.Work);

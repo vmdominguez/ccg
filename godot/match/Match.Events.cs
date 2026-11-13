@@ -15,6 +15,7 @@ public partial class Match {
     bool isPerspectivePlayerTeam,
     TaskBarrier barrier
   );
+  [Signal] public delegate void CardPlayedEventHandler(int playerId, int cardHandIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int wallSectionIndex);
 
   private readonly Queue<MatchLogEntry> _matchLogEntries = new();
@@ -118,7 +119,7 @@ public partial class Match {
         OnCardsDrawn(e, barrier);
         break;
       case CardPlayedEvent e:
-        OnCardPlayed(e);
+        OnCardPlayed(e, barrier);
         break;
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);

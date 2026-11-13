@@ -54,6 +54,7 @@ public partial class Match : Node2D {
       }
     }
   }
+  public Color? GetTeamColor(Team team) => Context is not null && Context.TeamColors.TryGetValue(team, out var color) ? color : null;
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
   public Wall Wall => GetNode("WallContainer").GetChild<Wall>(0);
@@ -133,7 +134,7 @@ public partial class Match : Node2D {
     UpdateAPBadge();
 
     var team = Context.Match.Teams.First(t => t.Players.Keys.Contains(Context.PerspectivePlayerId));
-    if (Context.TeamColors.TryGetValue(team, out var teamColor)) {
+    if (GetTeamColor(team) is { } teamColor) {
       Hand.TeamColor = teamColor;
     }
     Hand.SetCards(Context.PerspectivePlayer.Hand.Select(ToCardState));

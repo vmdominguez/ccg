@@ -243,4 +243,40 @@ public class TestMatch {
     AssertThat(_match.Hand.Arrow.IsValidTarget).IsTrue();
     AssertThat(_match.Wall[1].TargetRect.Visible).IsTrue();
   }
+
+  private class TestMatchController : IMatchController {
+    public event Action<ICommand>? CommandSubmitted;
+
+    public void OnMatchStateChanged(IMatchState match, MatchLogEntry? latestEntry) { }
+
+    public void SubmitCommand(ICommand command) => CommandSubmitted?.Invoke(command);
+  }
+
+  [TestCase]
+  public async Task CommandsSubmittedByControllers_UpdateMatchState() {
+    var controller = new TestMatchController();
+    var coreMatch = CreateMatch(WallSizes);
+    Setup(coreMatch, TestResourceRepository.Shared);
+    _match.AddController(controller);
+
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+    // end the first player's turn
+    coreMatch.ExecuteCommand(new EndTurnCommand(_context.PerspectivePlayerId));
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
+    // now play a props card
+    controller.SubmitCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 2));
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
+
+    AssertThat(coreMatch.CurrentTeam.Score).IsEqual(1);
+    AssertThat(_match.GetTeamScore(coreMatch.CurrentTeam).Score).IsEqual(1);
+
+    // now play a work card
+    var signalMonitor = AssertSignal(_match).StartMonitoring();
+    controller.SubmitCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
+    await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.WorkPlacementCompleted, 0)
+      .WithTimeout(500);
+  }
 }
