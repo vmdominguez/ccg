@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
-using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Godot.Match;
@@ -17,48 +15,6 @@ public partial class Match {
   );
   [Signal] public delegate void CardPlayedEventHandler(int playerId, int cardHandIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int wallSectionIndex);
-
-  private readonly Queue<MatchLogEntry> _matchLogEntries = new();
-  private bool _processingMatchLogEntries = false;
-
-  public async void OnCommandExecuted(IMatchState matchState, MatchLogEntry entry) {
-    _lastObservedMatchState = matchState;
-
-    if (Debug) {
-      GD.Print($"{entry.Command.Id}{(!entry.Events.Any() ? "" : ":")}");
-      foreach (var @event in entry.Events) {
-        GD.Print($"- {@event.Description}");
-      }
-    }
-
-    _matchLogEntries.Enqueue(entry);
-
-    if (!_processingMatchLogEntries) {
-      _processingMatchLogEntries = true;
-
-      while (_matchLogEntries.Count > 0) {
-        var currentEntry = _matchLogEntries.Dequeue();
-        var groups = GroupEvents(currentEntry.Events);
-        if (groups.Count == 0) {
-          continue;
-        }
-
-        foreach (var group in groups) {
-          var groupBarrier = new TaskBarrier();
-          foreach (var @event in group) {
-            HandleEvent(@event, groupBarrier);
-          }
-          await groupBarrier.WaitAsync();
-        }
-
-        // find the index of the current entry
-        var currentEntryIndex = matchState.Log.Index().FirstOrDefault(pair => pair.Item == currentEntry).Index;
-        EmitSignal(SignalName.MatchLogEntryProcessed, currentEntryIndex);
-      }
-
-      _processingMatchLogEntries = false;
-    }
-  }
 
   /// <summary>
   /// Groups events to synchronize animations.

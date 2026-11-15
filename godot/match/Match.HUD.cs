@@ -69,7 +69,7 @@ public partial class Match {
       return;
     }
 
-    CommandSubmitted?.Invoke(new EndTurnCommand(Context.PerspectivePlayerId));
+    SubmitCommand(new EndTurnCommand(Context.PerspectivePlayerId));
   }
 
   private void OnTeamTurnStarted(TurnStartedEvent @event) {

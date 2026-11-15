@@ -53,7 +53,7 @@ public partial class Match {
 
         if (selected) {
           if (PerspectivePlayer.AP >= effectiveCurrentCost) {
-            CommandSubmitted?.Invoke(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex, playWorkCardArgs));
+            SubmitCommand(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex, playWorkCardArgs));
           }
           Hand.ReturnPlacedCard();
         }
@@ -101,7 +101,7 @@ public partial class Match {
   private void OnCardPlaced(Card card) {
     if (PerspectivePlayer is not null && card.HandIndex < PerspectivePlayer.Hand.Count
       && PerspectivePlayer.AP >= PerspectivePlayer.Hand[card.HandIndex].CurrentCost) {
-      CommandSubmitted?.Invoke(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex));
+      SubmitCommand(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex));
     }
     else {
       Hand.ReturnPlacedCard();

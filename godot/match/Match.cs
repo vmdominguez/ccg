@@ -20,8 +20,6 @@ public record MatchContext(
 
 [Tool]
 public partial class Match : Node2D {
-  public event Action<ICommand>? CommandSubmitted;
-
   private IMatchState? _lastObservedMatchState;
   public MatchContext? Context {
     get;
@@ -72,21 +70,30 @@ public partial class Match : Node2D {
           if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
             // add a random delay for the AI to appear to "think"
             await ToSignal(GetTree().CreateTimer(Random.Shared.NextDouble() * 2), Timer.SignalName.Timeout);
-            CommandSubmitted?.Invoke(AIMatchController.GetCommand(_lastObservedMatchState));
+            SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
           }
         };
-        CommandSubmitted += command => match.ExecuteCommand(command);
+        CommandSubmitted += (sender, submission) => {
+          try {
+            match.ExecuteCommand(submission.Command);
+          }
+          catch (Exception e) {
+            sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, e.Message));
+            return;
+          }
+          sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Accepted));
+        };
         SetMatchState(match);
 
         Connect(Node.SignalName.Ready, Callable.From(async void () => {
           await ToSignal(GetTree().CreateTimer(1), Timer.SignalName.Timeout);
           if (match.Started) {
             if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
-              CommandSubmitted?.Invoke(AIMatchController.GetCommand(_lastObservedMatchState));
+              SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
             }
           }
           else {
-            CommandSubmitted?.Invoke(new StartMatchCommand());
+            SubmitCommand(new StartMatchCommand());
           }
         }), (uint)ConnectFlags.OneShot);
       }

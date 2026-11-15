@@ -64,7 +64,7 @@ public class TestMatch {
   private Godot.Match.Match _match = null!;
   private Viewport _viewport = null!;
 
-  private void Setup(Core.Match.Match coreMatch, IResourceRepository repo) {
+  private void Setup(Core.Match.Match coreMatch, IResourceRepository repo, bool connectCommandSubmitted = true) {
     _context = new MatchContext(
       coreMatch.Teams[0].Players.First().Key,
       coreMatch.Teams.Index().ToDictionary(
@@ -81,7 +81,9 @@ public class TestMatch {
     _match.Context = _context;
     _match.SetMatchState(coreMatch);
     coreMatch.CommandExecuted += _match.OnCommandExecuted;
-    _match.CommandSubmitted += command => coreMatch.ExecuteCommand(command);
+    if (connectCommandSubmitted) {
+      _match.CommandSubmitted += (_, submission) => coreMatch.ExecuteCommand(submission.Command);
+    }
     var runner = ISceneRunner.Load(_match);
     runner.SetTimeFactor(2);
     _viewport = _match.GetViewport();
@@ -271,5 +273,44 @@ public class TestMatch {
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
     await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.WorkPlacementCompleted, 0)
       .WithTimeout(500);
+  }
+
+  [TestCase]
+  public async Task RejectedCommands_AreHandled() {
+    var coreMatch = CreateMatch(WallSizes);
+    Setup(coreMatch, TestResourceRepository.Shared, false);
+    List<CommandSubmission> submissions = [];
+    _match.CommandSubmitted += (sender, submission) => {
+      submissions.Add(submission);
+      sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, "rejecting for test"));
+    };
+    coreMatch.ExecuteCommand(new StartMatchCommand());
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+
+    _match.EndTurn();
+    AssertThat(submissions.Count).IsEqual(1);
+
+    // target (0, 0)
+    var originalCardSlotTransforms = _match.Hand.GetCardSlots().Select(c => c.GetTransform()).ToArray();
+    _match.Hand.DragCard(0);
+    await _match.ToSignal(_match.Hand, Hand.SignalName.CardsArranged);
+    var card = _match.Hand.GetCard(0);
+    _match.Hand.SetDragPosition(_match.Wall[1].GlobalPosition + new Vector2(1, 1) - _match.Hand.GlobalPosition);
+    var signalMonitor = AssertSignal(_match.Hand).StartMonitoring();
+    _match.Hand.StopDraggingCard();
+    await signalMonitor.IsEmitted(Hand.SignalName.CardsArranged).WithTimeout(500);
+
+    AssertThat(submissions.Count).IsEqual(2);
+    // all 3 cards should still be in the hand original positions
+    // (compared approximately since the return tween can introduce floating point noise)
+    var cardSlotTransforms = _match.Hand.GetCardSlots().Select(c => c.GetTransform()).ToArray();
+    AssertThat(cardSlotTransforms.Length).IsEqual(originalCardSlotTransforms.Length);
+    var tolerance = Vector2.One * 0.001f;
+    foreach (var (actual, expected) in cardSlotTransforms.Zip(originalCardSlotTransforms)) {
+      AssertVector(actual.X).IsEqualApprox(expected.X, tolerance);
+      AssertVector(actual.Y).IsEqualApprox(expected.Y, tolerance);
+      AssertVector(actual.Origin).IsEqualApprox(expected.Origin, tolerance);
+    }
+    AssertArray(_match.Hand.GetCards().Select(c => c.Position)).ContainsExactly(Enumerable.Range(0, 3).Select(_ => Vector2.Zero));
   }
 }
