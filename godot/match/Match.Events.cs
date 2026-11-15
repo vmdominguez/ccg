@@ -21,7 +21,9 @@ public partial class Match {
   private readonly Queue<MatchLogEntry> _matchLogEntries = new();
   private bool _processingMatchLogEntries = false;
 
-  private async void OnCommandExecuted(object _, MatchLogEntry entry) {
+  public async void OnCommandExecuted(IMatchState matchState, MatchLogEntry entry) {
+    _lastObservedMatchState = matchState;
+
     if (Debug) {
       GD.Print($"{entry.Command.Id}{(!entry.Events.Any() ? "" : ":")}");
       foreach (var @event in entry.Events) {
@@ -50,12 +52,7 @@ public partial class Match {
         }
 
         // find the index of the current entry
-        var currentEntryIndex = Context?.Match.Log
-          .Index()
-          .Where(x => x.Item == currentEntry)
-          .Select(x => x.Index)
-          .DefaultIfEmpty(-1)
-          .First() ?? -1;
+        var currentEntryIndex = matchState.Log.Index().FirstOrDefault(pair => pair.Item == currentEntry).Index;
         EmitSignal(SignalName.MatchLogEntryProcessed, currentEntryIndex);
       }
 

@@ -12,10 +12,10 @@ public partial class Match {
   public static readonly Vector2 TooltipOffset = new(16, 0);
 
   private void OnCardHovered(Card card) {
-    if (card.HandIndex >= 0
-      && Context?.PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
+    if (card.HandIndex >= 0 && PerspectivePlayer is not null
+      && PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
       List<Control> content = [];
-      if (Context.ResourceRepository.GetWorkData(workCardDefinition) is { } workData) {
+      if (Context?.ResourceRepository.GetWorkData(workCardDefinition) is { } workData) {
         content.Add(new WorkArtistsTooltipContent(workData));
       }
       content.Add(WorkValuesTooltipContent.From(workCardDefinition));
@@ -25,16 +25,16 @@ public partial class Match {
   }
 
   private void OnWorkFocused(int wallSectionIndex, Vector2I wallPosition, Rect2 placementRect) {
-    if (Hand.IsTargeting || Context is null) {
+    if (Hand.IsTargeting || _lastObservedMatchState is null) {
       return;
     }
 
-    var placement = Context.Match.Wall[wallSectionIndex][wallPosition.ToWallVector()];
+    var placement = _lastObservedMatchState.Wall[wallSectionIndex][wallPosition.ToWallVector()];
     if (placement is null) {
       GD.PushWarning($"Couldn't find {nameof(WorkPlacement)} on wall at position {wallPosition}");
       return;
     }
-    var workData = Context.ResourceRepository.GetWorkData(placement.Work);
+    var workData = Context?.ResourceRepository.GetWorkData(placement.Work);
     if (workData is null) {
       TooltipLayer.HideTooltip();
       return;

@@ -24,7 +24,7 @@ public partial class Match {
   private Card.CardState ToCardState(CardInstance cardInstance) {
     var cardArt = Context!.ResourceRepository.GetCardArt(cardInstance.Definition);
     var cardData = CardData.From(cardInstance.Definition, cardArt);
-    return new(cardData, cardInstance.CurrentCost, Context.PerspectivePlayer.AP >= cardInstance.CurrentCost);
+    return new(cardData, cardInstance.CurrentCost, PerspectivePlayer is not null && PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 
   private async void OnCardsDrawn(CardsDrawnEvent @event, TaskBarrier barrier) {
@@ -39,20 +39,21 @@ public partial class Match {
 
   private void HandleCardTarget(Card card, Vector2 globalPosition, bool selected) {
     var canPlace = false;
-    if (card.RequiresTarget && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
+    if (card.RequiresTarget && PerspectivePlayer is not null
+      && Wall.Sections.FirstOrDefault(section => section.GetGlobalRect().HasPoint(globalPosition)) is { } targetedSection) {
       var localPosition = globalPosition - targetedSection.GlobalPosition;
       var placementPosition = targetedSection.WallVectorFromLocalPosition(localPosition);
-      var cardInstance = Context!.PerspectivePlayer.Hand[card.HandIndex];
-      if (cardInstance.Definition is WorkCardDefinition workCardDefinition
-        && Context.Match.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition, placementPosition)) {
+      var cardInstance = PerspectivePlayer.Hand[card.HandIndex];
+      if (_lastObservedMatchState is not null && cardInstance.Definition is WorkCardDefinition workCardDefinition
+        && _lastObservedMatchState.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition, placementPosition)) {
         canPlace = true;
         var playWorkCardArgs = new PlayWorkCardArgs(targetedSection.WallSectionIndex, placementPosition);
-        var playCost = cardInstance.Definition.PlayCost(Context.Match, Context.PerspectivePlayer, playWorkCardArgs);
+        var playCost = cardInstance.Definition.PlayCost(_lastObservedMatchState, PerspectivePlayer, playWorkCardArgs);
         var effectiveCurrentCost = cardInstance.CurrentCost + playCost;
 
         if (selected) {
-          if (Context.PerspectivePlayer.AP >= effectiveCurrentCost) {
-            Context.Match.ExecuteCommand(new PlayCardCommand(Context.PerspectivePlayerId, card.HandIndex, playWorkCardArgs));
+          if (PerspectivePlayer.AP >= effectiveCurrentCost) {
+            CommandSubmitted?.Invoke(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex, playWorkCardArgs));
           }
           Hand.ReturnPlacedCard();
         }
@@ -60,7 +61,7 @@ public partial class Match {
           card.CurrentCost = effectiveCurrentCost;
           targetedSection.ShowTargetRect(placementPosition, workCardDefinition.Size);
 
-          if (Context.PerspectivePlayer.AP >= effectiveCurrentCost) {
+          if (PerspectivePlayer.AP >= effectiveCurrentCost) {
             Hand.Arrow.UpdateTarget(true);
           }
         }
@@ -68,7 +69,7 @@ public partial class Match {
       else {
         card.CurrentCost = cardInstance.CurrentCost;
       }
-      card.Glow = Context.PerspectivePlayer.AP >= card.CurrentCost;
+      card.Glow = PerspectivePlayer.AP >= card.CurrentCost;
     }
 
     if (!canPlace) {
@@ -89,8 +90,8 @@ public partial class Match {
     HideAllTargetRects();
 
     var cardHandIndex = card.HandIndex;
-    if (cardHandIndex >= 0) {
-      var cardInstance = Context!.PerspectivePlayer.Hand[cardHandIndex];
+    if (cardHandIndex >= 0 && PerspectivePlayer is not null) {
+      var cardInstance = PerspectivePlayer.Hand[cardHandIndex];
       card.CurrentCost = cardInstance.CurrentCost;
     }
   }
@@ -98,9 +99,9 @@ public partial class Match {
   private readonly Dictionary<CardDefinition, Card> _pendingPlayedCards = [];
 
   private void OnCardPlaced(Card card) {
-    var cardInstance = Context!.PerspectivePlayer.Hand[card.HandIndex];
-    if (Context.PerspectivePlayer.AP >= cardInstance.CurrentCost) {
-      Context.Match.ExecuteCommand(new PlayCardCommand(Context.PerspectivePlayerId, card.HandIndex));
+    if (PerspectivePlayer is not null && card.HandIndex < PerspectivePlayer.Hand.Count
+      && PerspectivePlayer.AP >= PerspectivePlayer.Hand[card.HandIndex].CurrentCost) {
+      CommandSubmitted?.Invoke(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex));
     }
     else {
       Hand.ReturnPlacedCard();
@@ -111,14 +112,14 @@ public partial class Match {
     taskBarrier.Add();
 
     Card card;
-    if (@event.Player.Id == Context!.PerspectivePlayerId) {
+    if (@event.Player.Id == PerspectivePlayer?.Id) {
       // reparent to our pending played card zone so the card doesn't lose its positioning
       card = Hand.RemoveCard(@event.CardIndex, this);
     }
     else {
       // create the card off-screen
       var cardState = ToCardState(@event.Card);
-      card = Card.From(cardState, GetTeamColor(Context.Match.PlayerTeams[@event.Player]));
+      card = Card.From(cardState, GetTeamColor(_lastObservedMatchState?.PlayerTeams[@event.Player]));
       var viewportRect = GetViewportRect();
       card.Position = new Vector2(viewportRect.Size.X / 2 - card.Size.X / 2, -card.Size.Y);
       AddChild(card);
