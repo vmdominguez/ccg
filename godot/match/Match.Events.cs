@@ -42,7 +42,16 @@ public partial class Match {
         case TurnStartedEvent:
           while (remainingEvents.Count > 0) {
             var nextEvent = remainingEvents.Peek();
-            if (nextEvent is not (CardsDrawnEvent or PlayerAPChangedEvent)) {
+            if (nextEvent is not (CardsDrawnEvent or PlayerAPChangedEvent or ScoresChangedEvent)) {
+              break;
+            }
+            group.Add(remainingEvents.Dequeue());
+          }
+          break;
+        case CardPlayedEvent:
+          while (remainingEvents.Count > 0) {
+            var nextEvent = remainingEvents.Peek();
+            if (nextEvent is not (PlayerAPChangedEvent or ScoresChangedEvent)) {
               break;
             }
             group.Add(remainingEvents.Dequeue());
