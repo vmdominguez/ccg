@@ -24,6 +24,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
   private readonly int[,] _values;
   public int this[int x, int y] => _values[x, y];
   public int this[WallVector position] => this[position.X, position.Y];
+  public int TotalValue => _values.Cast<int>().Sum();
 
   public WorkCardDefinition(Guid id, string name, int baseCost, WallVector size, int[,]? values = null)
     : base(id, name, baseCost) {

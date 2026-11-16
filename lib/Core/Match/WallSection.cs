@@ -9,6 +9,8 @@ public class WallSection(WallVector size) {
   public WallVector Size => size;
   private readonly List<WorkPlacement> _works = [];
   public IReadOnlyList<WorkPlacement> Works => _works;
+  public IEnumerable<WallVector> Positions
+    => Enumerable.Range(0, Size.X).SelectMany(x => Enumerable.Range(0, Size.Y).Select(y => new WallVector(x, y)));
 
   public WorkPlacement this[WallVector position] => _placements[position.X, position.Y];
 
