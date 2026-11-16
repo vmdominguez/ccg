@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using vmd.ccg.Core.Match.Events;
@@ -27,36 +28,21 @@ public partial class Match {
       var @event = remainingEvents.Dequeue();
       List<IEvent> group = [@event];
 
-      switch (@event) {
-        // group consecutive like events of certain types
-        case CardsDrawnEvent:
-        case PlayerAPChangedEvent:
-          while (remainingEvents.Count > 0) {
-            var nextEvent = remainingEvents.Peek();
-            if (nextEvent is not (CardsDrawnEvent or PlayerAPChangedEvent)) {
-              break;
-            }
-            group.Add(remainingEvents.Dequeue());
+      HashSet<Type> likeTypes = @event switch {
+        TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent)],
+        CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent)],
+        CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent)],
+        _ => [],
+      };
+
+      if (likeTypes.Count != 0) {
+        while (remainingEvents.Count > 0) {
+          var nextEvent = remainingEvents.Peek();
+          if (!likeTypes.Contains(nextEvent.GetType())) {
+            break;
           }
-          break;
-        case TurnStartedEvent:
-          while (remainingEvents.Count > 0) {
-            var nextEvent = remainingEvents.Peek();
-            if (nextEvent is not (CardsDrawnEvent or PlayerAPChangedEvent or ScoresChangedEvent)) {
-              break;
-            }
-            group.Add(remainingEvents.Dequeue());
-          }
-          break;
-        case CardPlayedEvent:
-          while (remainingEvents.Count > 0) {
-            var nextEvent = remainingEvents.Peek();
-            if (nextEvent is not (PlayerAPChangedEvent or ScoresChangedEvent)) {
-              break;
-            }
-            group.Add(remainingEvents.Dequeue());
-          }
-          break;
+          group.Add(remainingEvents.Dequeue());
+        }
       }
 
       groups.Add(group);
