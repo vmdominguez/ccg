@@ -21,6 +21,8 @@ public static class TestSnapshots {
     string snapshotGroup,
     string snapshotName,
     double? ssimThreshold = null,
+    // lets multiple test cases (e.g. of a parameterized test) verify against the same snapshot file
+    bool allowSharedSnapshot = false,
     [CallerFilePath] string sourceFile = "") {
     await viewport.ToSignal(viewport.GetTree(), SceneTree.SignalName.ProcessFrame);
     if (DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Minimized) {
@@ -42,8 +44,12 @@ public static class TestSnapshots {
       Path.Combine(SnapshotRoot(), snapshotGroup));
     VerifySettings? settings = null;
     if (ssimThreshold is { } threshold) {
-      settings = new VerifySettings();
+      settings ??= new VerifySettings();
       settings.SsimThreshold(threshold);
+    }
+    if (allowSharedSnapshot) {
+      settings ??= new VerifySettings();
+      settings.DisableRequireUniquePrefix();
     }
 
     using var verifier = new InnerVerifier(snapshotDirectory, snapshotName, settings);

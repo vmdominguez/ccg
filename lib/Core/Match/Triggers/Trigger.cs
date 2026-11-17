@@ -1,5 +1,6 @@
 using System.Collections;
 using vmd.ccg.Core.Match.Actions;
+using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Core.Match.Triggers;
 
@@ -10,6 +11,8 @@ public abstract class Trigger {
   internal Trigger() { }
 
   internal abstract IEnumerable<IAction> Resolve(IAction lastAction, IMatchState match);
+
+  internal virtual TriggerResolvedEvent GetResolvedEvent() => new(this);
 }
 
 /// <summary>

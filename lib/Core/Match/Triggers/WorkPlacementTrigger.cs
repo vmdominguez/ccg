@@ -1,4 +1,5 @@
 using vmd.ccg.Core.Match.Actions;
+using vmd.ccg.Core.Match.Events;
 
 namespace vmd.ccg.Core.Match.Triggers;
 
@@ -12,9 +13,13 @@ public class WorkPlacementTrigger(int wallSectionIndex, WorkPlacement workPlacem
       var visibleCells = match.Wall[WallSectionIndex].GetVisiblePositions(WorkPlacement);
       var sum = visibleCells.Sum(position => WorkPlacement.Work[position]);
 
-      return [new SetScoresAction(new Dictionary<Team, int>() { [WorkPlacement.Team] = WorkPlacement.Team.Score + sum })];
+      if (sum != 0) {
+        return [new SetScoresAction(new Dictionary<Team, int>() { [WorkPlacement.Team] = WorkPlacement.Team.Score + sum })];
+      }
     }
 
     return [];
   }
+
+  internal override TriggerResolvedEvent GetResolvedEvent() => new TriggerResolvedEvent<WorkPlacementTrigger>(this);
 }

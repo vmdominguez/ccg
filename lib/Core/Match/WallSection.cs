@@ -56,7 +56,7 @@ public class WallSection(WallVector size) {
     _works.Add(placement);
   }
 
-  internal HashSet<WallVector> GetVisiblePositions(WorkPlacement placement) {
+  public HashSet<WallVector> GetVisiblePositions(WorkPlacement placement) {
     if (!Works.Contains(placement)) {
       throw new ArgumentOutOfRangeException(nameof(placement), $"{nameof(placement)} is not a placement in this {nameof(WallSection)}");
     }

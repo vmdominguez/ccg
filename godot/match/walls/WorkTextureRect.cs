@@ -9,6 +9,11 @@ namespace vmd.ccg.Godot.Match.Walls;
 [Tool]
 [GlobalClass]
 public partial class WorkTextureRect : TextureRect {
+  public const float RedeemedValueBadgeOffsetYRatio = .2f;
+
+  [Signal] public delegate void ValuesVisibilityChangedEventHandler(bool visible);
+  [Signal] public delegate void ValueBadgeAnimationCompletedEventHandler(Vector2I position, int value);
+
   public WorkTextureRect() : base() {
     MouseFilter = MouseFilterEnum.Ignore;
     ExpandMode = ExpandModeEnum.IgnoreSize;
@@ -32,10 +37,8 @@ public partial class WorkTextureRect : TextureRect {
     set {
       field = value;
       if (IsNodeReady()) {
-        foreach (var cell in ValuesContainer.GetChildren().OfType<Control>()) {
-          foreach (var badge in cell.GetChildren().OfType<Control>()) {
-            badge.Set("background_spray_color", TeamColor);
-          }
+        foreach (var (_, _, badge) in ValuesBadges) {
+          badge.Set("background_spray_color", TeamColor);
         }
       }
     }
@@ -52,6 +55,27 @@ public partial class WorkTextureRect : TextureRect {
     }
   }
 
+  public const float ValueBadgeAspectRatio = 37f / 40f;
+  public const float ValueBadgeHeightRatio = 3f / 5f;
+
+  public override void _Ready() {
+    StretchMode = StretchModeEnum.KeepAspectCovered;
+
+    UpdateProgress();
+    UpdateValues();
+
+    ValuesContainer.VisibilityChanged += OnValuesContainerVisibilityChanged;
+  }
+
+  public override void _Notification(int what) {
+    switch ((long)what) {
+      case NotificationResized:
+        ResizeValues();
+        break;
+    }
+  }
+
+  #region values
   public IWorkValues? Values {
     get;
     set {
@@ -63,25 +87,77 @@ public partial class WorkTextureRect : TextureRect {
   }
 
   private GridContainer ValuesContainer => this.EnsureControlNode<GridContainer>("Values", n => n.Visible = false);
-  public void ShowValues() => ValuesContainer.Visible = true;
-  public void HideValues() => ValuesContainer.Visible = false;
-
-  public const float ValueBadgeAspectRatio = 37f / 40f;
-  public const float ValueBadgeHeightRatio = 3f / 5f;
-
-  public override void _Ready() {
-    StretchMode = StretchModeEnum.KeepAspectCovered;
-
-    UpdateProgress();
-    UpdateValues();
-  }
-
-  public override void _Notification(int what) {
-    switch ((long)what) {
-      case NotificationResized:
-        ResizeValues();
-        break;
+  private IEnumerable<(CenterContainer Cell, Control Wrapper, Control Badge)> ValuesBadges
+    => ValuesContainer.GetChildren().OfType<CenterContainer>().Select(cell => (cell, cell.GetNode<Control>("BadgeWrapper"), cell.GetNode<Control>("BadgeWrapper/ValueBadge")));
+  public bool ValuesVisible => ValuesContainer.Visible;
+  public bool? _pendingValuesVisibility;
+  private void ToggleValuesVisibility(bool visible) {
+    if (_valuesAnimating) {
+      _pendingValuesVisibility = visible;
     }
+    else {
+      ValuesContainer.Visible = visible;
+    }
+  }
+  public void ShowValues() => ToggleValuesVisibility(true);
+  public void HideValues() => ToggleValuesVisibility(false);
+  private void OnValuesContainerVisibilityChanged() => EmitSignal(SignalName.ValuesVisibilityChanged, ValuesContainer.Visible);
+
+  private bool _valuesAnimating = false;
+  public void PlayValuesRedeemedAnimation(IEnumerable<WallVector> positions) {
+    if (_valuesAnimating) {
+      return;
+    }
+
+    if (Values is null) {
+      GD.PushWarning($"{nameof(PlayValuesRedeemedAnimation)} called but {nameof(Values)} is null");
+      return;
+    }
+
+    _valuesAnimating = true;
+    var tween = CreateTween();
+    var (cellSize, _) = ValuesSizes();
+    var badgeNodes = ValuesBadges.ToList();
+    foreach (var position in positions) {
+      var index = position.X + (position.Y * Values.Size.X);
+      if (index >= badgeNodes.Count) {
+        GD.PushWarning($"Could not find values badge at index {index} (corresponding to position {position})");
+        continue;
+      }
+
+      var badge = badgeNodes[index].Badge;
+      badge.ZIndex = 1;
+      var newBadgePositon = new Vector2(0, -cellSize.Y * RedeemedValueBadgeOffsetYRatio);
+      tween.Parallel().TweenProperty(badge, "position", newBadgePositon, 1)
+        .SetEase(Tween.EaseType.Out);
+      tween.Connect(
+        Tween.SignalName.Finished,
+        Callable.From(() => {
+          badge.ZIndex = 0;
+          badge.Position = Vector2.Zero;
+          EmitSignal(SignalName.ValueBadgeAnimationCompleted, position.ToGodotI(), Values[position]);
+        }),
+        (uint)ConnectFlags.OneShot
+      );
+    }
+
+    // if not already visible, values should be hidden after the animation
+    if (!ValuesVisible) {
+      ValuesContainer.Visible = true;
+      _pendingValuesVisibility = false;
+    }
+
+    tween.Connect(
+      Tween.SignalName.Finished,
+      Callable.From(() => {
+        _valuesAnimating = false;
+        if (_pendingValuesVisibility.HasValue) {
+          ToggleValuesVisibility(_pendingValuesVisibility.Value);
+        }
+        _pendingValuesVisibility = null;
+      }),
+      (uint)ConnectFlags.OneShot
+    );
   }
 
   private void UpdateValues() {
@@ -110,11 +186,19 @@ public partial class WorkTextureRect : TextureRect {
         var @value = Values[col, row];
         var badgeScene = GD.Load<PackedScene>("res://match/walls/work_value_badge.tscn");
         var badge = badgeScene.Instantiate<Control>();
+        badge.Name = "ValueBadge";
         badge.Set("value", @value);
         badge.Set("background_spray_color", TeamColor);
-        badge.CustomMinimumSize = badgeSize;
+        badge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        cell.AddChild(badge);
+        Control wrapper = new() {
+          Name = "BadgeWrapper",
+          CustomMinimumSize = badgeSize,
+          MouseFilter = MouseFilterEnum.Ignore
+        };
+
+        wrapper.AddChild(badge);
+        cell.AddChild(wrapper);
         ValuesContainer.AddChild(cell);
       }
     }
@@ -136,13 +220,12 @@ public partial class WorkTextureRect : TextureRect {
     }
 
     var (cellSize, badgeSize) = ValuesSizes();
-    foreach (var cell in ValuesContainer.GetChildren().OfType<Control>()) {
+    foreach (var (cell, wrapper, _) in ValuesBadges) {
       cell.CustomMinimumSize = cellSize;
-      foreach (var badge in cell.GetChildren().OfType<Control>()) {
-        badge.CustomMinimumSize = badgeSize;
-      }
+      wrapper.CustomMinimumSize = badgeSize;
     }
   }
+  #endregion
 
   private void UpdateProgress(float? prevProgress = null) {
     // add the material if necessary

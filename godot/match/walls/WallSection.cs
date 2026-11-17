@@ -40,6 +40,7 @@ public partial class WallSection : Control {
 
   private readonly List<(Placement, WorkTextureRect)> _placements = [];
   private (Placement WorkPlacement, WorkTextureRect WorkTextureRect)?[,] _grid = new (Placement, WorkTextureRect)?[0, 0];
+  public WorkTextureRect? this[WallVector position] => _grid[position.X, position.Y]?.WorkTextureRect;
   private Control Works => this.EnsureControlNode<Control>("Works", node => MoveChild(node, 0));
 
   private bool _isPlacing = false;

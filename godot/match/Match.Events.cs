@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Core.Match.Triggers;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -29,7 +30,7 @@ public partial class Match {
       List<IEvent> group = [@event];
 
       HashSet<Type> likeTypes = @event switch {
-        TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent)],
+        TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(TriggerResolvedEvent<WorkPlacementTrigger>)],
         CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent)],
         CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent)],
         _ => [],
@@ -71,6 +72,9 @@ public partial class Match {
         break;
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);
+        break;
+      case TriggerResolvedEvent<WorkPlacementTrigger> e:
+        OnWorkPlacementTriggerResolved(e);
         break;
       case ScoresChangedEvent e:
         UpdateTeamScores(e);

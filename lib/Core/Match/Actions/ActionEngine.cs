@@ -25,19 +25,23 @@ internal static class ActionEngine {
     Queue<IAction> queue = new(actions);
     List<IEvent> events = [];
 
-    while (queue.Count > 0) {
+    while (queue.Count > 0 && !match.Completed) {
       var action = queue.Dequeue();
       var context = new ResolutionContext(match, queue);
       action.Resolve(context);
 
-      foreach (var trigger in match.Triggers) {
+      var triggersEnumerator = match.Triggers.GetEnumerator();
+      while (!match.Completed && triggersEnumerator.MoveNext()) {
+        var trigger = triggersEnumerator.Current;
         var triggerActions = trigger.Resolve(action, match);
-        foreach (var triggerAction in triggerActions) {
+        var triggerActionsEnumerator = triggerActions.GetEnumerator();
+        while (!match.Completed && triggerActionsEnumerator.MoveNext()) {
+          var triggerAction = triggerActionsEnumerator.Current;
           triggerAction.Resolve(context);
         }
 
-        if (triggerActions.Any()) {
-          events.Add(new TriggerActivatedEvent(trigger));
+        if (!match.Completed && triggerActions.Any()) {
+          context.PublishEvent(trigger.GetResolvedEvent());
         }
       }
 

@@ -1,5 +1,7 @@
+using System.Linq;
 using Godot;
 using vmd.ccg.Core.Match.Events;
+using vmd.ccg.Core.Match.Triggers;
 using vmd.ccg.Godot.Match.Walls;
 
 namespace vmd.ccg.Godot.Match;
@@ -33,5 +35,20 @@ public partial class Match {
 
   private void OnWorkPlacementCompleted(int wallSectionIndex) {
     EmitSignal(SignalName.WorkPlacementCompleted, wallSectionIndex);
+  }
+
+  private void OnWorkPlacementTriggerResolved(TriggerResolvedEvent<WorkPlacementTrigger> @event) {
+    if (_lastObservedMatchState is null) {
+      return;
+    }
+
+    var visiblePositions = _lastObservedMatchState.Wall[@event.Trigger.WallSectionIndex].GetVisiblePositions(@event.Trigger.WorkPlacement);
+    if (visiblePositions.Count == 0) {
+      GD.PushWarning($"Unable to determine visible positions for work placement");
+      return;
+    }
+
+    var firstWallPosition = @event.Trigger.WorkPlacement.Position + visiblePositions.First();
+    Wall[@event.Trigger.WallSectionIndex][firstWallPosition]?.PlayValuesRedeemedAnimation(visiblePositions);
   }
 }
