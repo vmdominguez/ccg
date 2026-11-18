@@ -69,9 +69,9 @@ public class MatchTest {
     match.ExecuteCommand(new EndTurnCommand(34));
 
     Assert.True(match.Completed);
-    match.Players[99].Hand.Count.Should().BeGreaterThan(2);
+    match.Players[99].Hand.Count.Should().Be(2);
     match.Log[^1].Events
-      .OfType<TriggerResolvedEvent>()
+      .OfType<TriggerActivatedEvent>()
       .Should().ContainSingle(triggerEvent => triggerEvent.Trigger is WorkPlacementTrigger);
     Assert.Equal(match.Log[^1].Events.Last(), new MatchCompletedEvent(match.Teams[0]));
   }

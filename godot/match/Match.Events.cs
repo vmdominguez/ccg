@@ -66,8 +66,8 @@ public partial class Match {
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);
         break;
-      case TriggerResolvedEvent<WorkPlacementTrigger> e:
-        OnWorkPlacementTriggerResolved(e);
+      case TriggerActivatedEvent<WorkPlacementTrigger> e:
+        OnWorkPlacementTriggerActivated(e);
         break;
       case ScoresChangedEvent e:
         UpdateTeamScores(e);

@@ -37,7 +37,7 @@ public partial class Match {
     EmitSignal(SignalName.WorkPlacementCompleted, wallSectionIndex);
   }
 
-  private void OnWorkPlacementTriggerResolved(TriggerResolvedEvent<WorkPlacementTrigger> @event) {
+  private void OnWorkPlacementTriggerActivated(TriggerActivatedEvent<WorkPlacementTrigger> @event) {
     if (_lastObservedMatchState is null) {
       return;
     }

@@ -10,8 +10,9 @@ namespace vmd.ccg.Core.Match.Triggers;
 public abstract class Trigger {
   internal Trigger() { }
 
-  internal abstract IEnumerable<IAction> Resolve(IAction lastAction, IMatchState match);
+  internal abstract IEnumerable<IAction> OnEvent(IEvent @event, IMatchState match);
 
+  internal virtual TriggerActivatedEvent GetActivatedEvent() => new(this);
   internal virtual TriggerResolvedEvent GetResolvedEvent() => new(this);
 }
 

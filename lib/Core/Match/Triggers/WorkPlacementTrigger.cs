@@ -7,9 +7,9 @@ public class WorkPlacementTrigger(int wallSectionIndex, WorkPlacement workPlacem
   public int WallSectionIndex => wallSectionIndex;
   public WorkPlacement WorkPlacement => workPlacement;
 
-  internal override IEnumerable<IAction> Resolve(IAction lastAction, IMatchState match) {
+  internal override IEnumerable<IAction> OnEvent(IEvent @event, IMatchState match) {
     // add the values of all visible positions of the work to the team's score when their turn starts
-    if (lastAction is StartTurnAction startTurnAction && match.CurrentTeam == WorkPlacement.Team) {
+    if (@event is TurnStartedEvent turnStartedEvent && turnStartedEvent.Team == WorkPlacement.Team) {
       var visibleCells = match.Wall[WallSectionIndex].GetVisiblePositions(WorkPlacement);
       var sum = visibleCells.Sum(position => WorkPlacement.Work[position]);
 
@@ -21,5 +21,6 @@ public class WorkPlacementTrigger(int wallSectionIndex, WorkPlacement workPlacem
     return [];
   }
 
+  internal override TriggerActivatedEvent GetActivatedEvent() => new TriggerActivatedEvent<WorkPlacementTrigger>(this);
   internal override TriggerResolvedEvent GetResolvedEvent() => new TriggerResolvedEvent<WorkPlacementTrigger>(this);
 }

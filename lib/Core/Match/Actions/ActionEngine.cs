@@ -7,47 +7,46 @@ using vmd.ccg.Core.Match.Events;
 /// the <see cref="Match"/> and producing <see cref="IEvent"/>s.
 /// </summary>
 internal static class ActionEngine {
-  private class ResolutionContext(Match match, Queue<IAction> queue) : IResolutionContext {
+  private class ResolutionContext(Match match, IEnumerable<IAction> initialActions) : Queue<IAction>(initialActions), IResolutionContext {
     public Match Match => match;
     private readonly List<IEvent> events = [];
     public IEnumerable<IEvent> Events => events;
 
-    public void EnqueueAction(IAction action) {
-      queue.Enqueue(action);
-    }
+    public void EnqueueAction(IAction action) => Enqueue(action);
 
     public void PublishEvent(IEvent evt) {
       events.Add(evt);
+
+      var triggersEnumerator = Match.Triggers.GetEnumerator();
+      while (!Match.Completed && triggersEnumerator.MoveNext()) {
+        var trigger = triggersEnumerator.Current;
+        var triggerActions = trigger.OnEvent(evt, match);
+        if (triggerActions.Any()) {
+          events.Add(trigger.GetActivatedEvent());
+
+          var triggerActionsEnumerator = triggerActions.GetEnumerator();
+          while (!match.Completed && triggerActionsEnumerator.MoveNext()) {
+            var triggerAction = triggerActionsEnumerator.Current;
+            triggerAction.Resolve(this);
+          }
+
+          if (!match.Completed) {
+            // trigger resolution can trigger other triggers i guess...
+            PublishEvent(trigger.GetResolvedEvent());
+          }
+        }
+      }
     }
   }
 
   public static IEnumerable<IEvent> Resolve(Match match, IEnumerable<IAction> actions) {
-    Queue<IAction> queue = new(actions);
-    List<IEvent> events = [];
+    var context = new ResolutionContext(match, actions);
 
-    while (queue.Count > 0 && !match.Completed) {
-      var action = queue.Dequeue();
-      var context = new ResolutionContext(match, queue);
+    while (context.Count > 0 && !match.Completed) {
+      var action = context.Dequeue();
       action.Resolve(context);
-
-      var triggersEnumerator = match.Triggers.GetEnumerator();
-      while (!match.Completed && triggersEnumerator.MoveNext()) {
-        var trigger = triggersEnumerator.Current;
-        var triggerActions = trigger.Resolve(action, match);
-        var triggerActionsEnumerator = triggerActions.GetEnumerator();
-        while (!match.Completed && triggerActionsEnumerator.MoveNext()) {
-          var triggerAction = triggerActionsEnumerator.Current;
-          triggerAction.Resolve(context);
-        }
-
-        if (!match.Completed && triggerActions.Any()) {
-          context.PublishEvent(trigger.GetResolvedEvent());
-        }
-      }
-
-      events.AddRange(context.Events);
     }
 
-    return events;
+    return context.Events;
   }
 }
