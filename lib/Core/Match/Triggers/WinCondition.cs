@@ -25,7 +25,7 @@ public abstract class WinCondition : InitialTrigger {
 public sealed class MatchPointWinCondition(int matchPoint)
   : WinCondition(
       TriggerId,
-      $"First team to {matchPoint} wins",
+      $"First to {matchPoint} wins",
       (_, match) => match.Teams.FirstOrDefault(t => t.Score >= matchPoint)
     ) {
   public const string TriggerId = "match_point_win_condition";

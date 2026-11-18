@@ -239,7 +239,7 @@
     {
       Type: MatchPointWinCondition,
       Args: {
-        Description: First team to 5 wins,
+        Description: First to 5 wins,
         MatchPoint: 5
       }
     },
