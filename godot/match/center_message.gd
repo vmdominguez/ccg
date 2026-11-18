@@ -15,12 +15,13 @@ var _display_handlers: Dictionary[int,Callable] = {}
 func _ready() -> void:
 	hide()
 
-func _enqueue_message(msg: String) -> int:
+func _enqueue_message(msg: String, fade: bool = true) -> int:
 	var id := _next_id
 	_next_id += 1
 	_message_queue.push_back({
 		"id": id,
-		"message": msg
+		"message": msg,
+		"fade": fade,
 	})
 
 	if not _processing_queue:
@@ -41,22 +42,24 @@ func _process_queue() -> void:
 		# wait message_duration
 		await get_tree().create_timer(message_duration).timeout
 
-		# fade message out
-		var tween := create_tween()
-		tween.tween_property(self, "modulate:a", 0.0, message_fade_duration)
-		await tween.finished
-		hide()
-		message_faded.emit(current["id"], current["message"])
-		modulate.a = 1.0
+		if current["fade"]:
+			# fade message out
+			var tween := create_tween()
+			tween.tween_property(self, "modulate:a", 0.0, message_fade_duration)
+			await tween.finished
+			hide()
+			message_faded.emit(current["id"], current["message"])
+			modulate.a = 1.0
 
 	_processing_queue = false
 
 func enqueue_message(
 	message: String,
 	barrier: TaskBarrier,
+	fade: bool = true,
 ) -> int:
 	barrier.Add()
-	var msg_id := _enqueue_message(message)
+	var msg_id := _enqueue_message(message, fade)
 	var on_message_done := func(id: int, _message: String):
 		if id != msg_id:
 			return

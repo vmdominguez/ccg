@@ -78,6 +78,9 @@ public partial class Match {
       case TeamTurnEndedEvent e:
         OnTeamTurnEnded(e);
         break;
+      case MatchCompletedEvent e:
+        OnMatchCompleted(e, barrier);
+        break;
     }
   }
 }

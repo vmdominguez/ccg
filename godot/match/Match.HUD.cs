@@ -27,6 +27,24 @@ public partial class Match {
 
   private void OnMatchStarted(TaskBarrier barrier) => CenterMessage.Call("enqueue_message", "Match Start", barrier);
 
+  private void OnMatchCompleted(MatchCompletedEvent @event, TaskBarrier barrier) {
+    string message;
+    if (@event.WinningTeam is { } winningTeam) {
+      CenterMessage.Call("enqueue_message", "Match Complete", barrier);
+      var teamDisplayName = winningTeam.GetDisplayName();
+      message = $"{teamDisplayName} Win{(teamDisplayName.ToLower().EndsWith('s') ? "" : "s")}";
+    }
+    else {
+      message = "Match Complete";
+    }
+    CenterMessage.Call("enqueue_message", message, barrier, false);
+
+    Hand.EnablePlay = false;
+    ToggleHUD(false);
+
+    EmitSignal(SignalName.MatchCompleted);
+  }
+
   private void ToggleHUD(bool enabled, Node? root = null) {
     root ??= HUD;
     foreach (var child in root.GetChildren()) {

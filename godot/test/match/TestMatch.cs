@@ -9,6 +9,7 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Triggers;
 using vmd.ccg.Godot.Match;
 using vmd.ccg.Godot.Works;
 using static GdUnit4.Assertions;
@@ -22,7 +23,8 @@ public class TestMatch {
     IEnumerable<WallVector> wallSizes,
     IEnumerable<CardDefinition>? player2Cards = null,
     int player1BaseAP = 3,
-    int player2BaseAP = 3
+    int player2BaseAP = 3,
+    params InitialTrigger[] triggers
   ) {
     var cardDefinitions = Enumerable.Range(0, 10)
       .Select(i => i >= TestCardCollection.Shared.Count ?
@@ -38,7 +40,8 @@ public class TestMatch {
       [
         new Team("Charolastras", new Player(0, "player 1", cardDefinitions, player1BaseAP)),
         new Team("GG's", new Player(1, "player 2", player2Cards, player2BaseAP)),
-      ]
+      ],
+      triggers
     );
   }
 
@@ -311,5 +314,18 @@ public class TestMatch {
       AssertVector(actual.Origin).IsEqualApprox(expected.Origin, tolerance);
     }
     AssertArray(_match.Hand.GetCards().Select(c => c.Position)).ContainsExactly(Enumerable.Range(0, 3).Select(_ => Vector2.Zero));
+  }
+
+  [TestCase]
+  public async Task HandlesMatchCompletion() {
+    var coreMatch = CreateMatch(WallSizes, triggers: [new MatchPointWinCondition(1)]);
+    Setup(coreMatch, TestResourceRepository.Shared);
+    coreMatch.ExecuteCommand(new StartMatchCommand());
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
+    var signalMonitor = AssertSignal(_match).StartMonitoring();
+    // play props
+    coreMatch.ExecuteCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 2));
+
+    await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.MatchCompleted).WithTimeout(500);
   }
 }

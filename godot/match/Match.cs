@@ -8,6 +8,7 @@ using vmd.ccg.Core;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.AI;
 using vmd.ccg.Core.Match.Commands;
+using vmd.ccg.Core.Match.Triggers;
 using vmd.ccg.Godot.Match.Walls;
 using vmd.ccg.Godot.Test.Match;
 
@@ -54,7 +55,7 @@ public partial class Match : Node2D {
   public override void _Ready() {
     if (Context == null) {
       if (Debug) {
-        var match = TestMatch.CreateMatch([new WallVector(6, 2)]);
+        var match = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
         Context = new(
           match.Teams[0].Players.First().Key,
           match.Teams.ToDictionary(

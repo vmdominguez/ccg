@@ -454,7 +454,7 @@ public partial class Hand : Control {
         ArrangeCards();
         break;
       case NotificationDragEnd:
-        if (_draggedCard is null) {
+        if (_draggedCard is null || !EnablePlay) {
           // this might be another drag that we don't need to worry about
           return;
         }
