@@ -96,7 +96,7 @@ public class TestMatch {
 
     // match should start
     coreMatch.ExecuteCommand(new StartMatchCommand());
-    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     AssertThat(coreMatch.Started).IsTrue();
     AssertObject(coreMatch.CurrentTeam).IsSame(coreMatch.Teams[0]);
     AssertThat(coreMatch.Players.Values.All(player => player.AP == player.StartAP)).IsTrue();
@@ -254,10 +254,9 @@ public class TestMatch {
     var coreMatch = CreateMatch(WallSizes);
     Setup(coreMatch, TestResourceRepository.Shared);
     coreMatch.ExecuteCommand(new StartMatchCommand());
-    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // end the first player's turn
     coreMatch.ExecuteCommand(new EndTurnCommand(_context.PerspectivePlayerId));
-    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // now play a props card
     coreMatch.ExecuteCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 2));
@@ -285,7 +284,7 @@ public class TestMatch {
       sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, "rejecting for test"));
     };
     coreMatch.ExecuteCommand(new StartMatchCommand());
-    await _match.ToSignal(_match, Godot.Match.Match.SignalName.TurnStarted);
+    await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
 
     _match.EndTurn();
     AssertThat(submissions.Count).IsEqual(1);

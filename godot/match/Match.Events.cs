@@ -8,15 +8,9 @@ namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
   [Signal] public delegate void MatchLogEntryProcessedEventHandler(int entryIndex);
-  [Signal] public delegate void MatchStartedEventHandler(TaskBarrier barrier);
-  [Signal]
-  public delegate void TurnStartedEventHandler(
-    string teamName,
-    bool isPerspectivePlayerTeam,
-    TaskBarrier barrier
-  );
   [Signal] public delegate void CardPlayedEventHandler(int playerId, int cardHandIndex);
   [Signal] public delegate void WorkPlacementCompletedEventHandler(int wallSectionIndex);
+  [Signal] public delegate void MatchCompletedEventHandler();
 
   /// <summary>
   /// Groups events to synchronize animations.
@@ -55,11 +49,10 @@ public partial class Match {
   private void HandleEvent(IEvent @event, TaskBarrier barrier) {
     switch (@event) {
       case MatchStartedEvent:
-        EmitSignal(SignalName.MatchStarted, barrier);
+        OnMatchStarted(barrier);
         break;
       case TurnStartedEvent e:
-        OnTeamTurnStarted(e);
-        EmitSignal(SignalName.TurnStarted, e.Team.Name, e.Team.Players.ContainsKey(Context!.PerspectivePlayerId), barrier);
+        OnTeamTurnStarted(e, barrier);
         break;
       case PlayerAPChangedEvent e:
         OnPlayerAPChanged(e);

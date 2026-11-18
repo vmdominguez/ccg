@@ -7,13 +7,25 @@ using vmd.ccg.Core.Match.Events;
 namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
-  private Control HUD => GetNode<Control>("UILayer/UI/HUD");
+  private Control UI => GetNode<Control>("UILayer/UI");
+  private Label CenterMessage => UI.GetNode<Label>("CenterContainer/CenterMessage");
+  private Control HUD => UI.GetNode<Control>("HUD");
   private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
   public TeamScore? GetTeamScore(Team team) => _lastObservedMatchState is null ?
     null
     :
     TeamScores.GetChild<TeamScore>(_lastObservedMatchState.Teams.Index().First(t => t.Item == team).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
+
+  public void EndTurn() {
+    if (Context is null) {
+      return;
+    }
+
+    SubmitCommand(new EndTurnCommand(Context.PerspectivePlayerId));
+  }
+
+  private void OnMatchStarted(TaskBarrier barrier) => CenterMessage.Call("enqueue_message", "Match Start", barrier);
 
   private void ToggleHUD(bool enabled, Node? root = null) {
     root ??= HUD;
@@ -45,7 +57,7 @@ public partial class Match {
     }
 
     foreach (var team in _lastObservedMatchState.Teams) {
-      var teamScore = TeamScore.From(team.Name, GetTeamColor(team) ?? Colors.Black, team.Score, _lastObservedMatchState.CurrentTeam == team);
+      var teamScore = TeamScore.From(team.GetDisplayName(), GetTeamColor(team) ?? Colors.Black, team.Score, _lastObservedMatchState.CurrentTeam == team);
       TeamScores.AddChild(teamScore);
     }
   }
@@ -64,20 +76,18 @@ public partial class Match {
     APBadge.Set("value", new Vector2I(PerspectivePlayer.AP, PerspectivePlayer.StartAP));
   }
 
-  public void EndTurn() {
-    if (Context is null) {
-      return;
-    }
+  private void OnTeamTurnStarted(TurnStartedEvent @event, TaskBarrier barrier) {
+    var perspectivePlayerTeamTurnStarted = @event.Team.Players.Values.Contains(PerspectivePlayer);
 
-    SubmitCommand(new EndTurnCommand(Context.PerspectivePlayerId));
-  }
-
-  private void OnTeamTurnStarted(TurnStartedEvent @event) {
-    if (@event.Team.Players.Values.Contains(PerspectivePlayer)) {
+    if (perspectivePlayerTeamTurnStarted) {
       Hand.EnablePlay = true;
       ToggleHUD(true);
     }
     GetTeamScore(@event.Team)?.Active = true;
+
+    var teamDisplayName = @event.Team.GetDisplayName();
+    var possessive = $"{teamDisplayName}'{(teamDisplayName.ToLowerInvariant().EndsWith('s') ? "" : "s")}";
+    CenterMessage.Call("enqueue_message", $"{possessive} Turn", barrier);
   }
 
   private void OnTeamTurnEnded(TeamTurnEndedEvent @event) => GetTeamScore(@event.Team)?.Active = false;

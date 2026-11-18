@@ -15,7 +15,7 @@ var _display_handlers: Dictionary[int,Callable] = {}
 func _ready() -> void:
 	hide()
 
-func enqueue_message(msg: String) -> int:
+func _enqueue_message(msg: String) -> int:
 	var id := _next_id
 	_next_id += 1
 	_message_queue.push_back({
@@ -51,13 +51,12 @@ func _process_queue() -> void:
 
 	_processing_queue = false
 
-func _enqueue_message_with_task_barrier(
+func enqueue_message(
 	message: String,
 	barrier: TaskBarrier,
-	done_on_display: bool
-):
+) -> int:
 	barrier.Add()
-	var msg_id := enqueue_message(message)
+	var msg_id := _enqueue_message(message)
 	var on_message_done := func(id: int, _message: String):
 		if id != msg_id:
 			return
@@ -68,21 +67,5 @@ func _enqueue_message_with_task_barrier(
 		_display_handlers.erase(msg_id)
 
 	_display_handlers[msg_id] = on_message_done
-	if done_on_display:
-		message_displayed.connect(on_message_done)
-	else:
-		message_faded.connect(on_message_done)
-
-func _on_match_started(barrier: TaskBarrier):
-	_enqueue_message_with_task_barrier("Match Start", barrier, false)
-
-func _on_turn_started(
-	team_name: String,
-	is_perspective_player_team: bool,
-	barrier: TaskBarrier
-) -> void:
-	_enqueue_message_with_task_barrier(
-		"Your Turn" if is_perspective_player_team else ("Team %s's Turn" % team_name),
-		barrier,
-		false
-	)
+	message_faded.connect(on_message_done)
+	return msg_id
