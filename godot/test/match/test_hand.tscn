@@ -31,10 +31,13 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="DragFeedbackLabel" type="Label" parent="HandLayer/DragTarget/CenterContainer" unique_id=284085180]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 48
 text = "Drag cards here"
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="HandLayer" unique_id=1341785914]
 anchors_preset = 15

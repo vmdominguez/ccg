@@ -3,9 +3,16 @@
 [ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="1_1hoiu"]
 [ext_resource type="Script" uid="uid://u1vndswkayrt" path="res://match/tooltip/Tooltip.cs" id="2_b5oao"]
 
+[sub_resource type="SystemFont" id="SystemFont_ygdp1"]
+font_names = PackedStringArray("Sans-Serif")
+
 [sub_resource type="Theme" id="Theme_sh3tl"]
 default_font = ExtResource("1_1hoiu")
 default_font_size = 48
+Header/base_type = &"Label"
+Header/font_sizes/font_size = 64
+UltraReadableLabel/base_type = &"Label"
+UltraReadableLabel/fonts/font = SubResource("SystemFont_ygdp1")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sh3tl"]
 content_margin_left = 10.0

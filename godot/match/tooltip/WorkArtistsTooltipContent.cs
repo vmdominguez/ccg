@@ -10,8 +10,10 @@ public partial class WorkArtistsTooltipContent(WorkData work) : VBoxContainer {
 
   public override void _Ready() {
     if (_work.Artists is not null && _work.Artists.Length != 0) {
-      var nameLabel = new Label() { Text = string.Join(" | ", _work.Artists.Select(a => a.Name)) };
-      nameLabel.AddThemeFontSizeOverride("font_size", 64);
+      var nameLabel = new Label() {
+        Text = string.Join(" | ", _work.Artists.Select(a => a.Name)),
+        ThemeTypeVariation = "Header",
+      };
       AddChild(nameLabel);
     }
     if (_work.Year != default || _work.Location != "") {
@@ -41,8 +43,10 @@ public partial class WorkArtistsTooltipContent(WorkData work) : VBoxContainer {
       };
       handleContainer.AddChild(textureRect);
 
-      var handleLabel = new Label() { Text = $"@{artistHandle.Handle}" };
-      handleLabel.AddThemeFontOverride("font", new SystemFont() { FontNames = ["sans-serif"] });
+      var handleLabel = new Label() {
+        Text = $"@{artistHandle.Handle}",
+        ThemeTypeVariation = "UltraReadableLabel",
+      };
       handleContainer.AddChild(handleLabel);
 
       AddChild(handleContainer);

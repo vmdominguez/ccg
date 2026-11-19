@@ -22,9 +22,9 @@ func fit_text(available_width: float):
 	
 	var font_size: int
 	if max_font_size > min_font_size:
-		font_size = min(max_font_size, theme.default_font_size)
+		font_size = max_font_size
 	else:
-		font_size = theme.default_font_size
+		font_size = get_theme_default_font_size()
 	
 	while font_size > min_font_size:
 		add_theme_font_size_override("font_size", font_size)

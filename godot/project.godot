@@ -29,6 +29,10 @@ project/assembly_name="ccg"
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
+[gui]
+
+theme/custom="uid://b5283c5hyjqil"
+
 [input]
 
 ui_activate={
