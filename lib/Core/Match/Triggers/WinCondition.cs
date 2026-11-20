@@ -13,13 +13,13 @@ public abstract class WinCondition : InitialTrigger {
   private readonly Func<IEvent, IMatchState, Team?> _predicate;
   public override string Description { get; }
 
-  internal override IEnumerable<IAction> OnEvent(IEvent @event, IMatchState match) {
+  internal override TriggerResult OnEvent(IEvent @event, IMatchState match) {
     var winner = _predicate(@event, match);
     if (winner is not null) {
-      return [new CompleteMatchAction(winner)];
+      return new([new CompleteMatchAction(winner)]);
     }
 
-    return [];
+    return TriggerResult.Noop();
   }
 }
 

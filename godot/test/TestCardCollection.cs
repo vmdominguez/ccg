@@ -12,7 +12,8 @@ public partial class TestCardCollection : Resource, IReadOnlyList<TestCard> {
   public TestCard[] Items {
     get;
     set {
-      if (value.Select(c => c.Id).Distinct().Count() != value.Length) {
+      var notNull = value.OfType<TestCard>();
+      if (notNull.DistinctBy(c => c.Id).Count() != notNull.Count()) {
         GD.PushWarning($"${nameof(TestCard)}s in {nameof(TestCardCollection)}.{nameof(Items)} must have unique Ids.");
         return;
       }

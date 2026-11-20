@@ -149,4 +149,14 @@ public partial class Match {
     EmitSignal(SignalName.CardPlayed, @event.Player.Id, @event.CardIndex);
     taskBarrier.Done();
   }
+
+  private void OnCardInstanceCostsChanged(CardInstanceCostsChangedEvent @event) {
+    if (@event.Player != PerspectivePlayer) {
+      return;
+    }
+
+    foreach (var (cardIndex, (cost, _)) in @event.CostChanges) {
+      Hand.GetCard(cardIndex).CurrentCost = cost;
+    }
+  }
 }

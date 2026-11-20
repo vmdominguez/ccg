@@ -58,7 +58,19 @@ Args = Dictionary[String, Variant]({
 Resources = {}
 metadata/_custom_type_script = "uid://0jm6swac2vq"
 
+[sub_resource type="Resource" id="Resource_q8xoj"]
+script = ExtResource("2_2hpv1")
+Id = "2731a297-c65e-46ee-ac1a-1a811c80ec87"
+Kind = 2
+BaseCost = 1
+Args = Dictionary[String, Variant]({
+"name": "Prep",
+"reduction": "1"
+})
+Resources = {}
+metadata/_custom_type_script = "uid://0jm6swac2vq"
+
 [resource]
 script = ExtResource("1_jwk6r")
-Items = [SubResource("Resource_my4v6"), SubResource("Resource_fd5gc"), SubResource("Resource_ovph8"), SubResource("Resource_3ydhl")]
+Items = [SubResource("Resource_my4v6"), SubResource("Resource_fd5gc"), SubResource("Resource_ovph8"), SubResource("Resource_3ydhl"), SubResource("Resource_q8xoj")]
 metadata/_custom_type_script = "uid://c2a5ykhwm33y5"

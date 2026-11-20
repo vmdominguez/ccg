@@ -17,22 +17,23 @@ internal static class ActionEngine {
     public void PublishEvent(IEvent evt) {
       events.Add(evt);
 
-      var triggersEnumerator = Match.Triggers.GetEnumerator();
+      // make a copy to tolerate removing from the list
+      var triggersEnumerator = Match.Triggers.ToList().GetEnumerator();
       while (!Match.Completed && triggersEnumerator.MoveNext()) {
         var trigger = triggersEnumerator.Current;
-        var triggerActions = trigger.OnEvent(evt, match);
-        if (triggerActions.Any()) {
-          events.Add(trigger.GetActivatedEvent());
+        var triggerResult = trigger.OnEvent(evt, match);
 
-          var triggerActionsEnumerator = triggerActions.GetEnumerator();
+        if (triggerResult.Remove) {
+          Match.Triggers.Remove(trigger);
+        }
+
+        if (triggerResult.Actions.Any()) {
+          events.Add(triggerResult.Event ?? new TriggerEvent(trigger));
+
+          var triggerActionsEnumerator = triggerResult.Actions.GetEnumerator();
           while (!match.Completed && triggerActionsEnumerator.MoveNext()) {
             var triggerAction = triggerActionsEnumerator.Current;
             triggerAction.Resolve(this);
-          }
-
-          if (!match.Completed) {
-            // trigger resolution can trigger other triggers i guess...
-            PublishEvent(trigger.GetResolvedEvent());
           }
         }
       }

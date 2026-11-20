@@ -52,8 +52,8 @@ public class TestMatch {
     public TestCard FindByDefinition(CardDefinition definition)
       => _addedCards.FirstOrDefault(t => t.CardDefinitionId == definition.Id) ?? TestCardCollection.Shared.First(t => t.CardDefinitionId == definition.Id);
 
-    public Texture2D GetCardArt(CardDefinition definition) => FindByDefinition(definition).Art
-      ?? throw new InvalidOperationException($"Could not find art for {nameof(WorkCardDefinition)} {definition.Name}");
+    public Texture2D GetCardArt(CardDefinition definition)
+      => FindByDefinition(definition).Art ?? GD.Load<Texture2D>("res://art/img/card-art-placeholder.png");
 
     public Texture2D GetWorkArt(WorkCardDefinition definition) => GetCardArt(definition);
 

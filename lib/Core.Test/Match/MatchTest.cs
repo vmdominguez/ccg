@@ -71,7 +71,7 @@ public class MatchTest {
     Assert.True(match.Completed);
     match.Players[99].Hand.Count.Should().Be(2);
     match.Log[^1].Events
-      .OfType<TriggerActivatedEvent>()
+      .OfType<TriggerEvent>()
       .Should().ContainSingle(triggerEvent => triggerEvent.Trigger is WorkPlacementTrigger);
     Assert.Equal(match.Log[^1].Events.Last(), new MatchCompletedEvent(match.Teams[0]));
   }

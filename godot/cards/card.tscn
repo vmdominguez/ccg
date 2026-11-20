@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bx1r7yqj5up77" path="res://art/img/card-info-bg.png" id="3_e258s"]
 [ext_resource type="PackedScene" uid="uid://dmyr2t40bm4o6" path="res://cards/card_badge.tscn" id="3_lviyt"]
 [ext_resource type="Texture2D" uid="uid://bfl0skr1tmn3b" path="res://art/img/whitewashed_brick_ao_4k.png" id="4_8uw76"]
-[ext_resource type="Texture2D" uid="uid://cv0oay3cv0alt" path="res://art/icons/icon-construction.svg" id="5_l8rp0"]
+[ext_resource type="Texture2D" uid="uid://c638f75rhwxsa" path="res://art/img/card-art-placeholder.png" id="5_53nac"]
 [ext_resource type="Script" uid="uid://d0fkyoiq80j20" path="res://cards/card_name_plate.gd" id="6_iootb"]
 [ext_resource type="Script" uid="uid://btvqc5iahuvaw" path="res://cards/CardHitbox.cs" id="6_nwj5s"]
 [ext_resource type="Texture2D" uid="uid://boq1hjoe7rhbh" path="res://art/img/spray-text-bg.png" id="7_0tfah"]
@@ -134,7 +134,7 @@ alignment_vertical = 0
 
 [node name="Art" type="TextureRect" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer" unique_id=2058465664]
 layout_mode = 2
-texture = ExtResource("5_l8rp0")
+texture = ExtResource("5_53nac")
 expand_mode = 1
 stretch_mode = 6
 
@@ -207,19 +207,25 @@ layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_acvkr")
 
 [node name="MarginContainer" type="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel" unique_id=2112335279]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
 [node name="Description" type="Label" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer" unique_id=114778763]
+custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
+size_flags_vertical = 0
 theme_type_variation = &"ReadableLabel"
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 18
+autowrap_mode = 2
 
 [node name="CostBadge" parent="." unique_id=1990055612 instance=ExtResource("3_lviyt")]
 layout_mode = 1

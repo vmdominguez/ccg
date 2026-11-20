@@ -74,7 +74,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
 
     var placement = new WorkPlacement(team, player, this, playWorkCardArgs.Position);
     context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
-    context.Match.AddTrigger(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
+    context.Match.Triggers.Add(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
 
     context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement));
   }

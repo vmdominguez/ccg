@@ -13,7 +13,7 @@ public interface IMatchState {
   public IReadOnlyDictionary<int, Player> Players { get; }
   public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
   public IReadOnlyList<WallSection> Wall { get; }
-  public IReadOnlyList<Trigger> Triggers { get; }
+  public IEnumerable<WinCondition> WinConditions { get; }
   public bool Started { get; }
   public bool Completed { get; }
   public int Turn { get; }
@@ -32,8 +32,8 @@ public class Match : IMatchState {
   public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
   private readonly List<WallSection> _wall;
   public IReadOnlyList<WallSection> Wall => _wall;
-  private readonly List<Trigger> _triggers;
-  public IReadOnlyList<Trigger> Triggers => _triggers;
+  internal List<ITrigger> Triggers { get; }
+  public IEnumerable<WinCondition> WinConditions => Triggers.OfType<WinCondition>();
   internal IReadOnlyList<InitialTrigger> InitialTriggers;
   /// <summary>
   /// Indicates whether the match has started.
@@ -69,7 +69,7 @@ public class Match : IMatchState {
     PlayerTeams = Players.Values.ToDictionary(p => p, p => teams.First(t => t.Players.ContainsKey(p.Id)));
     _wall = [.. wallSectionSizes.Select(size => new WallSection(size))];
     InitialTriggers = triggers is null ? [] : [.. triggers];
-    _triggers = [.. InitialTriggers];
+    Triggers = [.. InitialTriggers];
   }
   public Match(WallVector wallSize, IEnumerable<Team> teams, params InitialTrigger[] triggers) : this([wallSize], teams, triggers) { }
 
@@ -97,7 +97,4 @@ public class Match : IMatchState {
     CommandExecuted?.Invoke(this, entry);
     return entry;
   }
-
-  internal void AddTrigger(Trigger trigger) => _triggers.Add(trigger);
-  internal bool RemoveTrigger(Trigger trigger) => _triggers.Remove(trigger);
 }

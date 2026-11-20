@@ -3,7 +3,6 @@ using Godot;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Events;
-using vmd.ccg.Core.Match.Triggers;
 
 namespace vmd.ccg.Godot.Match;
 
@@ -29,7 +28,7 @@ public partial class Match {
   private void OnMatchStarted(TaskBarrier barrier) {
     CenterMessage.Call("enqueue_message", "Match Start", barrier);
 
-    var winConditions = _lastObservedMatchState?.Triggers.OfType<WinCondition>() ?? [];
+    var winConditions = _lastObservedMatchState?.WinConditions ?? [];
     if (winConditions.Any()) {
       CenterMessage.Call("enqueue_message", string.Join("\nor\n", winConditions.Select(t => t.Description)), barrier);
     }

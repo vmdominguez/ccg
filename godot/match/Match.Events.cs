@@ -24,9 +24,9 @@ public partial class Match {
       List<IEvent> group = [@event];
 
       HashSet<Type> likeTypes = @event switch {
-        TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(TriggerResolvedEvent<WorkPlacementTrigger>)],
-        CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent)],
-        CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent)],
+        TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(WorkPlacementScoredEvent)],
+        CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(CardInstanceCostsChangedEvent)],
+        CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(CardInstanceCostsChangedEvent)],
         _ => [],
       };
 
@@ -63,10 +63,13 @@ public partial class Match {
       case CardPlayedEvent e:
         OnCardPlayed(e, barrier);
         break;
+      case CardInstanceCostsChangedEvent e:
+        OnCardInstanceCostsChanged(e);
+        break;
       case WorkPlacedEvent e:
         OnWorkPlaced(e, barrier);
         break;
-      case TriggerActivatedEvent<WorkPlacementTrigger> e:
+      case WorkPlacementScoredEvent e:
         OnWorkPlacementTriggerActivated(e);
         break;
       case ScoresChangedEvent e:

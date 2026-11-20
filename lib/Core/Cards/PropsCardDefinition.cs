@@ -8,7 +8,7 @@ public sealed record PropsCardDefinition(Guid Id, int BaseCost, int ScoreDelta)
     Id,
     "Props",
     BaseCost,
-    $"Add {ScoreDelta} to your team's score",
+    $"Add {ScoreDelta} to your team's score.",
     (ctx, player, _) => {
       var team = ctx.Match.Teams.FirstOrDefault(t => t.Players.ContainsKey(player.Id))
         ?? throw new ArgumentException($"Player with id {player.Id} not found in the match");
