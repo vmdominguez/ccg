@@ -13,7 +13,7 @@ public sealed record PlayCardCommand(int PlayerId, int CardIndex, IPlayCardArgs?
   };
   internal static IReadOnlyDictionary<string, FromDictionary<IPlayCardArgs>> ArgsRegistry => _argsRegistry;
 
-  IEnumerable<IAction> ICommand.ProduceActions(Match _) => [new PlayCardAction(PlayerId, CardIndex, Args)];
+  IEnumerable<IAction> ICommand.ProduceActions(MatchEngine _) => [new PlayCardAction(PlayerId, CardIndex, Args)];
 
   IDictionary ICommand.ToDictionary() {
     var dict = new Dictionary<string, object>() {

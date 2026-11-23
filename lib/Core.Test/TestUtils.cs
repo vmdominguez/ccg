@@ -33,7 +33,7 @@ public static class TestUtils {
     => GenerateTestCards(Enumerable.Range(1, count).Select(_ => Guid.NewGuid()));
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-new.json")]
-  public static Core.Match.Match CreateNewMatchFixture() =>
+  public static MatchEngine CreateNewMatchFixture() =>
     new(
       new WallVector(5, 5),
       [
@@ -50,14 +50,14 @@ public static class TestUtils {
     );
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-started.json")]
-  public static Core.Match.Match CreateMatchStartedFixture()
+  public static MatchEngine CreateMatchStartedFixture()
     => CreateMatch(5,
         new StartMatchCommand(),
         new PlayCardCommand(99, 2, new PlayWorkCardArgs(0, new WallVector(1, 1)))
       );
 
-  public static Core.Match.Match CreateMatch(int matchPoint, params ICommand[] commands) {
-    var match = new Core.Match.Match(
+  public static MatchEngine CreateMatch(int matchPoint, params ICommand[] commands) {
+    var matchEngine = new MatchEngine(
       [new WallVector(5, 5), new WallVector(2, 2)],
       [
         new Team(
@@ -73,10 +73,10 @@ public static class TestUtils {
     );
 
     foreach (var command in commands) {
-      match.ExecuteCommand(command);
+      matchEngine.ExecuteCommand(command);
     }
 
-    return match;
+    return matchEngine;
   }
 }
 
@@ -92,10 +92,10 @@ public class TestCardRepository(IEnumerable<string> guids) :
   public ValueTask<bool> Has(Guid id, CancellationToken ct = default) => ValueTask.FromResult(ContainsKey(id));
 }
 
-internal class TestResolutionContext(Core.Match.Match match) : IResolutionContext {
+internal class TestResolutionContext(MatchEngine matchEngine) : IResolutionContext {
   public List<IAction> EnqueuedActions { get; } = [];
   public List<IEvent> PublishedEvents { get; } = [];
-  public Core.Match.Match Match => match;
+  public MatchEngine MatchEngine => matchEngine;
 
   public void PublishEvent(IEvent evt) {
     PublishedEvents.Add(evt);

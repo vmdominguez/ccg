@@ -12,6 +12,6 @@ public record ReduceWorkCardCostCardDefinition(Guid Id, string Name, int BaseCos
       context.EnqueueAction(action);
     }
 
-    context.Match.Triggers.Add(new ReduceWorkCardCostTrigger(player, this));
+    context.MatchEngine.Triggers.Add(new ReduceWorkCardCostTrigger(player, this));
   }
 }

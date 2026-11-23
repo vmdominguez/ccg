@@ -32,9 +32,9 @@ public static class FixtureGenerator {
 
     foreach (var generation in DiscoverFixtureGenerators()) {
       var match = generation.Method.Invoke(null, null) switch {
-        Core.Match.Match e => e,
-        Task<Core.Match.Match> task => task.GetAwaiter().GetResult(),
-        ValueTask<Core.Match.Match> valueTask => valueTask.GetAwaiter().GetResult(),
+        Core.Match.MatchEngine e => e,
+        Task<Core.Match.MatchEngine> task => task.GetAwaiter().GetResult(),
+        ValueTask<Core.Match.MatchEngine> valueTask => valueTask.GetAwaiter().GetResult(),
         _ => throw new InvalidOperationException($"Fixture generator '{generation.Method.Name}' must return Task<MatchEngine> or ValueTask<MatchEngine>."),
       };
 

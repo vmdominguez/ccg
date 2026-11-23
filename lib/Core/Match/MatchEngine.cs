@@ -21,10 +21,10 @@ public interface IMatchState {
 }
 
 /// <summary>
-/// <see cref="Match"/> is the aggregate root for the domain of a single match, meaning access to
+/// <see cref="MatchEngine"/> is the aggregate root for the domain of a single match, meaning access to
 /// domain objects should be performed through this class.
 /// </summary>
-public class Match : IMatchState {
+public class MatchEngine : IMatchState {
   public IReadOnlyList<Team> Teams { get; }
   internal int CurrentTeamIndex { get; set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
@@ -51,7 +51,7 @@ public class Match : IMatchState {
   public IReadOnlyList<MatchLogEntry> Log => _log;
   public event EventHandler<IMatchState, MatchLogEntry>? CommandExecuted;
 
-  public Match(
+  public MatchEngine(
     IEnumerable<WallVector> wallSectionSizes,
     IEnumerable<Team> teams,
     params InitialTrigger[] triggers
@@ -71,7 +71,7 @@ public class Match : IMatchState {
     InitialTriggers = triggers is null ? [] : [.. triggers];
     Triggers = [.. InitialTriggers];
   }
-  public Match(WallVector wallSize, IEnumerable<Team> teams, params InitialTrigger[] triggers) : this([wallSize], teams, triggers) { }
+  public MatchEngine(WallVector wallSize, IEnumerable<Team> teams, params InitialTrigger[] triggers) : this([wallSize], teams, triggers) { }
 
   /// <summary>
   /// Executes the given command against the match.

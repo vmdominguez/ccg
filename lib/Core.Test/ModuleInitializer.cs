@@ -12,7 +12,7 @@ public static class ModuleInitializer {
     VerifierSettings.AddExtraSettings(_ =>
       _.DefaultValueHandling = Argon.DefaultValueHandling.Include
     );
-    VerifierSettings.RegisterFileConverter<Core.Match.Match>(MatchConverter.Convert);
+    VerifierSettings.RegisterFileConverter<Core.Match.MatchEngine>(MatchConverter.Convert);
     VerifyImageSharp.Initialize();
     FixtureGenerator.MaybeRegenerate();
   }

@@ -20,7 +20,7 @@ public static class MatchSnapshotConverter {
   internal static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
   internal static IReadOnlyDictionary<string, FromDictionary<InitialTrigger>> InitialTriggerRegistry => _initialTriggerRegistry;
 
-  public static MatchSnapshot ToSnapshot(Match match) => new(
+  public static MatchSnapshot ToSnapshot(MatchEngine match) => new(
     1,
     match.Wall.Select(section => section.Size),
     match.Teams.Select(ToSnapshot),
@@ -46,12 +46,12 @@ public static class MatchSnapshotConverter {
   public static CommandSnapshot ToSnapshot(MatchLogEntry entry)
     => new(entry.Command.Id, entry.Command.ToDictionary());
 
-  public static async Task<Match> FromSnapshot(
+  public static async Task<MatchEngine> FromSnapshot(
     MatchSnapshot matchSnapshot,
     IReadOnlyCardRepository repo,
     CancellationToken ct = default
   ) {
-    var match = new Match(
+    var match = new MatchEngine(
       matchSnapshot.WallSectionSizes,
       await Task.WhenAll(matchSnapshot.Teams.Select(p => FromSnapshot(p, repo, ct))),
       [.. matchSnapshot.InitialTriggers.Select(FromSnapshot)]

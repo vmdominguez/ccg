@@ -5,14 +5,14 @@ namespace vmd.ccg.Core.Match.Actions;
 
 internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs? Args = null) : IAction {
   public void Resolve(IResolutionContext context) {
-    if (!context.Match.CurrentTeam.Players.TryGetValue(PlayerId, out var player)) {
+    if (!context.MatchEngine.CurrentTeam.Players.TryGetValue(PlayerId, out var player)) {
       throw new InvalidOperationException($"No player with id {PlayerId} was found on the current team");
     }
     if (CardIndex >= player.Hand.Count) {
       throw new InvalidOperationException($"{player.Name} does not have a card in their hand at index {CardIndex}");
     }
     var card = player.Hand[CardIndex];
-    var playCost = card.Definition.PlayCost(context.Match, player, Args);
+    var playCost = card.Definition.PlayCost(context.MatchEngine, player, Args);
     var effectiveCost = card.CurrentCost + playCost;
     if (effectiveCost > player.AP) {
       var playCostMsg = "";

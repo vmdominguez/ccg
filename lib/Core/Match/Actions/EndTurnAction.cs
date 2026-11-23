@@ -4,9 +4,9 @@ namespace vmd.ccg.Core.Match.Actions;
 
 internal sealed record EndPlayerTurnAction(Player Player) : IAction {
   public void Resolve(IResolutionContext context) {
-    var playerTeam = context.Match.Teams.SingleOrDefault(t => t.Players.ContainsKey(Player.Id))
+    var playerTeam = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(Player.Id))
       ?? throw new InvalidOperationException($"Player {Player.Name} was not found on any team");
-    if (playerTeam != context.Match.CurrentTeam) {
+    if (playerTeam != context.MatchEngine.CurrentTeam) {
       throw new InvalidOperationException($"Player {Player.Name}'s team ({playerTeam.Name}) is not the current team");
     }
     if (!Player.Active) {
@@ -24,13 +24,13 @@ internal sealed record EndPlayerTurnAction(Player Player) : IAction {
 
 internal sealed record EndTeamTurnAction(Team Team) : IAction {
   public void Resolve(IResolutionContext context) {
-    if (context.Match.CurrentTeam != Team) {
+    if (context.MatchEngine.CurrentTeam != Team) {
       throw new InvalidOperationException($"Team {Team.Name} is not the current team");
     }
 
-    context.Match.CurrentTeamIndex = (context.Match.CurrentTeamIndex + 1) % context.Match.Teams.Count;
-    if (context.Match.CurrentTeamIndex == 0) {
-      context.Match.Turn += 1;
+    context.MatchEngine.CurrentTeamIndex = (context.MatchEngine.CurrentTeamIndex + 1) % context.MatchEngine.Teams.Count;
+    if (context.MatchEngine.CurrentTeamIndex == 0) {
+      context.MatchEngine.Turn += 1;
     }
     context.PublishEvent(new TeamTurnEndedEvent(Team));
 

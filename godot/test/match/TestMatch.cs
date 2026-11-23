@@ -19,7 +19,7 @@ namespace vmd.ccg.Godot.Test.Match;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestMatch {
-  public static Core.Match.Match CreateMatch(
+  public static MatchEngine CreateMatch(
     IEnumerable<WallVector> wallSizes,
     IEnumerable<CardDefinition>? player2Cards = null,
     int player1BaseAP = 3,
@@ -67,10 +67,10 @@ public class TestMatch {
   private Godot.Match.Match _match = null!;
   private Viewport _viewport = null!;
 
-  private void Setup(Core.Match.Match coreMatch, IResourceRepository repo, bool connectCommandSubmitted = true) {
+  private void Setup(MatchEngine matchEngine, IResourceRepository repo, bool connectCommandSubmitted = true) {
     _context = new MatchContext(
-      coreMatch.Teams[0].Players.First().Key,
-      coreMatch.Teams.Index().ToDictionary(
+      matchEngine.Teams[0].Players.First().Key,
+      matchEngine.Teams.Index().ToDictionary(
         pair => pair.Item,
         pair => TestColors.Next(pair.Index)
       ),
@@ -82,10 +82,10 @@ public class TestMatch {
     _match = scene.Instantiate<Godot.Match.Match>();
     _match.Hand.EnableMouseInput = false;
     _match.Context = _context;
-    _match.SetMatchState(coreMatch);
-    coreMatch.CommandExecuted += _match.OnCommandExecuted;
+    _match.SetMatchState(matchEngine);
+    matchEngine.CommandExecuted += _match.OnCommandExecuted;
     if (connectCommandSubmitted) {
-      _match.CommandSubmitted += (_, submission) => coreMatch.ExecuteCommand(submission.Command);
+      _match.CommandSubmitted += (_, submission) => matchEngine.ExecuteCommand(submission.Command);
     }
     var runner = ISceneRunner.Load(_match);
     runner.SetTimeFactor(2);
@@ -94,15 +94,15 @@ public class TestMatch {
 
   [TestCase]
   public async Task ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot() {
-    var coreMatch = CreateMatch(WallSizes);
-    Setup(coreMatch, TestResourceRepository.Shared);
+    var matchEngine = CreateMatch(WallSizes);
+    Setup(matchEngine, TestResourceRepository.Shared);
 
     // match should start
-    coreMatch.ExecuteCommand(new StartMatchCommand());
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
-    AssertThat(coreMatch.Started).IsTrue();
-    AssertObject(coreMatch.CurrentTeam).IsSame(coreMatch.Teams[0]);
-    AssertThat(coreMatch.Players.Values.All(player => player.AP == player.StartAP)).IsTrue();
+    AssertThat(matchEngine.Started).IsTrue();
+    AssertObject(matchEngine.CurrentTeam).IsSame(matchEngine.Teams[0]);
+    AssertThat(matchEngine.Players.Values.All(player => player.AP == player.StartAP)).IsTrue();
 
     // hover a card
     _match.Hand.HoverCard(0);
@@ -117,17 +117,17 @@ public class TestMatch {
     _match.Hand.StopDraggingCard();
 
     // play a card
-    coreMatch.ExecuteCommand(new PlayCardCommand(_context.PerspectivePlayerId, 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
+    matchEngine.ExecuteCommand(new PlayCardCommand(_context.PerspectivePlayerId, 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
-    AssertObject(coreMatch.CurrentTeam).IsSame(coreMatch.Teams[0]);
-    AssertThat(coreMatch.Players[_context.PerspectivePlayerId].AP).Equals(2);
+    AssertObject(matchEngine.CurrentTeam).IsSame(matchEngine.Teams[0]);
+    AssertThat(matchEngine.Players[_context.PerspectivePlayerId].AP).Equals(2);
 
     // play another card on another wall section
     var signalMonitor = AssertSignal(_match).StartMonitoring();
-    coreMatch.ExecuteCommand(new PlayCardCommand(_context.PerspectivePlayerId, 0, new PlayWorkCardArgs(1, new WallVector(0, 0))));
+    matchEngine.ExecuteCommand(new PlayCardCommand(_context.PerspectivePlayerId, 0, new PlayWorkCardArgs(1, new WallVector(0, 0))));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
-    AssertObject(coreMatch.CurrentTeam).IsSame(coreMatch.Teams[0]);
-    AssertThat(coreMatch.Players[_context.PerspectivePlayerId].AP).Equals(0);
+    AssertObject(matchEngine.CurrentTeam).IsSame(matchEngine.Teams[0]);
+    AssertThat(matchEngine.Players[_context.PerspectivePlayerId].AP).Equals(0);
 
     await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.WorkPlacementCompleted, 1)
       .WithTimeout(500);
@@ -137,40 +137,40 @@ public class TestMatch {
       $"{nameof(TestMatch)}.{nameof(ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot)}.final");
   }
 
-  private Core.Match.Match SetupWithPlacements(IEnumerable<Func<Core.Match.Match, ICommand>>? commands = null) {
+  private MatchEngine SetupWithPlacements(IEnumerable<Func<MatchEngine, ICommand>>? commands = null) {
     var p2WorkCard = (TestCard)TestCardCollection.Shared[3].Duplicate();
     p2WorkCard.CardDefinitionId = Guid.NewGuid();
     p2WorkCard.BaseCost = 0;
     var repo = new TestResourceRepository();
     repo.AddCard(p2WorkCard);
-    var coreMatch = CreateMatch(
+    var matchEngine = CreateMatch(
       WallSizes,
       player1BaseAP: 5,
       player2Cards: [.. Enumerable.Range(0, 9).Select(_ => TestCardCollection.Shared.Select(t => t.CardDefinition).OfType<PropsCardDefinition>().First()), p2WorkCard.CardDefinition]
     );
-    var player1 = coreMatch.Teams[0].Players.Values.First();
-    var player2 = coreMatch.Teams[1].Players.Values.First();
+    var player1 = matchEngine.Teams[0].Players.Values.First();
+    var player2 = matchEngine.Teams[1].Players.Values.First();
 
     // set up a match with a couple of work placements
-    coreMatch.ExecuteCommand(new StartMatchCommand());
-    coreMatch.ExecuteCommand(new PlayCardCommand(player1.Id, 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
-    coreMatch.ExecuteCommand(new EndTurnCommand(player1.Id));
-    coreMatch.ExecuteCommand(new PlayCardCommand(player2.Id, 0, new PlayWorkCardArgs(1, new WallVector(0, 0))));
-    coreMatch.ExecuteCommand(new EndTurnCommand(player2.Id));
+    matchEngine.ExecuteCommand(new StartMatchCommand());
+    matchEngine.ExecuteCommand(new PlayCardCommand(player1.Id, 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
+    matchEngine.ExecuteCommand(new EndTurnCommand(player1.Id));
+    matchEngine.ExecuteCommand(new PlayCardCommand(player2.Id, 0, new PlayWorkCardArgs(1, new WallVector(0, 0))));
+    matchEngine.ExecuteCommand(new EndTurnCommand(player2.Id));
     if (commands is not null) {
       foreach (var command in commands) {
-        coreMatch.ExecuteCommand(command(coreMatch));
+        matchEngine.ExecuteCommand(command(matchEngine));
       }
     }
 
-    Setup(coreMatch, repo);
+    Setup(matchEngine, repo);
 
-    return coreMatch;
+    return matchEngine;
   }
 
   [TestCase]
   public async Task FocusingWallSectionPositions_MatchesSnapshot() {
-    var coreMatch = SetupWithPlacements([m => new PlayCardCommand(m.Players.Keys.First(), 0, new PlayWorkCardArgs(1, new WallVector(1, 0)))]);
+    var matchEngine = SetupWithPlacements([m => new PlayCardCommand(m.Players.Keys.First(), 0, new PlayWorkCardArgs(1, new WallVector(1, 0)))]);
 
     _match.Wall[0].FocusPosition(new WallVector(0, 0));
     await TestSnapshots.VerifyViewport(
@@ -254,24 +254,24 @@ public class TestMatch {
 
   [TestCase]
   public async Task CommandsSubmittedByNonPerspectivePlayer_UpdateMatchState() {
-    var coreMatch = CreateMatch(WallSizes);
-    Setup(coreMatch, TestResourceRepository.Shared);
-    coreMatch.ExecuteCommand(new StartMatchCommand());
+    var matchEngine = CreateMatch(WallSizes);
+    Setup(matchEngine, TestResourceRepository.Shared);
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // end the first player's turn
-    coreMatch.ExecuteCommand(new EndTurnCommand(_context.PerspectivePlayerId));
+    matchEngine.ExecuteCommand(new EndTurnCommand(_context.PerspectivePlayerId));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // now play a props card
-    coreMatch.ExecuteCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 2));
+    matchEngine.ExecuteCommand(new PlayCardCommand(matchEngine.CurrentTeam.Players.Keys.First(), 2));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
 
-    AssertThat(coreMatch.CurrentTeam.Score).IsEqual(1);
-    AssertThat(_match.GetTeamScore(coreMatch.CurrentTeam)?.Score).IsEqual(1);
+    AssertThat(matchEngine.CurrentTeam.Score).IsEqual(1);
+    AssertThat(_match.GetTeamScore(matchEngine.CurrentTeam)?.Score).IsEqual(1);
 
     // now play a work card
     var signalMonitor = AssertSignal(_match).StartMonitoring();
-    coreMatch.ExecuteCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
+    matchEngine.ExecuteCommand(new PlayCardCommand(matchEngine.CurrentTeam.Players.Keys.First(), 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
     await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.WorkPlacementCompleted, 0)
       .WithTimeout(500);
@@ -279,14 +279,14 @@ public class TestMatch {
 
   [TestCase]
   public async Task RejectedCommands_AreHandled() {
-    var coreMatch = CreateMatch(WallSizes);
-    Setup(coreMatch, TestResourceRepository.Shared, false);
+    var matchEngine = CreateMatch(WallSizes);
+    Setup(matchEngine, TestResourceRepository.Shared, false);
     List<CommandSubmission> submissions = [];
     _match.CommandSubmitted += (sender, submission) => {
       submissions.Add(submission);
       sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, "rejecting for test"));
     };
-    coreMatch.ExecuteCommand(new StartMatchCommand());
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
 
     _match.EndTurn();
@@ -318,13 +318,13 @@ public class TestMatch {
 
   [TestCase]
   public async Task HandlesMatchCompletion() {
-    var coreMatch = CreateMatch(WallSizes, triggers: [new MatchPointWinCondition(1)]);
-    Setup(coreMatch, TestResourceRepository.Shared);
-    coreMatch.ExecuteCommand(new StartMatchCommand());
+    var matchEngine = CreateMatch(WallSizes, triggers: [new MatchPointWinCondition(1)]);
+    Setup(matchEngine, TestResourceRepository.Shared);
+    matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     var signalMonitor = AssertSignal(_match).StartMonitoring();
     // play props
-    coreMatch.ExecuteCommand(new PlayCardCommand(coreMatch.CurrentTeam.Players.Keys.First(), 2));
+    matchEngine.ExecuteCommand(new PlayCardCommand(matchEngine.CurrentTeam.Players.Keys.First(), 2));
 
     await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.MatchCompleted).WithTimeout(500);
   }

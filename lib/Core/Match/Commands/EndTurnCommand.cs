@@ -7,7 +7,7 @@ public sealed record EndTurnCommand(int PlayerId) : ICommand {
   public const string CommandId = "end_turn";
   public string Id => CommandId;
 
-  IEnumerable<IAction> ICommand.ProduceActions(Match match) {
+  IEnumerable<IAction> ICommand.ProduceActions(MatchEngine match) {
     var player = match.Players.Values.SingleOrDefault(p => p.Id == PlayerId)
       ?? throw new InvalidOperationException($"No player with id {PlayerId} found");
     return [new EndPlayerTurnAction(player)];

@@ -8,7 +8,7 @@ public sealed record StartMatchCommand : ICommand {
 
   public string Id => CommandId;
 
-  IEnumerable<IAction> ICommand.ProduceActions(Match _) => [new StartMatchAction()];
+  IEnumerable<IAction> ICommand.ProduceActions(MatchEngine _) => [new StartMatchAction()];
 
   IDictionary ICommand.ToDictionary() => new Dictionary<object, object>();
   internal static StartMatchCommand FromDictionary(IDictionary _) => new();

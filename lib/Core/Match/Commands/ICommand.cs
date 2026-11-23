@@ -8,6 +8,6 @@ namespace vmd.ccg.Core.Match.Commands;
 /// </summary>
 public interface ICommand {
   string Id { get; }
-  internal IEnumerable<IAction> ProduceActions(Match match);
+  internal IEnumerable<IAction> ProduceActions(MatchEngine match);
   internal IDictionary ToDictionary();
 }

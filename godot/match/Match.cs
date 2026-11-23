@@ -55,17 +55,17 @@ public partial class Match : Node2D {
   public override void _Ready() {
     if (Context == null) {
       if (Debug) {
-        var match = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
+        var matchEngine = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
         Context = new(
-          match.Teams[0].Players.First().Key,
-          match.Teams.ToDictionary(
+          matchEngine.Teams[0].Players.First().Key,
+          matchEngine.Teams.ToDictionary(
             team => team,
-            team => new Color(Test.TestColors.Next(match.Teams.Index().First(t => t.Item == team).Index), 1f)
+            team => new Color(Test.TestColors.Next(matchEngine.Teams.Index().First(t => t.Item == team).Index), 1f)
           ),
           GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
           TestMatch.TestResourceRepository.Shared
         );
-        match.CommandExecuted += OnCommandExecuted;
+        matchEngine.CommandExecuted += OnCommandExecuted;
         // wire up AI commands when the perspective player is not active
         MatchLogEntryProcessed += async (_) => {
           if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
@@ -76,7 +76,7 @@ public partial class Match : Node2D {
         };
         CommandSubmitted += (sender, submission) => {
           try {
-            match.ExecuteCommand(submission.Command);
+            matchEngine.ExecuteCommand(submission.Command);
           }
           catch (Exception e) {
             sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, e.Message));
@@ -84,11 +84,11 @@ public partial class Match : Node2D {
           }
           sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Accepted));
         };
-        SetMatchState(match);
+        SetMatchState(matchEngine);
 
         Connect(Node.SignalName.Ready, Callable.From(async void () => {
           await ToSignal(GetTree().CreateTimer(1), Timer.SignalName.Timeout);
-          if (match.Started) {
+          if (matchEngine.Started) {
             if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
               SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
             }

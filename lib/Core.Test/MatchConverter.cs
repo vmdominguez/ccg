@@ -6,7 +6,7 @@ using vmd.ccg.Core.Cards;
 namespace vmd.ccg.Core.Test;
 
 /// <summary>
-/// Static class for converting <see cref="Core.Match.Match"/> into a Verify snapshot-friendly data structure.
+/// Static class for converting <see cref="MatchEngine"/> into a Verify snapshot-friendly data structure.
 /// The point is to deduplicate domain objects in the snapshot and instead serialize them once and refer to them
 /// by snapshot-local ids everywhere else. Events and triggers share a type-and-arguments representation.
 /// </summary>
@@ -94,7 +94,7 @@ public static class MatchConverter {
     }
   }
 
-  public static ConversionResult Convert(Core.Match.Match match, IReadOnlyDictionary<string, object> _) {
+  public static ConversionResult Convert(MatchEngine match, IReadOnlyDictionary<string, object> _) {
     VerificationCollection<CardDefinition, CardDefinitionVerification> cardDefinitions
       = new((i, d) => new CardDefinitionVerification($"Card_{i}", d));
     VerificationCollection<CardInstance, CardInstanceVerification> cardInstances

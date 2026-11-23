@@ -66,15 +66,15 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
       var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
       throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(Play)} called with incompatible {argsMsg}");
     }
-    if (playWorkCardArgs.WallSectionIndex >= context.Match.Wall.Count) {
+    if (playWorkCardArgs.WallSectionIndex >= context.MatchEngine.Wall.Count) {
       throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
     }
-    var team = context.Match.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
+    var team = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
       ?? throw new InvalidOperationException($"Match doesn't have a team with {player.Name} (id {player.Id})");
 
     var placement = new WorkPlacement(team, player, this, playWorkCardArgs.Position);
-    context.Match.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
-    context.Match.Triggers.Add(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
+    context.MatchEngine.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
+    context.MatchEngine.Triggers.Add(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
 
     context.PublishEvent(new WorkPlacedEvent(player, playWorkCardArgs.WallSectionIndex, placement));
   }

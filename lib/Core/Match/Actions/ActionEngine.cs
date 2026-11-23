@@ -3,12 +3,12 @@ namespace vmd.ccg.Core.Match.Actions;
 using vmd.ccg.Core.Match.Events;
 
 /// <summary>
-/// Resolves <see cref="IAction"/>s against <see cref="Match"/> state, updating
-/// the <see cref="Match"/> and producing <see cref="IEvent"/>s.
+/// Resolves <see cref="IAction"/>s against <see cref="MatchEngine"/> state, updating
+/// the <see cref="MatchEngine"/> and producing <see cref="IEvent"/>s.
 /// </summary>
 internal static class ActionEngine {
-  private class ResolutionContext(Match match, IEnumerable<IAction> initialActions) : Queue<IAction>(initialActions), IResolutionContext {
-    public Match Match => match;
+  private class ResolutionContext(MatchEngine match, IEnumerable<IAction> initialActions) : Queue<IAction>(initialActions), IResolutionContext {
+    public MatchEngine MatchEngine => match;
     private readonly List<IEvent> events = [];
     public IEnumerable<IEvent> Events => events;
 
@@ -18,13 +18,13 @@ internal static class ActionEngine {
       events.Add(evt);
 
       // make a copy to tolerate removing from the list
-      var triggersEnumerator = Match.Triggers.ToList().GetEnumerator();
-      while (!Match.Completed && triggersEnumerator.MoveNext()) {
+      var triggersEnumerator = MatchEngine.Triggers.ToList().GetEnumerator();
+      while (!MatchEngine.Completed && triggersEnumerator.MoveNext()) {
         var trigger = triggersEnumerator.Current;
         var triggerResult = trigger.OnEvent(evt, match);
 
         if (triggerResult.Remove) {
-          Match.Triggers.Remove(trigger);
+          MatchEngine.Triggers.Remove(trigger);
         }
 
         if (triggerResult.Actions.Any()) {
@@ -40,7 +40,7 @@ internal static class ActionEngine {
     }
   }
 
-  public static IEnumerable<IEvent> Resolve(Match match, IEnumerable<IAction> actions) {
+  public static IEnumerable<IEvent> Resolve(MatchEngine match, IEnumerable<IAction> actions) {
     var context = new ResolutionContext(match, actions);
 
     while (context.Count > 0 && !match.Completed) {

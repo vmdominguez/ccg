@@ -3,7 +3,7 @@ using vmd.ccg.Core.Match.Events;
 namespace vmd.ccg.Core.Match.Actions;
 
 internal interface IResolutionContext {
-  public Match Match { get; }
+  public MatchEngine MatchEngine { get; }
   public void EnqueueAction(IAction action);
   public void PublishEvent(IEvent evt);
 }
