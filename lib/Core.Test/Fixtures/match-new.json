@@ -8,11 +8,10 @@
   ],
   "Teams": [
     {
-      "Name": "Team 1",
+      "TeamId": 1,
       "Players": [
         {
           "PlayerId": 0,
-          "Name": "Player 1",
           "InitialCards": [
             "b50701a1-f915-4b46-8b35-70621dd861ff",
             "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
@@ -23,11 +22,10 @@
       ]
     },
     {
-      "Name": "Team 2",
+      "TeamId": 2,
       "Players": [
         {
           "PlayerId": 1,
-          "Name": "Player 2",
           "InitialCards": [
             "b50701a1-f915-4b46-8b35-70621dd861ff",
             "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",

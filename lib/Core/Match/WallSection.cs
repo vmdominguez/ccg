@@ -2,7 +2,7 @@ using vmd.ccg.Core.Cards;
 
 namespace vmd.ccg.Core.Match;
 
-public record WorkPlacement(Team Team, Player Player, WorkCardDefinition Work, WallVector Position);
+public record WorkPlacement(int TeamId, int PlayerId, WorkCardDefinition Work, WallVector Position);
 
 public class WallSection(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
@@ -25,7 +25,7 @@ public class WallSection(WallVector size) {
         var placementLocalPosition = new WallVector(x, y);
         var wallPosition = position + placementLocalPosition;
         var existingPlacement = _placements[wallPosition.X, wallPosition.Y];
-        if (existingPlacement is not null && existingPlacement.Team != team) {
+        if (existingPlacement is not null && existingPlacement.TeamId != team.Id) {
           var existingPlacementLocalPosition = wallPosition - existingPlacement.Position;
           coveredValues += existingPlacement.Work[existingPlacementLocalPosition];
         }

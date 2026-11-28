@@ -119,7 +119,7 @@ public partial class Match {
     else {
       // create the card off-screen
       var cardState = ToCardState(@event.Card);
-      card = Card.From(cardState, GetTeamColor(_lastObservedMatchState?.PlayerTeams[@event.Player]));
+      card = Card.From(cardState, _lastObservedMatchState is null ? null : Context?.EntityMap.Teams[_lastObservedMatchState.PlayerTeams[@event.Player].Id].Color);
       var viewportRect = GetViewportRect();
       card.Position = new Vector2(viewportRect.Size.X / 2 - card.Size.X / 2, -card.Size.Y);
       AddChild(card);

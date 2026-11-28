@@ -18,7 +18,7 @@ public partial class Match {
           Context!.ResourceRepository.GetWorkArt(corePlacement.Work),
           corePlacement.Work,
           corePlacement.Position,
-          GetTeamColor(corePlacement.Team)
+          Context?.EntityMap.Teams[corePlacement.TeamId].Color
         );
 
   private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {

@@ -5,5 +5,5 @@ public sealed record PlayerTurnEndedEvent(Player Player) : IEvent {
 }
 
 public sealed record TeamTurnEndedEvent(Team Team) : IEvent {
-  public string Description => $"{Team.Name} ended their turn.";
+  public string Description => $"{nameof(Team)} {Team.Id} ended their turn.";
 }

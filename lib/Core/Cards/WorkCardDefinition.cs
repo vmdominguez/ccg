@@ -72,7 +72,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
     var team = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
       ?? throw new InvalidOperationException($"Match doesn't have a team with {nameof(Player)} {player.Id} (id {player.Id})");
 
-    var placement = new WorkPlacement(team, player, this, playWorkCardArgs.Position);
+    var placement = new WorkPlacement(team.Id, player.Id, this, playWorkCardArgs.Position);
     context.MatchEngine.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);
     context.MatchEngine.Triggers.Add(new WorkPlacementTrigger(playWorkCardArgs.WallSectionIndex, placement));
 

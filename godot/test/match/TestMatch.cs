@@ -38,8 +38,8 @@ public class TestMatch {
     MatchEngine matchEngine = new(
       wallSizes,
       [
-        new Team("Charolastras", new Player(0, cardDefinitions, player1BaseAP)),
-        new Team("GG's", new Player(1, player2Cards, player2BaseAP)),
+        new Team(0, new Player(0, cardDefinitions, player1BaseAP)),
+        new Team(1, new Player(1, player2Cards, player2BaseAP)),
       ],
       triggers
     );
@@ -47,7 +47,8 @@ public class TestMatch {
     return (
       matchEngine,
       new EntityMap(
-        matchEngine.Players.ToDictionary(pair => pair.Key, pair => new MatchPlayer($"player {pair.Key + 1}"))
+        matchEngine.Players.ToDictionary(pair => pair.Key, pair => new MatchPlayer($"player {pair.Key + 1}")),
+        matchEngine.Teams.ToDictionary(t => t.Id, t => new MatchTeam(t.Id == 0 ? "Charolastras" : "GG's", TestColors.Next(t.Id)))
       )
     );
   }
@@ -77,10 +78,6 @@ public class TestMatch {
   private void Setup(MatchEngine matchEngine, EntityMap entityMap, IResourceRepository repo, bool connectCommandSubmitted = true) {
     _context = new MatchContext(
       matchEngine.Teams[0].Players.First().Key,
-      matchEngine.Teams.Index().ToDictionary(
-        pair => pair.Item,
-        pair => TestColors.Next(pair.Index)
-      ),
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
       repo,
       entityMap

@@ -1,7 +1,6 @@
 namespace vmd.ccg.Godot.Match;
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using global::Godot;
 using vmd.ccg.Core;
@@ -14,7 +13,6 @@ using vmd.ccg.Godot.Test.Match;
 
 public record MatchContext(
   int PerspectivePlayerId,
-  IReadOnlyDictionary<Team, Color> TeamColors,
   PackedScene WallScene,
   IResourceRepository ResourceRepository,
   EntityMap EntityMap
@@ -37,7 +35,7 @@ public partial class Match : Node2D {
     null
     :
     _lastObservedMatchState.Players.Values.SingleOrDefault(p => p.Id == Context.PerspectivePlayerId);
-  public Color? GetTeamColor(Team? team) => Context is not null && team is not null && Context.TeamColors.TryGetValue(team, out var color) ? color : null;
+
   public Node2D WallContainer => GetNode<Node2D>("WallContainer");
   public Hand Hand => GetNode<Hand>("UILayer/UI/MarginContainer/Hand");
   public Wall Wall => GetNode("WallContainer").GetChild<Wall>(0);
@@ -60,10 +58,6 @@ public partial class Match : Node2D {
         var matchEngine = testMatch.MatchEngine;
         Context = new(
           matchEngine.Teams[0].Players.First().Key,
-          matchEngine.Teams.ToDictionary(
-            team => team,
-            team => new Color(Test.TestColors.Next(matchEngine.Teams.Index().First(t => t.Item == team).Index), 1f)
-          ),
           GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
           TestMatch.TestResourceRepository.Shared,
           testMatch.EntityMap
@@ -138,9 +132,7 @@ public partial class Match : Node2D {
     UpdateAPBadge();
 
     var team = _lastObservedMatchState.Teams.First(t => t.Players.Keys.Contains(Context.PerspectivePlayerId));
-    if (GetTeamColor(team) is { } teamColor) {
-      Hand.TeamColor = teamColor;
-    }
+    Hand.TeamColor = Context.EntityMap.Teams[team.Id].Color;
     if (PerspectivePlayer is null) {
       GD.PushError($"No player with id {Context.PerspectivePlayerId} found in last observed match state");
     }

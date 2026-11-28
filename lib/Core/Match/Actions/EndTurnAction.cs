@@ -7,7 +7,7 @@ internal sealed record EndPlayerTurnAction(Player Player) : IAction {
     var playerTeam = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(Player.Id))
       ?? throw new InvalidOperationException($"{nameof(Player)} {Player.Id} was not found on any team");
     if (playerTeam != context.MatchEngine.CurrentTeam) {
-      throw new InvalidOperationException($"{nameof(Player)} {Player.Id}'s team ({playerTeam.Name}) is not the current team");
+      throw new InvalidOperationException($"{nameof(Player)} {Player.Id}'s {nameof(Team)} ({playerTeam.Id}) is not the current team");
     }
     if (!Player.Active) {
       throw new InvalidOperationException($"{nameof(Player)} {Player.Id} is not active");
@@ -25,7 +25,7 @@ internal sealed record EndPlayerTurnAction(Player Player) : IAction {
 internal sealed record EndTeamTurnAction(Team Team) : IAction {
   public void Resolve(IResolutionContext context) {
     if (context.MatchEngine.CurrentTeam != Team) {
-      throw new InvalidOperationException($"Team {Team.Name} is not the current team");
+      throw new InvalidOperationException($"{nameof(Team)} {Team.Id} is not the current team");
     }
 
     context.MatchEngine.CurrentTeamIndex = (context.MatchEngine.CurrentTeamIndex + 1) % context.MatchEngine.Teams.Count;

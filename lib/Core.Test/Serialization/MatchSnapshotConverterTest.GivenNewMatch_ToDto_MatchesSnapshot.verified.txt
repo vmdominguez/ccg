@@ -8,7 +8,7 @@
   ],
   Teams: [
     {
-      Name: Team 1,
+      TeamId: 1,
       Players: [
         {
           PlayerId: 0,
@@ -22,7 +22,7 @@
       ]
     },
     {
-      Name: Team 2,
+      TeamId: 2,
       Players: [
         {
           PlayerId: 1,

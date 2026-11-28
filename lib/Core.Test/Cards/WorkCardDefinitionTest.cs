@@ -21,7 +21,7 @@ public class WorkCardDefinitionTest {
     workCard1.Play(context, player, playWorkCard1Args);
 
     context.EnqueuedActions.Should().BeEmpty();
-    var expectedPlacement1 = new WorkPlacement(team, player, workCard1, new WallVector(0, 0));
+    var expectedPlacement1 = new WorkPlacement(team.Id, player.Id, workCard1, new WallVector(0, 0));
     match.Wall[0].Works.Should().Equal([expectedPlacement1]);
     match.Wall[0].GetVisiblePositions(expectedPlacement1).Should().Equal([
       new WallVector(0, 0),
@@ -43,7 +43,7 @@ public class WorkCardDefinitionTest {
     workCard2.Play(context, otherPlayer, playWorkCard2Args);
 
     context.EnqueuedActions.Should().BeEmpty();
-    var expectedPlacement2 = new WorkPlacement(match.Teams[1], otherPlayer, workCard2, new WallVector(1, 0));
+    var expectedPlacement2 = new WorkPlacement(match.Teams[1].Id, otherPlayer.Id, workCard2, new WallVector(1, 0));
     match.Wall[0].Works.Should().Equal([expectedPlacement1, expectedPlacement2]);
     match.Wall[0].GetVisiblePositions(expectedPlacement1).Should().Equal([
       new WallVector(0, 0),
@@ -67,7 +67,7 @@ public class WorkCardDefinitionTest {
     workCard3.Play(context, player, playWorkCard3Args);
 
     context.EnqueuedActions.Should().BeEmpty();
-    var expectedPlacement3 = new WorkPlacement(team, player, workCard3, new WallVector(0, 0));
+    var expectedPlacement3 = new WorkPlacement(team.Id, player.Id, workCard3, new WallVector(0, 0));
     match.Wall[0].Works.Should().Equal([expectedPlacement1, expectedPlacement2, expectedPlacement3]);
     match.Wall[0].GetVisiblePositions(expectedPlacement1).Should().Equal([]);
     match.Wall[0].GetVisiblePositions(expectedPlacement2).Should().Equal([]);

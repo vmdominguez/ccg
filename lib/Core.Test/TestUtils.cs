@@ -38,11 +38,11 @@ public static class TestUtils {
       new WallVector(5, 5),
       [
         new Team(
-          "Team 1",
+          1,
           new Player(0, GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
         ),
         new Team(
-          "Team 2",
+          2,
           new Player(1, GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
         ),
       ],
@@ -61,11 +61,11 @@ public static class TestUtils {
       [new WallVector(5, 5), new WallVector(2, 2)],
       [
         new Team(
-          "Team 1",
+          1,
           new Player(99, GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
         ),
         new Team(
-          "Team 2",
+          2,
           new Player(34, GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
         ),
       ],

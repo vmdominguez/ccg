@@ -9,7 +9,7 @@ public record PlayerSnapshot(
 );
 
 public record TeamSnapshot(
-  string Name,
+  int TeamId,
   IEnumerable<PlayerSnapshot> Players
 );
 

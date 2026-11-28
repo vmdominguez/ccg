@@ -40,7 +40,7 @@ public class MatchEngineTest {
     var player3 = new Player(3, TestUtils.GenerateTestCards());
     var matchEngine = new MatchEngine(
       new WallVector(5, 5),
-      [new Team("Team 1", player1, player2), new Team("Team 2", player3)]
+      [new Team(1, player1, player2), new Team(2, player3)]
     );
     matchEngine.ExecuteCommand(new StartMatchCommand());
 

@@ -24,14 +24,14 @@ public static class MatchConverter {
   ) : IVerification;
   sealed record TeamVerification(
     string Id,
-    string Name,
+    int TeamId,
     IReadOnlyList<PlayerVerification> Players,
     int Score
   ) : IVerification;
   sealed record WorkPlacementVerification(
     string Id,
-    string Team,
-    string Player,
+    int TeamId,
+    int PlayerId,
     string Work,
     WallVector Position
   ) : IVerification;
@@ -108,12 +108,12 @@ public static class MatchConverter {
           [.. p.Hand.Select(cardInstances.Convert)]
         ));
     VerificationCollection<Team, TeamVerification> teams
-      = new((i, t) => new TeamVerification($"Team_{i}", t.Name, [.. t.Players.Values.Select(players.Convert)], t.Score));
+      = new((i, t) => new TeamVerification($"Team_{i}", t.Id, [.. t.Players.Values.Select(players.Convert)], t.Score));
     VerificationCollection<WorkPlacement, WorkPlacementVerification> workPlacements
       = new((i, p) => new WorkPlacementVerification(
           $"WorkPlacement_{i}",
-          teams.GetId(p.Team),
-          players.GetId(p.Player),
+          p.TeamId,
+          p.PlayerId,
           cardDefinitions.GetId(p.Work),
           p.Position
         ));

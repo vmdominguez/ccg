@@ -80,9 +80,10 @@ public partial class Match {
     if (Context is null || _lastObservedMatchState is null) {
       return;
     }
+    var context = Context;
 
     foreach (var team in _lastObservedMatchState.Teams) {
-      var teamScore = TeamScore.From(team.GetDisplayName(Context?.EntityMap), GetTeamColor(team) ?? Colors.Black, team.Score, _lastObservedMatchState.CurrentTeam == team);
+      var teamScore = TeamScore.From(team.GetDisplayName(Context?.EntityMap), context.EntityMap.Teams[team.Id].Color, team.Score, _lastObservedMatchState.CurrentTeam == team);
       TeamScores.AddChild(teamScore);
     }
   }

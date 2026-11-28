@@ -144,7 +144,7 @@
   Teams: [
     {
       Id: Team_1,
-      Name: Team 1,
+      TeamId: 1,
       Players: [
         {
           Id: Player_1,
@@ -173,7 +173,7 @@
     },
     {
       Id: Team_2,
-      Name: Team 2,
+      TeamId: 2,
       Players: [
         {
           Id: Player_2,
@@ -215,8 +215,8 @@
       Works: [
         {
           Id: WorkPlacement_1,
-          Team: Team_1,
-          Player: Player_1,
+          TeamId: 1,
+          PlayerId: 99,
           Work: Card_10,
           Position: {
             X: 1,

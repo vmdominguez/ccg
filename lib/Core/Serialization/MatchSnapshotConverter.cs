@@ -29,7 +29,7 @@ public static class MatchSnapshotConverter {
   );
 
   public static TeamSnapshot ToSnapshot(Team team) => new(
-      team.Name,
+      team.Id,
       team.Players.Values.Select(ToSnapshot)
     );
 
@@ -65,7 +65,7 @@ public static class MatchSnapshotConverter {
   }
 
   public static async Task<Team> FromSnapshot(TeamSnapshot teamSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
-    teamSnapshot.Name,
+    teamSnapshot.TeamId,
     await Task.WhenAll(teamSnapshot.Players.Select(p => FromSnapshot(p, repo, ct)))
   );
 
