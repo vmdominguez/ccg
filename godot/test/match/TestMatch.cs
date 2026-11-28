@@ -19,7 +19,7 @@ namespace vmd.ccg.Godot.Test.Match;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestMatch {
-  public static MatchEngine CreateMatch(
+  public static (MatchEngine MatchEngine, EntityMap EntityMap) CreateMatch(
     IEnumerable<WallVector> wallSizes,
     IEnumerable<CardDefinition>? player2Cards = null,
     int player1BaseAP = 3,
@@ -35,13 +35,20 @@ public class TestMatch {
       .Reverse();
     player2Cards ??= cardDefinitions;
 
-    return new(
+    MatchEngine matchEngine = new(
       wallSizes,
       [
-        new Team("Charolastras", new Player(0, "player 1", cardDefinitions, player1BaseAP)),
-        new Team("GG's", new Player(1, "player 2", player2Cards, player2BaseAP)),
+        new Team("Charolastras", new Player(0, cardDefinitions, player1BaseAP)),
+        new Team("GG's", new Player(1, player2Cards, player2BaseAP)),
       ],
       triggers
+    );
+
+    return (
+      matchEngine,
+      new EntityMap(
+        matchEngine.Players.ToDictionary(pair => pair.Key, pair => new MatchPlayer($"player {pair.Key + 1}"))
+      )
     );
   }
 
@@ -67,7 +74,7 @@ public class TestMatch {
   private Godot.Match.Match _match = null!;
   private Viewport _viewport = null!;
 
-  private void Setup(MatchEngine matchEngine, IResourceRepository repo, bool connectCommandSubmitted = true) {
+  private void Setup(MatchEngine matchEngine, EntityMap entityMap, IResourceRepository repo, bool connectCommandSubmitted = true) {
     _context = new MatchContext(
       matchEngine.Teams[0].Players.First().Key,
       matchEngine.Teams.Index().ToDictionary(
@@ -75,7 +82,8 @@ public class TestMatch {
         pair => TestColors.Next(pair.Index)
       ),
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
-      repo
+      repo,
+      entityMap
     );
 
     var scene = GD.Load<PackedScene>("res://match/match.tscn");
@@ -94,8 +102,9 @@ public class TestMatch {
 
   [TestCase]
   public async Task ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot() {
-    var matchEngine = CreateMatch(WallSizes);
-    Setup(matchEngine, TestResourceRepository.Shared);
+    var testMatch = CreateMatch(WallSizes);
+    var matchEngine = testMatch.MatchEngine;
+    Setup(matchEngine, testMatch.EntityMap, TestResourceRepository.Shared);
 
     // match should start
     matchEngine.ExecuteCommand(new StartMatchCommand());
@@ -143,11 +152,12 @@ public class TestMatch {
     p2WorkCard.BaseCost = 0;
     var repo = new TestResourceRepository();
     repo.AddCard(p2WorkCard);
-    var matchEngine = CreateMatch(
+    var testMatch = CreateMatch(
       WallSizes,
       player1BaseAP: 5,
       player2Cards: [.. Enumerable.Range(0, 9).Select(_ => TestCardCollection.Shared.Select(t => t.CardDefinition).OfType<PropsCardDefinition>().First()), p2WorkCard.CardDefinition]
     );
+    var matchEngine = testMatch.MatchEngine;
     var player1 = matchEngine.Teams[0].Players.Values.First();
     var player2 = matchEngine.Teams[1].Players.Values.First();
 
@@ -163,7 +173,7 @@ public class TestMatch {
       }
     }
 
-    Setup(matchEngine, repo);
+    Setup(matchEngine, testMatch.EntityMap, repo);
 
     return matchEngine;
   }
@@ -254,8 +264,9 @@ public class TestMatch {
 
   [TestCase]
   public async Task CommandsSubmittedByNonPerspectivePlayer_UpdateMatchState() {
-    var matchEngine = CreateMatch(WallSizes);
-    Setup(matchEngine, TestResourceRepository.Shared);
+    var testMatch = CreateMatch(WallSizes);
+    var matchEngine = testMatch.MatchEngine;
+    Setup(matchEngine, testMatch.EntityMap, TestResourceRepository.Shared);
     matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // end the first player's turn
@@ -279,8 +290,9 @@ public class TestMatch {
 
   [TestCase]
   public async Task RejectedCommands_AreHandled() {
-    var matchEngine = CreateMatch(WallSizes);
-    Setup(matchEngine, TestResourceRepository.Shared, false);
+    var testMatch = CreateMatch(WallSizes);
+    var matchEngine = testMatch.MatchEngine;
+    Setup(matchEngine, testMatch.EntityMap, TestResourceRepository.Shared, false);
     List<CommandSubmission> submissions = [];
     _match.CommandSubmitted += (sender, submission) => {
       submissions.Add(submission);
@@ -318,8 +330,9 @@ public class TestMatch {
 
   [TestCase]
   public async Task HandlesMatchCompletion() {
-    var matchEngine = CreateMatch(WallSizes, triggers: [new MatchPointWinCondition(1)]);
-    Setup(matchEngine, TestResourceRepository.Shared);
+    var testMatch = CreateMatch(WallSizes, triggers: [new MatchPointWinCondition(1)]);
+    var matchEngine = testMatch.MatchEngine;
+    Setup(matchEngine, testMatch.EntityMap, TestResourceRepository.Shared);
     matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     var signalMonitor = AssertSignal(_match).StartMonitoring();

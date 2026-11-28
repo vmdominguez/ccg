@@ -38,7 +38,7 @@ public partial class Match {
     string message;
     if (@event.WinningTeam is { } winningTeam) {
       CenterMessage.Call("enqueue_message", "Match Complete", barrier);
-      var teamDisplayName = winningTeam.GetDisplayName();
+      var teamDisplayName = winningTeam.GetDisplayName(Context?.EntityMap);
       message = $"{teamDisplayName} Win{(teamDisplayName.ToLower().EndsWith('s') ? "" : "s")}";
     }
     else {
@@ -82,7 +82,7 @@ public partial class Match {
     }
 
     foreach (var team in _lastObservedMatchState.Teams) {
-      var teamScore = TeamScore.From(team.GetDisplayName(), GetTeamColor(team) ?? Colors.Black, team.Score, _lastObservedMatchState.CurrentTeam == team);
+      var teamScore = TeamScore.From(team.GetDisplayName(Context?.EntityMap), GetTeamColor(team) ?? Colors.Black, team.Score, _lastObservedMatchState.CurrentTeam == team);
       TeamScores.AddChild(teamScore);
     }
   }
@@ -110,7 +110,7 @@ public partial class Match {
     }
     GetTeamScore(@event.Team)?.Active = true;
 
-    var teamDisplayName = @event.Team.GetDisplayName();
+    var teamDisplayName = @event.Team.GetDisplayName(Context?.EntityMap);
     var possessive = $"{teamDisplayName}'{(teamDisplayName.ToLowerInvariant().EndsWith('s') ? "" : "s")}";
     CenterMessage.Call("enqueue_message", $"{possessive} Turn", barrier);
   }

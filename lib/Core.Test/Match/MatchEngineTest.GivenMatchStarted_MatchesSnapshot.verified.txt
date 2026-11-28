@@ -149,7 +149,6 @@
         {
           Id: Player_1,
           PlayerId: 99,
-          Name: player 1,
           Active: true,
           AP: 0,
           Deck: [
@@ -179,7 +178,6 @@
         {
           Id: Player_2,
           PlayerId: 34,
-          Name: player 2,
           Active: false,
           AP: 5,
           Deck: [
@@ -266,7 +264,7 @@
           Args: {
             AP: 3,
             Delta: 3,
-            Description: player 1 AP set to 3 (+3),
+            Description: Player 99 AP set to 3 (+3),
             Player: Player_1
           }
         },
@@ -278,7 +276,7 @@
               CardInstance_2,
               CardInstance_6
             ],
-            Description: player 1 drew 3 cards,
+            Description: Player 99 drew 3 cards,
             Player: Player_1
           }
         },
@@ -287,7 +285,7 @@
           Args: {
             AP: 5,
             Delta: 5,
-            Description: player 2 AP set to 5 (+5),
+            Description: Player 34 AP set to 5 (+5),
             Player: Player_2
           }
         },
@@ -299,7 +297,7 @@
               CardInstance_4,
               CardInstance_5
             ],
-            Description: player 2 drew 3 cards,
+            Description: Player 34 drew 3 cards,
             Player: Player_2
           }
         },
@@ -321,14 +319,14 @@
             Card: CardInstance_6,
             CardIndex: 2,
             Cost: 3,
-            Description: player 1 played Card 3 (3 AP),
+            Description: Player 99 played Card 3 (3 AP),
             Player: Player_1
           }
         },
         {
           Type: WorkPlacedEvent,
           Args: {
-            Description: player 1 placed Card 3 at (1,1) in wall section 0,
+            Description: Player 99 placed Card 3 at (1,1) in wall section 0,
             Placement: WorkPlacement_1,
             Player: Player_1,
             WallSectionIndex: 0
@@ -339,7 +337,7 @@
           Args: {
             AP: 0,
             Delta: -3,
-            Description: player 1 AP set to 0 (-3),
+            Description: Player 99 AP set to 0 (-3),
             Player: Player_1
           }
         }

@@ -35,7 +35,6 @@ public static class MatchSnapshotConverter {
 
   public static PlayerSnapshot ToSnapshot(Player player) => new(
       player.Id,
-      player.Name,
       player.InitialCardIds,
       player.BaseAP
     );
@@ -72,7 +71,6 @@ public static class MatchSnapshotConverter {
 
   public static async Task<Player> FromSnapshot(PlayerSnapshot playerSnapshot, IReadOnlyCardRepository repo, CancellationToken ct = default) => new(
       playerSnapshot.PlayerId,
-      playerSnapshot.Name,
       await Task.WhenAll(playerSnapshot.InitialCards.Select(async id => {
         try {
           return await repo.Get(id, ct);

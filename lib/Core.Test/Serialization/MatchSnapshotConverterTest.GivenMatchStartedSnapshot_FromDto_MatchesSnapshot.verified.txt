@@ -149,7 +149,6 @@
         {
           Id: Player_1,
           PlayerId: 1,
-          Name: Player 1,
           Active: true,
           AP: 0,
           Deck: [
@@ -179,7 +178,6 @@
         {
           Id: Player_2,
           PlayerId: 2,
-          Name: Player 2,
           Active: false,
           AP: 3,
           Deck: [

@@ -28,8 +28,8 @@ public class MatchSnapshotConverterTest {
       1,
       [new WallVector(2, 2), new WallVector(3, 3)],
       [
-        new TeamSnapshot("Team 1", [new PlayerSnapshot(1, "Player 1", cardIds[..(cardIds.Count / 2)], 3)]),
-        new TeamSnapshot("Team 2", [new PlayerSnapshot(2, "Player 2", cardIds[(cardIds.Count / 2)..], 3)]),
+        new TeamSnapshot("Team 1", [new PlayerSnapshot(1, cardIds[..(cardIds.Count / 2)], 3)]),
+        new TeamSnapshot("Team 2", [new PlayerSnapshot(2, cardIds[(cardIds.Count / 2)..], 3)]),
       ],
       [new TriggerSnapshot(MatchPointWinCondition.TriggerId, new MatchPointWinCondition(33).ToDictionary())],
       [

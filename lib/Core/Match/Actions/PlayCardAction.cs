@@ -9,7 +9,7 @@ internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs
       throw new InvalidOperationException($"No player with id {PlayerId} was found on the current team");
     }
     if (CardIndex >= player.Hand.Count) {
-      throw new InvalidOperationException($"{player.Name} does not have a card in their hand at index {CardIndex}");
+      throw new InvalidOperationException($"{nameof(Player)} {player.Id} does not have a card in their hand at index {CardIndex}");
     }
     var card = player.Hand[CardIndex];
     var playCost = card.Definition.PlayCost(context.MatchEngine, player, Args);
@@ -19,11 +19,11 @@ internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs
       if (playCost != 0) {
         playCostMsg = $", play cost {((playCost > 0) ? "+" : "")}{playCost}";
       }
-      throw new InvalidOperationException($"{player.Name} does not have enough AP to play {card.Definition.Name} (current cost {card.CurrentCost}){playCostMsg}");
+      throw new InvalidOperationException($"{nameof(Player)} {player.Id} does not have enough AP to play {card.Definition.Name} (current cost {card.CurrentCost}){playCostMsg}");
     }
 
     if (!player.Remove(card)) {
-      throw new Exception($"Could not remove {card.Definition.Name} from {player.Name}'s hand");
+      throw new Exception($"Could not remove {card.Definition.Name} from {nameof(Player)} {player.Id}'s hand");
     }
     context.EnqueueAction(new SetPlayerAPAction(player, player.AP - effectiveCost));
     context.PublishEvent(new CardPlayedEvent(player, card, CardIndex, effectiveCost));

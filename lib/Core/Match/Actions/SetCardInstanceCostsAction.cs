@@ -12,7 +12,7 @@ internal sealed record SetCardInstanceCostsAction(int PlayerId, IReadOnlyDiction
       pair => {
         var cardIndex = pair.Key;
         if (cardIndex < 0 || cardIndex >= player.Hand.Count) {
-          throw new InvalidOperationException($"Player {player.Name} does not have cards at all indices [{string.Join(",", Costs.Keys)}]");
+          throw new InvalidOperationException($"Player {nameof(Player)} {player.Id} does not have cards at all indices [{string.Join(",", Costs.Keys)}]");
         }
         return (pair.Value, pair.Value - player.Hand[cardIndex].CurrentCost);
       }

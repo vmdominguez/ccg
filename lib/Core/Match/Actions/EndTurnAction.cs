@@ -5,12 +5,12 @@ namespace vmd.ccg.Core.Match.Actions;
 internal sealed record EndPlayerTurnAction(Player Player) : IAction {
   public void Resolve(IResolutionContext context) {
     var playerTeam = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(Player.Id))
-      ?? throw new InvalidOperationException($"Player {Player.Name} was not found on any team");
+      ?? throw new InvalidOperationException($"{nameof(Player)} {Player.Id} was not found on any team");
     if (playerTeam != context.MatchEngine.CurrentTeam) {
-      throw new InvalidOperationException($"Player {Player.Name}'s team ({playerTeam.Name}) is not the current team");
+      throw new InvalidOperationException($"{nameof(Player)} {Player.Id}'s team ({playerTeam.Name}) is not the current team");
     }
     if (!Player.Active) {
-      throw new InvalidOperationException($"Player {Player.Name} is not active");
+      throw new InvalidOperationException($"{nameof(Player)} {Player.Id} is not active");
     }
 
     Player.Active = false;

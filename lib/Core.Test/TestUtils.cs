@@ -39,11 +39,11 @@ public static class TestUtils {
       [
         new Team(
           "Team 1",
-          new Player(0, "Player 1", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
+          new Player(0, GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[0]]), 4)
         ),
         new Team(
           "Team 2",
-          new Player(1, "Player 2", GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
+          new Player(1, GenerateTestCards([_fixtureTestCardIds[0], _fixtureTestCardIds[1], _fixtureTestCardIds[2]]))
         ),
       ],
       new MatchPointWinCondition(5)
@@ -62,11 +62,11 @@ public static class TestUtils {
       [
         new Team(
           "Team 1",
-          new Player(99, "player 1", GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
+          new Player(99, GenerateTestCards(_fixtureTestCardIds[..(_fixtureTestCardIds.Length / 2)]))
         ),
         new Team(
           "Team 2",
-          new Player(34, "player 2", GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
+          new Player(34, GenerateTestCards(_fixtureTestCardIds[(_fixtureTestCardIds.Length / 2)..]), 5)
         ),
       ],
       new MatchPointWinCondition(matchPoint)

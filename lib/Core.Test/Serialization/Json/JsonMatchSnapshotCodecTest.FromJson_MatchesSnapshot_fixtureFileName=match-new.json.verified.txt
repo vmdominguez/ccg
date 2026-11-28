@@ -12,7 +12,6 @@
       Players: [
         {
           PlayerId: 0,
-          Name: Player 1,
           InitialCards: [
             Guid_1,
             Guid_2,
@@ -27,7 +26,6 @@
       Players: [
         {
           PlayerId: 1,
-          Name: Player 2,
           InitialCards: [
             Guid_1,
             Guid_2,

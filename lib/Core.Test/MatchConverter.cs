@@ -17,7 +17,6 @@ public static class MatchConverter {
   sealed record PlayerVerification(
     string Id,
     int PlayerId,
-    string Name,
     bool Active,
     int AP,
     IReadOnlyList<string> Deck,
@@ -103,7 +102,6 @@ public static class MatchConverter {
       = new((i, p) => new PlayerVerification(
           $"Player_{i}",
           p.Id,
-          p.Name,
           p.Active,
           p.AP,
           [.. p.Deck.Select(cardDefinitions.GetId)],

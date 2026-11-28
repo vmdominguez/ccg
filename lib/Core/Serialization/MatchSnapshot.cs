@@ -4,7 +4,6 @@ namespace vmd.ccg.Core.Serialization;
 
 public record PlayerSnapshot(
   int PlayerId,
-  string Name,
   IEnumerable<Guid> InitialCards,
   int BaseAP
 );

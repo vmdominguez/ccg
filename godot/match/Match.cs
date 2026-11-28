@@ -16,7 +16,8 @@ public record MatchContext(
   int PerspectivePlayerId,
   IReadOnlyDictionary<Team, Color> TeamColors,
   PackedScene WallScene,
-  IResourceRepository ResourceRepository
+  IResourceRepository ResourceRepository,
+  EntityMap EntityMap
 );
 
 [Tool]
@@ -55,7 +56,8 @@ public partial class Match : Node2D {
   public override void _Ready() {
     if (Context == null) {
       if (Debug) {
-        var matchEngine = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
+        var testMatch = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
+        var matchEngine = testMatch.MatchEngine;
         Context = new(
           matchEngine.Teams[0].Players.First().Key,
           matchEngine.Teams.ToDictionary(
@@ -63,7 +65,8 @@ public partial class Match : Node2D {
             team => new Color(Test.TestColors.Next(matchEngine.Teams.Index().First(t => t.Item == team).Index), 1f)
           ),
           GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
-          TestMatch.TestResourceRepository.Shared
+          TestMatch.TestResourceRepository.Shared,
+          testMatch.EntityMap
         );
         matchEngine.CommandExecuted += OnCommandExecuted;
         // wire up AI commands when the perspective player is not active

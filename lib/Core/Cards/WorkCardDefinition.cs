@@ -56,7 +56,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
       throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
     }
     var team = match.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
-      ?? throw new InvalidOperationException($"Match doesn't have a team with {player.Name} (id {player.Id})");
+      ?? throw new InvalidOperationException($"Match doesn't have a team with {nameof(Player)} {player.Id} (id {player.Id})");
 
     return match.Wall[playWorkCardArgs.WallSectionIndex].CoveredValues(team, this, playWorkCardArgs.Position);
   }
@@ -70,7 +70,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
       throw new InvalidOperationException($"Match wall doesn't have a section with index {playWorkCardArgs.WallSectionIndex}");
     }
     var team = context.MatchEngine.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
-      ?? throw new InvalidOperationException($"Match doesn't have a team with {player.Name} (id {player.Id})");
+      ?? throw new InvalidOperationException($"Match doesn't have a team with {nameof(Player)} {player.Id} (id {player.Id})");
 
     var placement = new WorkPlacement(team, player, this, playWorkCardArgs.Position);
     context.MatchEngine.Wall[playWorkCardArgs.WallSectionIndex].Place(placement);

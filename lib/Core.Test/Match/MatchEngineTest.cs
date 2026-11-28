@@ -35,9 +35,9 @@ public class MatchEngineTest {
 
   [Fact]
   public void GivenNewMatch_WhenPlayerTurnEnds_ThenMatchStateUpdates() {
-    var player1 = new Player(1, "Player 1", TestUtils.GenerateTestCards(10));
-    var player2 = new Player(2, "Player 2", TestUtils.GenerateTestCards(10));
-    var player3 = new Player(3, "Player 3", TestUtils.GenerateTestCards());
+    var player1 = new Player(1, TestUtils.GenerateTestCards(10));
+    var player2 = new Player(2, TestUtils.GenerateTestCards(10));
+    var player3 = new Player(3, TestUtils.GenerateTestCards());
     var matchEngine = new MatchEngine(
       new WallVector(5, 5),
       [new Team("Team 1", player1, player2), new Team("Team 2", player3)]
