@@ -13,7 +13,7 @@ public partial class Match {
   private void OnCardHovered(Card card) {
     if (card.HandIndex >= 0 && PerspectivePlayer is not null
       && PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
-      if (Context?.ResourceRepository.GetWorkData(workCardDefinition) is { } workData) {
+      if (Context?.EntityMap.Works[workCardDefinition.Id].WorkData is { } workData) {
         TooltipLayer.ShowTooltip(card.GetGlobalRect(), [new WorkArtistsTooltipContent(workData)], TooltipOffset);
       }
     }
@@ -29,7 +29,7 @@ public partial class Match {
       GD.PushWarning($"Couldn't find {nameof(WorkPlacement)} on wall at position {wallPosition}");
       return;
     }
-    var workData = Context?.ResourceRepository.GetWorkData(placement.Work);
+    var workData = Context?.EntityMap.Works[placement.Work.Id].WorkData;
     if (workData is null) {
       TooltipLayer.HideTooltip();
       return;

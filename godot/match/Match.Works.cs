@@ -15,7 +15,7 @@ public partial class Match {
 
   private WallSection.Placement ToGodotPlacement(Core.Match.WorkPlacement corePlacement)
     => new(
-          Context!.ResourceRepository.GetWorkArt(corePlacement.Work),
+          Context!.EntityMap.Works[corePlacement.Work.Id].Art,
           corePlacement.Work,
           corePlacement.Position,
           Context?.EntityMap.Teams[corePlacement.TeamId].Color
@@ -29,7 +29,7 @@ public partial class Match {
       barrier.Done();
     }
     else {
-      GD.PushWarning($"Pending played card not found for work placement of {@event.Placement.Work.Name}");
+      GD.PushWarning($"Pending played card not found for placement of work {@event.Placement.Work.Id}");
     }
   }
 

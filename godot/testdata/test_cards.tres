@@ -7,14 +7,14 @@
 [ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_fd5gc"]
 [ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="4_3ydhl"]
 [ext_resource type="Texture2D" uid="uid://cw0hbwoj2sypl" path="res://testdata/sa-heart-hand.jpg" id="5_qo6y8"]
+[ext_resource type="Texture2D" uid="uid://c638f75rhwxsa" path="res://art/img/card-art-placeholder.png" id="7_l5ewm"]
 
 [sub_resource type="Resource" id="Resource_my4v6"]
 script = ExtResource("2_2hpv1")
-Id = "6b7e667b-6187-4c86-ade0-76b1ed4809cd"
+Name = "San Antonio no Bushi"
 BaseCost = 1
 Art = ExtResource("1_2hpv1")
 Args = Dictionary[String, Variant]({
-"name": "San Antonio no Bushi",
 "size": Vector2i(2, 2)
 })
 Resources = {
@@ -24,11 +24,10 @@ metadata/_custom_type_script = "uid://0jm6swac2vq"
 
 [sub_resource type="Resource" id="Resource_fd5gc"]
 script = ExtResource("2_2hpv1")
-Id = "f6718595-e7ca-42a9-a09e-14ce63cf5243"
+Name = "iFlowers"
 BaseCost = 2
 Art = ExtResource("3_fd5gc")
 Args = Dictionary[String, Variant]({
-"name": "iFlowers",
 "size": Vector2i(2, 2)
 })
 Resources = {}
@@ -36,10 +35,11 @@ metadata/_custom_type_script = "uid://0jm6swac2vq"
 
 [sub_resource type="Resource" id="Resource_ovph8"]
 script = ExtResource("2_2hpv1")
-Id = "3e075708-f769-406f-aec8-6a1e1ad9d840"
+Name = "Props"
 Kind = 1
 BaseCost = 1
 Art = ExtResource("4_3ydhl")
+Description = "Add 1 to your team's score."
 Args = Dictionary[String, Variant]({
 "score_delta": 1
 })
@@ -48,11 +48,10 @@ metadata/_custom_type_script = "uid://0jm6swac2vq"
 
 [sub_resource type="Resource" id="Resource_3ydhl"]
 script = ExtResource("2_2hpv1")
-Id = "bc2782f1-2271-4764-925a-0ed40c83e77b"
+Name = "This card has a really long name"
 BaseCost = 99
 Art = ExtResource("5_qo6y8")
 Args = Dictionary[String, Variant]({
-"name": "This card has a really long name",
 "size": Vector2i(2, 2)
 })
 Resources = {}
@@ -60,11 +59,11 @@ metadata/_custom_type_script = "uid://0jm6swac2vq"
 
 [sub_resource type="Resource" id="Resource_q8xoj"]
 script = ExtResource("2_2hpv1")
-Id = "2731a297-c65e-46ee-ac1a-1a811c80ec87"
+Name = "Prep"
 Kind = 2
 BaseCost = 1
+Description = "Reduce the cost of the next work card you play by 1."
 Args = Dictionary[String, Variant]({
-"name": "Prep",
 "reduction": "1"
 })
 Resources = {}

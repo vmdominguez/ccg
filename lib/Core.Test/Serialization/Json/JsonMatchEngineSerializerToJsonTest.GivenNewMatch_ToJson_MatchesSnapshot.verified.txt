@@ -13,9 +13,9 @@
         {
           PlayerId: 0,
           InitialCards: [
-            Guid_1,
-            Guid_2,
-            Guid_1
+            0,
+            1,
+            0
           ],
           BaseAP: 4
         }
@@ -27,9 +27,9 @@
         {
           PlayerId: 1,
           InitialCards: [
-            Guid_1,
-            Guid_2,
-            Guid_3
+            0,
+            1,
+            2
           ],
           BaseAP: 3
         }

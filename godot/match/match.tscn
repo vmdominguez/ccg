@@ -48,7 +48,7 @@ theme_override_constants/margin_bottom = 100
 layout_mode = 2
 size_flags_vertical = 8
 script = ExtResource("2_45syu")
-TeamColor = Color(0.9, 0.35999995, 0.35999995, 1)
+TeamColor = Color(0.9, 0.35999995, 0.35999995, 0.8)
 EnablePlay = true
 EnableMouseInput = true
 metadata/_custom_type_script = "uid://bccm3cfcnk5g0"
@@ -130,8 +130,10 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="CenterMessage" type="Label" parent="UILayer/UI/CenterContainer" unique_id=1798055706]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
+text = "player 1's Turn"
 horizontal_alignment = 1
 script = ExtResource("4_k8j4r")
 

@@ -11,12 +11,7 @@ using vmd.ccg.Core.Match.Triggers;
 using vmd.ccg.Godot.Match.Walls;
 using vmd.ccg.Godot.Test.Match;
 
-public record MatchContext(
-  int PerspectivePlayerId,
-  PackedScene WallScene,
-  IResourceRepository ResourceRepository,
-  EntityMap EntityMap
-);
+public record MatchContext(int PerspectivePlayerId, PackedScene WallScene, EntityMap EntityMap);
 
 [Tool]
 public partial class Match : Node2D {
@@ -59,7 +54,6 @@ public partial class Match : Node2D {
         Context = new(
           matchEngine.Teams[0].Players.First().Key,
           GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
-          TestMatch.TestResourceRepository.Shared,
           testMatch.EntityMap
         );
         matchEngine.CommandExecuted += OnCommandExecuted;

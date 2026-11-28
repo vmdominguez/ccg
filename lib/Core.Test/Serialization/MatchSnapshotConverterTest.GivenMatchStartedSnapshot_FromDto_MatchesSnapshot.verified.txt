@@ -8,10 +8,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_1,
-        Name: Card 2,
-        BaseCost: 2,
-        Description: null
+        Id: 1,
+        BaseCost: 2
       }
     },
     {
@@ -22,10 +20,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_2,
-        Name: Card 1,
-        BaseCost: 1,
-        Description: null
+        Id: 0,
+        BaseCost: 1
       }
     },
     {
@@ -36,10 +32,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_3,
-        Name: Card 5,
-        BaseCost: 5,
-        Description: null
+        Id: 4,
+        BaseCost: 5
       }
     },
     {
@@ -50,10 +44,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_4,
-        Name: Card 4,
-        BaseCost: 4,
-        Description: null
+        Id: 3,
+        BaseCost: 4
       }
     },
     {
@@ -64,10 +56,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_5,
-        Name: Card 7,
-        BaseCost: 7,
-        Description: null
+        Id: 6,
+        BaseCost: 7
       }
     },
     {
@@ -78,10 +68,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_6,
-        Name: Card 6,
-        BaseCost: 6,
-        Description: null
+        Id: 5,
+        BaseCost: 6
       }
     },
     {
@@ -92,10 +80,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_7,
-        Name: Card 10,
-        BaseCost: 10,
-        Description: null
+        Id: 9,
+        BaseCost: 10
       }
     },
     {
@@ -106,10 +92,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_8,
-        Name: Card 9,
-        BaseCost: 9,
-        Description: null
+        Id: 8,
+        BaseCost: 9
       }
     },
     {
@@ -120,10 +104,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_9,
-        Name: Card 8,
-        BaseCost: 8,
-        Description: null
+        Id: 7,
+        BaseCost: 8
       }
     },
     {
@@ -134,10 +116,8 @@
           Y: 2
         },
         TotalValue: 4,
-        Id: Guid_10,
-        Name: Card 3,
-        BaseCost: 3,
-        Description: null
+        Id: 2,
+        BaseCost: 3
       }
     }
   ],
@@ -319,14 +299,14 @@
             Card: CardInstance_6,
             CardIndex: 2,
             Cost: 3,
-            Description: Player 1 played Card 3 (3 AP),
+            Description: Player 1 played CardDefinition 2 (3 AP),
             Player: Player_1
           }
         },
         {
           Type: WorkPlacedEvent,
           Args: {
-            Description: Player 1 placed Card 3 at (0,0) in wall section 1,
+            Description: Player 1 placed work 2 at (0,0) in wall section 1,
             Placement: WorkPlacement_1,
             Player: Player_1,
             WallSectionIndex: 1

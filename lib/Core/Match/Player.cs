@@ -25,7 +25,7 @@ public class Player(int id, IEnumerable<CardDefinition> initialCards, int baseAP
   /// The player's current hand.
   /// </summary>
   public IReadOnlyList<CardInstance> Hand => _hand;
-  internal IReadOnlyList<Guid> InitialCardIds => [.. initialCards.Select(c => c.Id)];
+  internal IReadOnlyList<int> InitialCardIds => [.. initialCards.Select(c => c.Id)];
   /// <summary>
   /// The player's remaining unplayed cards.
   /// </summary>

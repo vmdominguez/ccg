@@ -14,7 +14,7 @@ public class WorkCardDefinitionTest {
     var otherPlayer = match.Teams[1].Players.Values.First();
     var context = new TestResolutionContext(match);
 
-    var workCard1 = new WorkCardDefinition(Guid.NewGuid(), "test work", 0, new WallVector(2, 2));
+    var workCard1 = new WorkCardDefinition(0, 0, new WallVector(2, 2));
     var playWorkCard1Args = new PlayWorkCardArgs(0, new WallVector(0, 0));
     workCard1.PlayCost(match, player, playWorkCard1Args).Should().Be(0);
     workCard1.PlayCost(match, otherPlayer, playWorkCard1Args).Should().Be(0);
@@ -36,7 +36,7 @@ public class WorkCardDefinitionTest {
     workPlacementTrigger.WorkPlacement.Should().BeEquivalentTo(expectedPlacement1);
 
     // now place a 1x1 work over one of the cells of the first work as otherPlayer
-    var workCard2 = new WorkCardDefinition(Guid.NewGuid(), "test work 2", 0, new WallVector(1, 1), new int[,] { { 11 } });
+    var workCard2 = new WorkCardDefinition(1, 0, new WallVector(1, 1), new int[,] { { 11 } });
     var playWorkCard2Args = new PlayWorkCardArgs(0, new WallVector(1, 0));
     workCard2.PlayCost(match, player, playWorkCard2Args).Should().Be(0);
     workCard2.PlayCost(match, otherPlayer, playWorkCard2Args).Should().Be(1);
@@ -60,7 +60,7 @@ public class WorkCardDefinitionTest {
     workPlacementTrigger.WorkPlacement.Should().BeEquivalentTo(expectedPlacement2);
 
     // now place a 2x2 work over everything
-    var workCard3 = new WorkCardDefinition(Guid.NewGuid(), "test work 3", 0, new WallVector(2, 2));
+    var workCard3 = new WorkCardDefinition(2, 0, new WallVector(2, 2));
     var playWorkCard3Args = new PlayWorkCardArgs(0, new WallVector(0, 0));
     workCard3.PlayCost(match, player, playWorkCard3Args).Should().Be(11);
     workCard3.PlayCost(match, otherPlayer, playWorkCard3Args).Should().Be(3);

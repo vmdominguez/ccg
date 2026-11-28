@@ -4,8 +4,8 @@ using vmd.ccg.Core.Match.Triggers;
 
 namespace vmd.ccg.Core.Cards;
 
-public record ReduceWorkCardCostCardDefinition(Guid Id, string Name, int BaseCost, int Reduction)
-  : CardDefinition(Id, Name, BaseCost, $"Reduce the cost of the next work card you play by {Reduction}.") {
+public record ReduceWorkCardCostCardDefinition(int Id, int BaseCost, int Reduction)
+  : CardDefinition(Id, BaseCost) {
   internal override void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null) {
     // reduce card costs of existing cards in the player's hand
     if (ReduceWorkCardCostTrigger.GetSetCardCostsAction(player.Id, Reduction, player.Hand, true) is { } action) {

@@ -2,6 +2,8 @@ using System;
 using Godot;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Godot.Cards;
+using vmd.ccg.Godot.Match;
+using vmd.ccg.Godot.Works;
 
 namespace vmd.ccg.Godot.Test;
 
@@ -14,25 +16,11 @@ public partial class TestCard : Resource {
     ReduceWorkCost,
   }
 
-  [Export]
-  public string Id {
-    get;
-    set {
-      if (Guid.TryParse(value, out var valid)) {
-        field = valid.ToString();
-      }
-      else {
-        GD.PushWarning($"Invalid GUID \"{value}\". Value ignored.");
-      }
-    }
-  } = Guid.Empty.ToString();
-  public Guid CardDefinitionId {
-    get => Guid.Parse(Id);
-    set => Id = value.ToString();
-  }
+  [Export] public string Name { get; set; } = "Test Card";
   [Export] public CardDefinitionKind Kind { get; set; }
   [Export] public int BaseCost { get; set; }
-  [Export] public Texture2D? Art { get; set; }
+  [Export] public Texture2D Art { get; set; } = GD.Load<Texture2D>("res://art/img/card-art-placeholder.png");
+  [Export] public string? Description { get; set; }
   [Export] public global::Godot.Collections.Dictionary<string, Variant>? Args { get; set; }
   [Export] public global::Godot.Collections.Dictionary<string, Resource>? Resources { get; set; }
 
@@ -42,12 +30,20 @@ public partial class TestCard : Resource {
   public T? GetResource<T>(string key) where T : Resource
     => Resources is not null && Resources.TryGetValue(key, out var resource) && resource is T tResource ? tResource : null;
 
-  public CardData CardData => CardData.From(CardDefinition, Art ?? GD.Load<Texture2D>("res://art/img/card-art-placeholder.png"));
+  public CardData CardData => field ??= Kind switch {
+    CardDefinitionKind.Work => new WorkCardData(Name, Art, BaseCost, GetArg<Vector2I>("size")),
+    _ => new CardData(Name, Art, BaseCost, Description),
+  };
 
-  public CardDefinition CardDefinition => field ??= Kind switch {
-    CardDefinitionKind.Work => new WorkCardDefinition(CardDefinitionId, GetArg<string>("name"), BaseCost, GetArg<Vector2I>("size").ToWallVector()),
-    CardDefinitionKind.Props => new PropsCardDefinition(CardDefinitionId, BaseCost, GetArg<int>("score_delta")),
-    CardDefinitionKind.ReduceWorkCost => new ReduceWorkCardCostCardDefinition(CardDefinitionId, GetArg<string>("name"), BaseCost, GetArg<int>("reduction")),
+  public MatchWork? MatchWork => field ??= Kind switch {
+    CardDefinitionKind.Work => new(Art, GetResource<WorkData>("work")),
+    _ => null,
+  };
+
+  public CardDefinition CardDefinition(int id) => Kind switch {
+    CardDefinitionKind.Work => new WorkCardDefinition(id, BaseCost, GetArg<Vector2I>("size").ToWallVector()),
+    CardDefinitionKind.Props => new PropsCardDefinition(id, BaseCost, GetArg<int>("score_delta")),
+    CardDefinitionKind.ReduceWorkCost => new ReduceWorkCardCostCardDefinition(id, BaseCost, GetArg<int>("reduction")),
     _ => throw new InvalidOperationException($"Cannot convert a {nameof(TestCard)} with {nameof(Kind)} {Kind} to {nameof(CardDefinition)}"),
   };
 }

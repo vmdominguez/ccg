@@ -22,7 +22,7 @@ public class MatchSnapshotConverterTest {
 
   [Fact]
   public async Task GivenMatchStartedSnapshot_FromDto_MatchesSnapshot() {
-    var cardIds = Enumerable.Range(0, 10).Select(_ => Guid.NewGuid()).ToList();
+    var cardIds = Enumerable.Range(0, 10).ToList();
 
     var snapshot = new MatchSnapshot(
       1,
@@ -40,7 +40,7 @@ public class MatchSnapshotConverterTest {
 
     var match = await MatchSnapshotConverter.FromSnapshot(
       snapshot,
-      new TestCardRepository(cardIds.Select(i => i.ToString())),
+      new TestCardRepository(cardIds),
       TestContext.Current.CancellationToken
     );
 

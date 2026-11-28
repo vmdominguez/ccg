@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 namespace vmd.ccg.Godot.Test;
@@ -9,18 +8,7 @@ namespace vmd.ccg.Godot.Test;
 [Tool]
 public partial class TestCardCollection : Resource, IReadOnlyList<TestCard> {
   [Export]
-  public TestCard[] Items {
-    get;
-    set {
-      var notNull = value.OfType<TestCard>();
-      if (notNull.DistinctBy(c => c.Id).Count() != notNull.Count()) {
-        GD.PushWarning($"${nameof(TestCard)}s in {nameof(TestCardCollection)}.{nameof(Items)} must have unique Ids.");
-        return;
-      }
-
-      field = value;
-    }
-  } = [];
+  public TestCard[] Items { get; set; } = [];
 
   public TestCard this[int index] => Items[index];
 

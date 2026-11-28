@@ -22,8 +22,7 @@ public partial class Match {
   }
 
   private Card.CardState ToCardState(CardInstance cardInstance) {
-    var cardArt = Context!.ResourceRepository.GetCardArt(cardInstance.Definition);
-    var cardData = CardData.From(cardInstance.Definition, cardArt);
+    var cardData = Context!.EntityMap.Cards[cardInstance.Definition.Id];
     return new(cardData, cardInstance.CurrentCost, PerspectivePlayer is not null && PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 

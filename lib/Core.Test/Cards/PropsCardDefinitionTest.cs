@@ -7,7 +7,7 @@ namespace vmd.ccg.Core.Test.Cards;
 public class PropsCardDefinitionTest {
   [Fact]
   public void Play_EnqueuesActions() {
-    var propsCard = new PropsCardDefinition(Guid.NewGuid(), 0, 1);
+    var propsCard = new PropsCardDefinition(0, 0, 1);
 
     var match = TestUtils.CreateNewMatchFixture();
     var team = match.Teams[0];

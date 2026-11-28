@@ -8,7 +8,7 @@ public class WallSectionTest {
   [Fact]
   public void GivenNewWallSection_CanPlace_ReturnsExpectedValues() {
     var wall = new WallSection(new WallVector(4, 4));
-    var work = new WorkCardDefinition(Guid.NewGuid(), "TestWork", 1, new WallVector(2, 2));
+    var work = new WorkCardDefinition(0, 1, new WallVector(2, 2));
 
     wall.CanPlace(work, new WallVector(0, 0)).Should().BeTrue();
     wall.CanPlace(work, new WallVector(1, 1)).Should().BeTrue();

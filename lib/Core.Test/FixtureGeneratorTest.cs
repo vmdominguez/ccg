@@ -23,8 +23,6 @@ public class FixtureGeneratorTest {
       Assert.NotEqual("stale-json", generatedJson);
       Assert.Contains("\n  \"Teams\": [", generatedJson);
       Assert.Contains("\n      \"Players\": [", generatedJson);
-      Assert.Contains(TestUtils.FixtureTestCardIds.ElementAt(0), generatedJson);
-      Assert.Contains(TestUtils.FixtureTestCardIds.ElementAt(TestUtils.FixtureTestCardIds.Count / 2), generatedJson);
     }
     finally {
       Environment.SetEnvironmentVariable("REGENERATE_FIXTURES", null);

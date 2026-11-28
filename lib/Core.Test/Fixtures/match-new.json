@@ -13,9 +13,9 @@
         {
           "PlayerId": 0,
           "InitialCards": [
-            "b50701a1-f915-4b46-8b35-70621dd861ff",
-            "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
-            "b50701a1-f915-4b46-8b35-70621dd861ff"
+            0,
+            1,
+            0
           ],
           "BaseAP": 4
         }
@@ -27,9 +27,9 @@
         {
           "PlayerId": 1,
           "InitialCards": [
-            "b50701a1-f915-4b46-8b35-70621dd861ff",
-            "e5f6711e-df0f-49cf-94b3-a9b21f1f5db7",
-            "10acff67-7963-4fe3-8d17-c3b2e7be6b65"
+            0,
+            1,
+            2
           ],
           "BaseAP": 3
         }
