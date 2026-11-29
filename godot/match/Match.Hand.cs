@@ -11,12 +11,12 @@ using vmd.ccg.Godot.Match.Walls;
 namespace vmd.ccg.Godot.Match;
 
 public partial class Match {
-  private void OnPlayerAPChanged(PlayerAPChangedEvent @event) {
-    if (@event.Player.Id == Context!.PerspectivePlayerId) {
+  private void OnPlayerAPChanged(EventContext<PlayerAPChangedEvent> context) {
+    if (context.Event.Player.Id == PerspectivePlayer?.Id) {
       UpdateAPBadge();
 
       foreach (var card in Hand.GetCards()) {
-        card.Glow = @event.AP >= card.CurrentCost;
+        card.Glow = context.Event.AP >= card.CurrentCost;
       }
     }
   }
@@ -26,14 +26,14 @@ public partial class Match {
     return new(cardData, cardInstance.CurrentCost, PerspectivePlayer is not null && PerspectivePlayer.AP >= cardInstance.CurrentCost);
   }
 
-  private async void OnCardsDrawn(CardsDrawnEvent @event, TaskBarrier barrier) {
-    if (@event.Player.Id != Context!.PerspectivePlayerId) {
+  private async void OnCardsDrawn(EventContext<CardsDrawnEvent> context) {
+    if (context.Event.Player.Id != PerspectivePlayer?.Id) {
       return;
     }
 
-    barrier.Add();
-    await Hand.AddCards(@event.Cards.Select(ToCardState));
-    barrier.Done();
+    context.Barrier.Add();
+    await Hand.AddCards(context.Event.Cards.Select(ToCardState));
+    context.Barrier.Done();
   }
 
   private void HandleCardTarget(Card card, Vector2 globalPosition, bool selected) {
@@ -107,18 +107,18 @@ public partial class Match {
     }
   }
 
-  private async void OnCardPlayed(CardPlayedEvent @event, TaskBarrier taskBarrier) {
-    taskBarrier.Add();
+  private async void OnCardPlayed(EventContext<CardPlayedEvent> context) {
+    context.Barrier.Add();
 
     Card card;
-    if (@event.Player.Id == PerspectivePlayer?.Id) {
+    if (context.Event.Player.Id == PerspectivePlayer?.Id) {
       // reparent to our pending played card zone so the card doesn't lose its positioning
-      card = Hand.RemoveCard(@event.CardIndex, this);
+      card = Hand.RemoveCard(context.Event.CardIndex, this);
     }
     else {
       // create the card off-screen
-      var cardState = ToCardState(@event.Card);
-      card = Card.From(cardState, _lastObservedMatchState is null ? null : Context?.EntityMap.Teams[_lastObservedMatchState.PlayerTeams[@event.Player].Id].Color);
+      var cardState = ToCardState(context.Event.Card);
+      card = Card.From(cardState, Context?.EntityMap.Teams[context.MatchState.PlayerTeams[context.Event.Player].Id].Color);
       var viewportRect = GetViewportRect();
       card.Position = new Vector2(viewportRect.Size.X / 2 - card.Size.X / 2, -card.Size.Y);
       AddChild(card);
@@ -136,7 +136,7 @@ public partial class Match {
 
     if (card is WorkCard) {
       // other events will handle the rest of the card's lifespan
-      _pendingPlayedCards[@event.Card.Definition] = card;
+      _pendingPlayedCards[context.Event.Card.Definition] = card;
     }
     else {
       // TODO: make this cooler
@@ -145,16 +145,16 @@ public partial class Match {
       tween.Finished += () => card.QueueFree();
     }
 
-    EmitSignal(SignalName.CardPlayed, @event.Player.Id, @event.CardIndex);
-    taskBarrier.Done();
+    EmitSignal(SignalName.CardPlayed, context.Event.Player.Id, context.Event.CardIndex);
+    context.Barrier.Done();
   }
 
-  private void OnCardInstanceCostsChanged(CardInstanceCostsChangedEvent @event) {
-    if (@event.Player != PerspectivePlayer) {
+  private void OnCardInstanceCostsChanged(EventContext<CardInstanceCostsChangedEvent> context) {
+    if (context.Event.Player.Id != PerspectivePlayer?.Id) {
       return;
     }
 
-    foreach (var (cardIndex, (cost, _)) in @event.CostChanges) {
+    foreach (var (cardIndex, (cost, _)) in context.Event.CostChanges) {
       Hand.GetCard(cardIndex).CurrentCost = cost;
     }
   }

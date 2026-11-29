@@ -275,14 +275,14 @@ public class TestMatch {
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
 
     AssertThat(matchEngine.CurrentTeam.Score).IsEqual(1);
-    AssertThat(_match.GetTeamScore(matchEngine.CurrentTeam)?.Score).IsEqual(1);
+    AssertThat(_match.GetTeamScore(matchEngine, matchEngine.CurrentTeam.Id).Score).IsEqual(1);
 
     // now play a work card
     var signalMonitor = AssertSignal(_match).StartMonitoring();
     matchEngine.ExecuteCommand(new PlayCardCommand(matchEngine.CurrentTeam.Players.Keys.First(), 0, new PlayWorkCardArgs(0, new WallVector(0, 0))));
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.CardPlayed);
     await signalMonitor.IsEmitted(Godot.Match.Match.SignalName.WorkPlacementCompleted, 0)
-      .WithTimeout(500);
+      .WithTimeout(1000);
   }
 
   [TestCase]

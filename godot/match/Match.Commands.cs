@@ -46,7 +46,7 @@ public partial class Match {
         foreach (var group in groups) {
           var groupBarrier = new TaskBarrier();
           foreach (var @event in group) {
-            HandleEvent(@event, groupBarrier);
+            HandleEvent(matchState, @event, groupBarrier);
           }
           await groupBarrier.WaitAsync();
         }

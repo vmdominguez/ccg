@@ -11,10 +11,8 @@ public partial class Match {
   private Label CenterMessage => UI.GetNode<Label>("CenterContainer/CenterMessage");
   private Control HUD => UI.GetNode<Control>("HUD");
   private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
-  public TeamScore? GetTeamScore(Team team) => _lastObservedMatchState is null ?
-    null
-    :
-    TeamScores.GetChild<TeamScore>(_lastObservedMatchState.Teams.Index().First(t => t.Item == team).Index);
+  public TeamScore GetTeamScore(IMatchState matchState, int teamId)
+    => TeamScores.GetChild<TeamScore>(matchState.Teams.Index().First(t => t.Item.Id == teamId).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
 
   public void EndTurn() {
@@ -25,26 +23,26 @@ public partial class Match {
     SubmitCommand(new EndTurnCommand(Context.PerspectivePlayerId));
   }
 
-  private void OnMatchStarted(TaskBarrier barrier) {
-    CenterMessage.Call("enqueue_message", "Match Start", barrier);
+  private void OnMatchStarted(EventContext<MatchStartedEvent> context) {
+    CenterMessage.Call("enqueue_message", "Match Start", context.Barrier);
 
     var winConditions = _lastObservedMatchState?.WinConditions ?? [];
     if (winConditions.Any()) {
-      CenterMessage.Call("enqueue_message", string.Join("\nor\n", winConditions.Select(t => t.Description)), barrier);
+      CenterMessage.Call("enqueue_message", string.Join("\nor\n", winConditions.Select(t => t.Description)), context.Barrier);
     }
   }
 
-  private void OnMatchCompleted(MatchCompletedEvent @event, TaskBarrier barrier) {
+  private void OnMatchCompleted(EventContext<MatchCompletedEvent> context) {
     string message;
-    if (@event.WinningTeam is { } winningTeam) {
-      CenterMessage.Call("enqueue_message", "Match Complete", barrier);
+    if (context.Event.WinningTeam is { } winningTeam) {
+      CenterMessage.Call("enqueue_message", "Match Complete", context.Barrier);
       var teamDisplayName = winningTeam.GetDisplayName(Context?.EntityMap);
       message = $"{teamDisplayName} Win{(teamDisplayName.ToLower().EndsWith('s') ? "" : "s")}";
     }
     else {
       message = "Match Complete";
     }
-    CenterMessage.Call("enqueue_message", message, barrier, false);
+    CenterMessage.Call("enqueue_message", message, context.Barrier, false);
 
     Hand.EnablePlay = false;
     ToggleHUD(false);
@@ -88,9 +86,9 @@ public partial class Match {
     }
   }
 
-  private void UpdateTeamScores(ScoresChangedEvent @event) {
-    foreach (var (team, (score, _)) in @event.ScoreChanges) {
-      GetTeamScore(team)?.Score = score;
+  private void UpdateTeamScores(EventContext<ScoresChangedEvent> context) {
+    foreach (var (team, (score, _)) in context.Event.ScoreChanges) {
+      GetTeamScore(context.MatchState, team.Id).Score = score;
     }
   }
 
@@ -102,24 +100,24 @@ public partial class Match {
     APBadge.Set("value", new Vector2I(PerspectivePlayer.AP, PerspectivePlayer.StartAP));
   }
 
-  private void OnTeamTurnStarted(TurnStartedEvent @event, TaskBarrier barrier) {
-    var perspectivePlayerTeamTurnStarted = @event.Team.Players.Values.Contains(PerspectivePlayer);
+  private void OnTeamTurnStarted(EventContext<TurnStartedEvent> context) {
+    var perspectivePlayerTeamTurnStarted = context.Event.Team.Players.Values.Contains(PerspectivePlayer);
 
     if (perspectivePlayerTeamTurnStarted) {
       Hand.EnablePlay = true;
       ToggleHUD(true);
     }
-    GetTeamScore(@event.Team)?.Active = true;
+    GetTeamScore(context.MatchState, context.Event.Team.Id).Active = true;
 
-    var teamDisplayName = @event.Team.GetDisplayName(Context?.EntityMap);
+    var teamDisplayName = context.Event.Team.GetDisplayName(Context?.EntityMap);
     var possessive = $"{teamDisplayName}'{(teamDisplayName.ToLowerInvariant().EndsWith('s') ? "" : "s")}";
-    CenterMessage.Call("enqueue_message", $"{possessive} Turn", barrier);
+    CenterMessage.Call("enqueue_message", $"{possessive} Turn", context.Barrier);
   }
 
-  private void OnTeamTurnEnded(TeamTurnEndedEvent @event) => GetTeamScore(@event.Team)?.Active = false;
+  private void OnTeamTurnEnded(EventContext<TeamTurnEndedEvent> context) => GetTeamScore(context.MatchState, context.Event.Team.Id).Active = false;
 
-  private void OnPlayerTurnEnded(PlayerTurnEndedEvent @event) {
-    if (@event.Player == PerspectivePlayer) {
+  private void OnPlayerTurnEnded(EventContext<PlayerTurnEndedEvent> context) {
+    if (context.Event.Player.Id == PerspectivePlayer?.Id) {
       Hand.EnablePlay = false;
       ToggleHUD(false);
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Core.Match.Triggers;
 
@@ -46,43 +47,47 @@ public partial class Match {
     return groups;
   }
 
-  private void HandleEvent(IEvent @event, TaskBarrier barrier) {
+  private record EventContext<TEvent>(IMatchState MatchState, TEvent Event, TaskBarrier Barrier) where TEvent : IEvent;
+
+  private void HandleEvent(IMatchState matchState, IEvent @event, TaskBarrier barrier) {
+    EventContext<TEvent> CreateContext<TEvent>(TEvent e) where TEvent : IEvent => new(matchState, e, barrier);
+
     switch (@event) {
-      case MatchStartedEvent:
-        OnMatchStarted(barrier);
+      case MatchStartedEvent e:
+        OnMatchStarted(CreateContext(e));
         break;
       case TurnStartedEvent e:
-        OnTeamTurnStarted(e, barrier);
+        OnTeamTurnStarted(CreateContext(e));
         break;
       case PlayerAPChangedEvent e:
-        OnPlayerAPChanged(e);
+        OnPlayerAPChanged(CreateContext(e));
         break;
       case CardsDrawnEvent e:
-        OnCardsDrawn(e, barrier);
+        OnCardsDrawn(CreateContext(e));
         break;
       case CardPlayedEvent e:
-        OnCardPlayed(e, barrier);
+        OnCardPlayed(CreateContext(e));
         break;
       case CardInstanceCostsChangedEvent e:
-        OnCardInstanceCostsChanged(e);
+        OnCardInstanceCostsChanged(CreateContext(e));
         break;
       case WorkPlacedEvent e:
-        OnWorkPlaced(e, barrier);
+        OnWorkPlaced(CreateContext(e));
         break;
       case WorkPlacementScoredEvent e:
-        OnWorkPlacementTriggerActivated(e);
+        OnWorkPlacementTriggerActivated(CreateContext(e));
         break;
       case ScoresChangedEvent e:
-        UpdateTeamScores(e);
+        UpdateTeamScores(CreateContext(e));
         break;
       case PlayerTurnEndedEvent e:
-        OnPlayerTurnEnded(e);
+        OnPlayerTurnEnded(CreateContext(e));
         break;
       case TeamTurnEndedEvent e:
-        OnTeamTurnEnded(e);
+        OnTeamTurnEnded(CreateContext(e));
         break;
       case MatchCompletedEvent e:
-        OnMatchCompleted(e, barrier);
+        OnMatchCompleted(CreateContext(e));
         break;
     }
   }

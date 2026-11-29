@@ -21,15 +21,15 @@ public partial class Match {
           Context?.EntityMap.Teams[corePlacement.TeamId].Color
         );
 
-  private async void OnWorkPlaced(WorkPlacedEvent @event, TaskBarrier barrier) {
-    if (_pendingPlayedCards.TryGetValue(@event.Placement.Work, out var card)) {
-      barrier.Add();
-      _pendingPlayedCards.Remove(@event.Placement.Work);
-      await Wall[@event.WallSectionIndex].AddPlacement(card, ToGodotPlacement(@event.Placement));
-      barrier.Done();
+  private async void OnWorkPlaced(EventContext<WorkPlacedEvent> context) {
+    if (_pendingPlayedCards.TryGetValue(context.Event.Placement.Work, out var card)) {
+      context.Barrier.Add();
+      _pendingPlayedCards.Remove(context.Event.Placement.Work);
+      await Wall[context.Event.WallSectionIndex].AddPlacement(card, ToGodotPlacement(context.Event.Placement));
+      context.Barrier.Done();
     }
     else {
-      GD.PushWarning($"Pending played card not found for placement of work {@event.Placement.Work.Id}");
+      GD.PushWarning($"Pending played card not found for placement of work {context.Event.Placement.Work.Id}");
     }
   }
 
@@ -37,18 +37,14 @@ public partial class Match {
     EmitSignal(SignalName.WorkPlacementCompleted, wallSectionIndex);
   }
 
-  private void OnWorkPlacementTriggerActivated(WorkPlacementScoredEvent @event) {
-    if (_lastObservedMatchState is null) {
-      return;
-    }
-
-    var visiblePositions = _lastObservedMatchState.Wall[@event.Trigger.WallSectionIndex].GetVisiblePositions(@event.Trigger.WorkPlacement);
+  private void OnWorkPlacementTriggerActivated(EventContext<WorkPlacementScoredEvent> context) {
+    var visiblePositions = context.MatchState.Wall[context.Event.Trigger.WallSectionIndex].GetVisiblePositions(context.Event.Trigger.WorkPlacement);
     if (visiblePositions.Count == 0) {
       GD.PushWarning($"Unable to determine visible positions for work placement");
       return;
     }
 
-    var firstWallPosition = @event.Trigger.WorkPlacement.Position + visiblePositions.First();
-    Wall[@event.Trigger.WallSectionIndex][firstWallPosition]?.PlayValuesRedeemedAnimation(visiblePositions);
+    var firstWallPosition = context.Event.Trigger.WorkPlacement.Position + visiblePositions.First();
+    Wall[context.Event.Trigger.WallSectionIndex][firstWallPosition]?.PlayValuesRedeemedAnimation(visiblePositions);
   }
 }
