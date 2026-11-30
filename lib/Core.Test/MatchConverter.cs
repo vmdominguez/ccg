@@ -104,7 +104,7 @@ public static class MatchConverter {
           p.Id,
           p.Active,
           p.AP,
-          [.. p.Deck.Select(cardDefinitions.GetId)],
+          [.. GetNonPublicProperty<IReadOnlyCollection<CardDefinition>>(p, "Deck").Select(cardDefinitions.GetId)],
           [.. p.Hand.Select(cardInstances.Convert)]
         ));
     VerificationCollection<Team, TeamVerification> teams
@@ -132,7 +132,10 @@ public static class MatchConverter {
       entry.Command.Id,
       [.. entry.Events.Select(evt => ConvertObject(evt, collections))]
     )).ToList();
-    var triggerVerifications = match.Triggers.Select(trigger => ConvertObject(trigger, collections)).ToList();
+    var triggerVerifications = GetNonPublicProperty<IEnumerable>(match, "Triggers")
+      .Cast<object>()
+      .Select(trigger => ConvertObject(trigger, collections))
+      .ToList();
 
     return new(
       info: new MatchVerification(
@@ -159,6 +162,14 @@ public static class MatchConverter {
       .ToDictionary(property => property.Name, property => ConvertValue(property.GetValue(value), collections));
 
     return new ObjectVerification(value.GetType().Name, args);
+  }
+
+  private static T GetNonPublicProperty<T>(object instance, string propertyName) where T : class {
+    var property = instance.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic)
+      ?? throw new InvalidOperationException($"Non-public property '{instance.GetType().FullName}.{propertyName}' was not found.");
+
+    return property.GetValue(instance) as T
+      ?? throw new InvalidOperationException($"Non-public property '{instance.GetType().FullName}.{propertyName}' was not a {typeof(T).FullName}.");
   }
 
   private static object? ConvertValue(

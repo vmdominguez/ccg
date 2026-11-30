@@ -31,10 +31,18 @@ public class MatchSnapshotConverterTest {
         new TeamSnapshot(1, [new PlayerSnapshot(1, cardIds[..(cardIds.Count / 2)], 3)]),
         new TeamSnapshot(2, [new PlayerSnapshot(2, cardIds[(cardIds.Count / 2)..], 3)]),
       ],
-      [new TriggerSnapshot(MatchPointWinCondition.TriggerId, new MatchPointWinCondition(33).ToDictionary())],
+      [new TriggerSnapshot(MatchPointWinCondition.TriggerId, new Dictionary<string, object>() { ["matchPoint"] = 33 })],
       [
-        new CommandSnapshot(StartMatchCommand.CommandId, (new StartMatchCommand() as ICommand).ToDictionary()),
-        new CommandSnapshot(PlayCardCommand.CommandId, (new PlayCardCommand(1, 2, new PlayWorkCardArgs(1, new WallVector(0, 0))) as ICommand).ToDictionary()),
+        new CommandSnapshot(StartMatchCommand.CommandId, new Dictionary<string, object>()),
+        new CommandSnapshot(PlayCardCommand.CommandId, new Dictionary<string, object>() {
+          ["playerId"] = 1,
+          ["cardIndex"] = 2,
+          ["argsId"] = PlayWorkCardArgs.ArgsId,
+          ["args"] = new Dictionary<string, object>() {
+            ["wallSectionIndex"] = 1,
+            ["position"] = new Dictionary<string, object>() { ["x"] = 0, ["y"] = 0, },
+          },
+        }),
       ]
     );
 

@@ -45,7 +45,7 @@ public class MatchEngineTest {
     matchEngine.ExecuteCommand(new StartMatchCommand());
 
     matchEngine.ExecuteCommand(new EndTurnCommand(player2.Id));
-    Assert.Equal(0, matchEngine.CurrentTeamIndex);
+    matchEngine.CurrentTeam.Should().Be(matchEngine.Teams[0]);
     Assert.True(player1.Active);
     Assert.False(player2.Active);
     Assert.False(player3.Active);
@@ -53,7 +53,7 @@ public class MatchEngineTest {
     Assert.Throws<InvalidOperationException>(() => matchEngine.ExecuteCommand(new EndTurnCommand(player2.Id)));
 
     matchEngine.ExecuteCommand(new EndTurnCommand(player1.Id));
-    Assert.Equal(1, matchEngine.CurrentTeamIndex);
+    matchEngine.CurrentTeam.Should().Be(matchEngine.Teams[1]);
     Assert.False(player1.Active);
     Assert.False(player2.Active);
     Assert.True(player3.Active);
@@ -71,8 +71,7 @@ public class MatchEngineTest {
     Assert.True(matchEngine.Completed);
     matchEngine.Players[99].Hand.Count.Should().Be(2);
     matchEngine.Log[^1].Events
-      .OfType<TriggerEvent>()
-      .Should().ContainSingle(triggerEvent => triggerEvent.Trigger is WorkPlacementTrigger);
+      .Should().ContainSingle(@event => @event is WorkPlacementScoredEvent);
     Assert.Equal(matchEngine.Log[^1].Events.Last(), new MatchCompletedEvent(matchEngine.Teams[0]));
   }
 }

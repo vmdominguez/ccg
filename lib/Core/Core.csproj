@@ -9,7 +9,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Core.Simulation" />
-    <InternalsVisibleTo Include="Core.Test" />
   </ItemGroup>
 
 </Project>
