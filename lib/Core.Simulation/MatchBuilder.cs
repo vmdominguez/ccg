@@ -7,6 +7,11 @@ public class MatchBuilder {
   private bool _started;
   private List<PlayerBuilder> _players = [];
 
+  public MatchBuilder WithWallSize(WallVector size) {
+    _wallSize = size;
+    return this;
+  }
+
   public MatchBuilder Started() {
     _started = true;
     return this;

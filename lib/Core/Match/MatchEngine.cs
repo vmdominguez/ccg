@@ -28,8 +28,8 @@ public class MatchEngine : IMatchState {
   public IReadOnlyList<Team> Teams { get; }
   internal int CurrentTeamIndex { get; set; } = 0;
   public Team CurrentTeam => Teams[CurrentTeamIndex];
-  public IReadOnlyDictionary<int, Player> Players { get; }
-  public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
+  public IReadOnlyDictionary<int, Player> Players => Teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
+  public IReadOnlyDictionary<Player, Team> PlayerTeams => Players.Values.ToDictionary(p => p, p => Teams.First(t => t.Players.ContainsKey(p.Id)));
   private readonly List<WallSection> _wall;
   public IReadOnlyList<WallSection> Wall => _wall;
   internal List<ITrigger> Triggers { get; }
@@ -65,8 +65,6 @@ public class MatchEngine : IMatchState {
     }
 
     Teams = [.. teams];
-    Players = Teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
-    PlayerTeams = Players.Values.ToDictionary(p => p, p => teams.First(t => t.Players.ContainsKey(p.Id)));
     _wall = [.. wallSectionSizes.Select(size => new WallSection(size))];
     InitialTriggers = triggers is null ? [] : [.. triggers];
     Triggers = [.. InitialTriggers];
