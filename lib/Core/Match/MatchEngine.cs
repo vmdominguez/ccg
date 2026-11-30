@@ -65,7 +65,7 @@ public class MatchEngine : IMatchState {
     }
 
     Teams = [.. teams];
-    Players = teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
+    Players = Teams.SelectMany(t => t.Players).ToDictionary(x => x.Key, x => x.Value);
     PlayerTeams = Players.Values.ToDictionary(p => p, p => teams.First(t => t.Players.ContainsKey(p.Id)));
     _wall = [.. wallSectionSizes.Select(size => new WallSection(size))];
     InitialTriggers = triggers is null ? [] : [.. triggers];

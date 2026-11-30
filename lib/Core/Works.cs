@@ -25,6 +25,8 @@ public record struct WallVector(int X, int Y) {
   public static WallVector operator -(WallVector a, WallVector b)
     => new(a.X - b.X, a.Y - b.Y);
 
+  public static implicit operator WallVector((int x, int y) tuple) => new(tuple.x, tuple.y);
+
   public override readonly string ToString() => $"({X},{Y})";
   public readonly Dictionary<string, object> ToDictionary() => new() { ["x"] = X, ["y"] = Y };
   public static WallVector FromDictionary(IDictionary d) => new(d.Get<int>("x"), d.Get<int>("y"));
