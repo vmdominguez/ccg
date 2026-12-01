@@ -7,12 +7,20 @@ using vmd.ccg.Core.Match.Events;
 /// the <see cref="MatchEngine"/> and producing <see cref="IEvent"/>s.
 /// </summary>
 internal static class ActionEngine {
-  private class ResolutionContext(MatchEngine match, IEnumerable<IAction> initialActions) : Queue<IAction>(initialActions), IResolutionContext {
+  private class ResolutionContext(MatchEngine match, IEnumerable<IAction> initialActions) : List<IAction>(initialActions), IResolutionContext {
     public MatchEngine MatchEngine => match;
     private readonly List<IEvent> events = [];
     public IEnumerable<IEvent> Events => events;
 
-    public void EnqueueAction(IAction action) => Enqueue(action);
+    public void EnqueueAction(IAction action) => Add(action);
+
+    public void PrependActions(IEnumerable<IAction> actions) => InsertRange(0, actions);
+
+    public IAction Dequeue() {
+      var item = this[0];
+      RemoveAt(0);
+      return item;
+    }
 
     public void PublishEvent(IEvent evt) {
       events.Add(evt);
@@ -30,11 +38,7 @@ internal static class ActionEngine {
         if (triggerResult.Actions.Any()) {
           events.Add(triggerResult.Event ?? new TriggerEvent(trigger));
 
-          var triggerActionsEnumerator = triggerResult.Actions.GetEnumerator();
-          while (!match.Completed && triggerActionsEnumerator.MoveNext()) {
-            var triggerAction = triggerActionsEnumerator.Current;
-            triggerAction.Resolve(this);
-          }
+          PrependActions(triggerResult.Actions);
         }
       }
     }

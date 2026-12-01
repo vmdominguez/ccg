@@ -5,6 +5,7 @@ namespace vmd.ccg.Core.Match.Actions;
 internal interface IResolutionContext {
   public MatchEngine MatchEngine { get; }
   public void EnqueueAction(IAction action);
+  public void PrependActions(IEnumerable<IAction> actions);
   public void PublishEvent(IEvent evt);
 }
 

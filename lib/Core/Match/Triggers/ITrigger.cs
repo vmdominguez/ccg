@@ -15,6 +15,10 @@ internal interface ITrigger {
   TriggerResult OnEvent(IEvent @event, IMatchState match);
 }
 
+internal class LambdaTrigger(Func<IEvent, IMatchState, TriggerResult> onEvent) : ITrigger {
+  TriggerResult ITrigger.OnEvent(IEvent @event, IMatchState match) => onEvent(@event, match);
+}
+
 /// <summary>
 /// A <see cref="ITrigger" /> that a match can begin with.
 /// </summary>

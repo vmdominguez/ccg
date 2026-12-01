@@ -17,5 +17,5 @@ public interface IPlayCardArgs {
 /// </summary>
 public abstract record CardDefinition(int Id, int BaseCost) {
   public virtual int PlayCost(IMatchState match, Player player, IPlayCardArgs? args = null) => 0;
-  internal abstract void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null);
+  internal abstract void Play(IResolutionContext context, Player player, CardInstance card, IPlayCardArgs? args = null);
 }

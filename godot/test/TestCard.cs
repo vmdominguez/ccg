@@ -13,7 +13,7 @@ public partial class TestCard : Resource {
   public enum CardDefinitionKind {
     Work,
     Props,
-    ReduceWorkCost,
+    Reduce,
   }
 
   [Export] public string Name { get; set; } = "Test Card";
@@ -43,7 +43,7 @@ public partial class TestCard : Resource {
   public CardDefinition CardDefinition(int id) => Kind switch {
     CardDefinitionKind.Work => new WorkCardDefinition(id, BaseCost, GetArg<Vector2I>("size").ToWallVector()),
     CardDefinitionKind.Props => new PropsCardDefinition(id, BaseCost, GetArg<int>("score_delta")),
-    CardDefinitionKind.ReduceWorkCost => new ReduceWorkCardCostCardDefinition(id, BaseCost, GetArg<int>("reduction")),
+    CardDefinitionKind.Reduce => new ReduceCardDefinition(id, BaseCost, GetArg<int>("reduction")),
     _ => throw new InvalidOperationException($"Cannot convert a {nameof(TestCard)} with {nameof(Kind)} {Kind} to {nameof(CardDefinition)}"),
   };
 }

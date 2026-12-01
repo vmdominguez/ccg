@@ -28,6 +28,6 @@ internal sealed record PlayCardAction(int PlayerId, int CardIndex, IPlayCardArgs
     context.EnqueueAction(new SetPlayerAPAction(player, player.AP - effectiveCost));
     context.PublishEvent(new CardPlayedEvent(player, card, CardIndex, effectiveCost));
 
-    card.Definition.Play(context, player, Args);
+    card.Definition.Play(context, player, card, Args);
   }
 }

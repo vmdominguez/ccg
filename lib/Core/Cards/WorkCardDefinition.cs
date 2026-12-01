@@ -61,7 +61,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
     return match.Wall[playWorkCardArgs.WallSectionIndex].CoveredValues(team, this, playWorkCardArgs.Position);
   }
 
-  internal override void Play(IResolutionContext context, Player player, IPlayCardArgs? args = null) {
+  internal override void Play(IResolutionContext context, Player player, CardInstance card, IPlayCardArgs? args = null) {
     if (args is not PlayWorkCardArgs playWorkCardArgs) {
       var argsMsg = args is null ? "null args" : $"args of type {args.GetType()}";
       throw new InvalidOperationException($"{nameof(WorkCardDefinition)}.{nameof(Play)} called with incompatible {argsMsg}");

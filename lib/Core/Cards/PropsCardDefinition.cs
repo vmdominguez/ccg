@@ -7,7 +7,7 @@ public sealed record PropsCardDefinition(int Id, int BaseCost, int ScoreDelta)
   : SimpleEffectCardDefinition(
     Id,
     BaseCost,
-    (ctx, player, _) => {
+    (ctx, player, _, _) => {
       var team = ctx.MatchEngine.Teams.FirstOrDefault(t => t.Players.ContainsKey(player.Id))
         ?? throw new ArgumentException($"Player with id {player.Id} not found in the match");
 
