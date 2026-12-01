@@ -149,13 +149,13 @@ public partial class Match {
     context.Barrier.Done();
   }
 
-  private void OnCardInstanceCostsChanged(EventContext<CardInstanceCostsChangedEvent> context) {
+  private void OnCardInstancesChanged(EventContext<CardInstancesChangedEvent> context) {
     if (context.Event.Player.Id != PerspectivePlayer?.Id) {
       return;
     }
 
-    foreach (var (cardIndex, (cost, _)) in context.Event.CostChanges) {
-      Hand.GetCard(cardIndex).CurrentCost = cost;
+    foreach (var pair in context.Event.Cards) {
+      Hand.GetCard(pair.CardIndex).CurrentCost = pair.Card.CurrentCost;
     }
   }
 }

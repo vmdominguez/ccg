@@ -21,7 +21,7 @@ internal sealed record SetCardInstanceCostsAction(int PlayerId, IReadOnlyDiction
     foreach (var (cardIndex, newCost) in Costs) {
       player.Hand[cardIndex].CurrentCost = newCost;
     }
-    context.PublishEvent(new CardInstanceCostsChangedEvent(player, changes));
+    context.PublishEvent(new CardInstancesChangedEvent(player, Costs.Select(pair => (pair.Key, player.Hand[pair.Key]))));
 
     foreach (var (cardIndex, _) in changes) {
       var card = player.Hand[cardIndex];

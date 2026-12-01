@@ -26,8 +26,8 @@ public partial class Match {
 
       HashSet<Type> likeTypes = @event switch {
         TurnStartedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(WorkPlacementScoredEvent)],
-        CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(CardInstanceCostsChangedEvent)],
-        CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(CardInstanceCostsChangedEvent)],
+        CardsDrawnEvent or PlayerAPChangedEvent => [typeof(CardsDrawnEvent), typeof(PlayerAPChangedEvent), typeof(CardInstancesChangedEvent)],
+        CardPlayedEvent => [typeof(PlayerAPChangedEvent), typeof(ScoresChangedEvent), typeof(CardInstancesChangedEvent)],
         _ => [],
       };
 
@@ -68,8 +68,8 @@ public partial class Match {
       case CardPlayedEvent e:
         OnCardPlayed(CreateContext(e));
         break;
-      case CardInstanceCostsChangedEvent e:
-        OnCardInstanceCostsChanged(CreateContext(e));
+      case CardInstancesChangedEvent e:
+        OnCardInstancesChanged(CreateContext(e));
         break;
       case WorkPlacedEvent e:
         OnWorkPlaced(CreateContext(e));
