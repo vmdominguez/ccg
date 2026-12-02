@@ -154,8 +154,8 @@ public partial class Match {
       return;
     }
 
-    foreach (var pair in context.Event.Cards) {
-      Hand.GetCard(pair.CardIndex).CurrentCost = pair.Card.CurrentCost;
+    foreach (var (cardIndex, changes) in context.Event.Changes) {
+      Hand.GetCard(cardIndex).CurrentCost = PerspectivePlayer.Hand[cardIndex].CurrentCost;
     }
   }
 }

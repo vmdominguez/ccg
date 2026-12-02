@@ -36,7 +36,7 @@ public partial class TestCard : Resource {
   };
 
   public MatchWork? MatchWork => field ??= Kind switch {
-    CardDefinitionKind.Work => new(Art, GetResource<WorkData>("work")),
+    CardDefinitionKind.Work => new(Name, Art, GetResource<WorkData>("work")),
     _ => null,
   };
 

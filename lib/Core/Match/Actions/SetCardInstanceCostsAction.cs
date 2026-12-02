@@ -7,21 +7,21 @@ internal sealed record SetCardInstanceCostsAction(int PlayerId, IReadOnlyDiction
     if (!context.MatchEngine.Players.TryGetValue(PlayerId, out var player)) {
       throw new InvalidOperationException($"No player with id {PlayerId} found");
     }
-    Dictionary<int, (int, int)> changes = Costs.ToDictionary(
+    Dictionary<int, CardInstanceChanges> changes = Costs.ToDictionary(
       pair => pair.Key,
       pair => {
         var cardIndex = pair.Key;
         if (cardIndex < 0 || cardIndex >= player.Hand.Count) {
           throw new InvalidOperationException($"Player {nameof(Player)} {player.Id} does not have cards at all indices [{string.Join(",", Costs.Keys)}]");
         }
-        return (pair.Value, pair.Value - player.Hand[cardIndex].CurrentCost);
+        return new CardInstanceChanges(new CardInstanceCostChange(pair.Value, pair.Value - player.Hand[cardIndex].CurrentCost));
       }
     );
 
     foreach (var (cardIndex, newCost) in Costs) {
       player.Hand[cardIndex].CurrentCost = newCost;
     }
-    context.PublishEvent(new CardInstancesChangedEvent(player, Costs.Select(pair => (pair.Key, player.Hand[pair.Key]))));
+    context.PublishEvent(new CardInstancesChangedEvent(player, changes));
 
     foreach (var (cardIndex, _) in changes) {
       var card = player.Hand[cardIndex];

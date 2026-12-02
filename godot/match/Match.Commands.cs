@@ -25,10 +25,7 @@ public partial class Match {
     _lastObservedMatchState = matchState;
 
     if (Debug) {
-      GD.Print($"{entry.Command.Id}{(!entry.Events.Any() ? "" : ":")}");
-      foreach (var @event in entry.Events) {
-        GD.Print($"- {@event.Description}");
-      }
+      Print(entry);
     }
 
     _matchLogEntries.Enqueue(entry);

@@ -7,7 +7,7 @@ public sealed record AddCardEffectAction(Player Player, CardInstance Card, CardE
     Card.AddEffect(Effect);
     var cardIndex = Player.Hand.Index().First(pair => pair.Item == Card).Index;
     Effect.OnAdd(context, cardIndex, Card);
-    context.PublishEvent(new CardInstancesChangedEvent(Player, new HashSet<(int, CardInstance)>([(cardIndex, Card)])));
+    context.PublishEvent(new CardInstancesChangedEvent(Player, new Dictionary<int, CardInstanceChanges>() { [cardIndex] = new(Effects: new(Added: [Effect])) }));
   }
 }
 
@@ -17,7 +17,7 @@ public sealed record RemoveCardEffectAction(Player Player, CardInstance Card, Ca
       var cardIndex = Player.Hand.Index().First(pair => pair.Item == Card).Index;
       Effect.OnRemove(context, cardIndex, Card);
       Card.RemoveEffect(Effect);
-      context.PublishEvent(new CardInstancesChangedEvent(Player, new HashSet<(int, CardInstance)>([(cardIndex, Card)])));
+      context.PublishEvent(new CardInstancesChangedEvent(Player, new Dictionary<int, CardInstanceChanges>() { [cardIndex] = new(Effects: new(Removed: [Effect])) }));
     }
   }
 }
