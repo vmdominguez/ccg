@@ -49,21 +49,28 @@ public class TestMatch {
       triggers
     );
 
-    var allCards = TestCardCollection.Shared.Select((c, i) => (i, c))
-      .Cast<(int Id, TestCard Card)>()
-      .Concat(player2Cards ?? [])
-      .DistinctBy(c => c.Id);
+    var testCards = TestCardCollection.Shared;
+    var additionalCards = (player2Cards ?? []).DistinctBy(c => c.Id).ToArray();
+    var player2CardData = additionalCards.ToDictionary(c => c.Id, c => c.Card.CardData);
+    var player2Works = additionalCards
+      .SelectMany(c => c.Card.MatchWork is { } work
+        ? [(c.Id, Work: work)]
+        : Enumerable.Empty<(int Id, MatchWork Work)>())
+      .ToDictionary(pair => pair.Id, pair => pair.Work);
 
     return (
       matchEngine,
       new EntityMap(
-        allCards
-          .ToDictionary(c => c.Id, c => c.Card.CardData),
+        testCards.Cards
+          .Concat(player2CardData)
+          .DistinctBy(pair => pair.Key)
+          .ToDictionary(pair => pair.Key, pair => pair.Value),
         matchEngine.Players.ToDictionary(pair => pair.Key, pair => new MatchPlayer($"player {pair.Key + 1}")),
         matchEngine.Teams.ToDictionary(t => t.Id, t => new MatchTeam(t.Id == 0 ? "Charolastras" : "GG's", TestColors.Next(t.Id))),
-        allCards
-          .Where(c => c.Card.MatchWork is not null)
-          .ToDictionary(c => c.Id, c => c.Card.MatchWork!)
+        testCards.Works
+          .Concat(player2Works)
+          .DistinctBy(pair => pair.Key)
+          .ToDictionary(pair => pair.Key, pair => pair.Value)
       )
     );
   }
