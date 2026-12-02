@@ -7,7 +7,7 @@ namespace vmd.ccg.Godot.Match;
 
 public record MatchPlayer(string Name);
 public record MatchTeam(string Name, Color Color);
-public record MatchWork(string Name, Texture2D Art, WorkData? WorkData);
+public record MatchWork(string Name, Texture2D Art, WorkData? WorkData = null);
 
 public record EntityMap(
   IReadOnlyDictionary<int, CardData> Cards,

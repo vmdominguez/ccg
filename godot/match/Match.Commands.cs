@@ -49,7 +49,10 @@ public partial class Match {
         }
 
         // find the index of the current entry
-        var currentEntryIndex = matchState.Log.Index().FirstOrDefault(pair => pair.Item == currentEntry).Index;
+        var currentEntryIndex = matchState.Log.Index()
+          .Where(pair => pair.Item == currentEntry)
+          .Select(pair => pair.Index)
+          .FirstOrDefault(-1);
         EmitSignal(SignalName.MatchLogEntryProcessed, currentEntryIndex);
       }
 

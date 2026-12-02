@@ -155,7 +155,9 @@ public partial class Match {
     }
 
     foreach (var (cardIndex, changes) in context.Event.Changes) {
-      Hand.GetCard(cardIndex).CurrentCost = PerspectivePlayer.Hand[cardIndex].CurrentCost;
+      if (changes.Cost is { } costChange) {
+        Hand.GetCard(cardIndex).CurrentCost = costChange.Cost;
+      }
     }
   }
 }
