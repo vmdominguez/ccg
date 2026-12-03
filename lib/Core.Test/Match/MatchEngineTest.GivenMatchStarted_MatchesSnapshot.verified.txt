@@ -7,7 +7,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 1,
         BaseCost: 2
       }
@@ -19,7 +18,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 0,
         BaseCost: 1
       }
@@ -31,7 +29,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 4,
         BaseCost: 5
       }
@@ -43,7 +40,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 3,
         BaseCost: 4
       }
@@ -55,7 +51,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 6,
         BaseCost: 2
       }
@@ -67,7 +62,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 5,
         BaseCost: 1
       }
@@ -79,7 +73,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 9,
         BaseCost: 5
       }
@@ -91,7 +84,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 8,
         BaseCost: 4
       }
@@ -103,7 +95,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 7,
         BaseCost: 3
       }
@@ -115,7 +106,6 @@
           X: 2,
           Y: 2
         },
-        TotalValue: 4,
         Id: 2,
         BaseCost: 3
       }

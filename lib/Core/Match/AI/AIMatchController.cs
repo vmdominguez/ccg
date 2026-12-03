@@ -17,7 +17,7 @@ public static class AIMatchController {
     var playCardCommand = player.Hand
       .Index()
       .OrderByDescending(pair => pair.Item.Definition switch {
-        WorkCardDefinition workCardDefinition => 1 + workCardDefinition.TotalValue,
+        IWorkValues workValues => 1 + workValues.TotalValue,
         _ => 0,
       })
       .Select(pair => TryGetPlayCardCommand(new PlayCandidate(matchState, player.Id, pair.Index)))
@@ -46,7 +46,7 @@ public static class AIMatchController {
       // any wall section position where the work can be placed
       return candidate.MatchState.Wall
         .SelectMany((section, sectionIndex) => section.Positions.Select(position => new PlayWorkCardArgs(sectionIndex, position)))
-        .Where(args => candidate.MatchState.Wall[args.WallSectionIndex].CanPlace(workCardDefinition, args.Position))
+        .Where(args => candidate.MatchState.Wall[args.WallSectionIndex].CanPlace(workCardDefinition.Size, args.Position))
         // randomize order
         .OrderBy(_ => Random.Shared.NextInt64());
     }

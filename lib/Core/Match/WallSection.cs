@@ -1,8 +1,6 @@
-using vmd.ccg.Core.Cards;
-
 namespace vmd.ccg.Core.Match;
 
-public record WorkPlacement(int TeamId, int PlayerId, WorkCardDefinition Work, WallVector Position);
+public record WorkPlacement(int TeamId, int PlayerId, IWork Work, WallVector Position);
 
 public class WallSection(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
@@ -14,14 +12,14 @@ public class WallSection(WallVector size) {
 
   public WorkPlacement this[WallVector position] => _placements[position.X, position.Y];
 
-  public bool CanPlace(WorkCardDefinition work, WallVector position)
-    => (position + work.Size) <= Size;
+  public bool CanPlace(WallVector size, WallVector position)
+    => (position + size) <= Size;
 
-  public int CoveredValues(Team team, WorkCardDefinition work, WallVector position) {
+  public int CoveredValues(Team team, WallVector size, WallVector position) {
     int coveredValues = 0;
 
-    for (var x = 0; x < work.Size.X; x++) {
-      for (var y = 0; y < work.Size.Y; y++) {
+    for (var x = 0; x < size.X; x++) {
+      for (var y = 0; y < size.Y; y++) {
         var placementLocalPosition = new WallVector(x, y);
         var wallPosition = position + placementLocalPosition;
         var existingPlacement = _placements[wallPosition.X, wallPosition.Y];
@@ -41,7 +39,7 @@ public class WallSection(WallVector size) {
   /// <param name="placement"></param>
   /// <exception cref="InvalidOperationException"></exception>
   internal void Place(WorkPlacement placement) {
-    if (!CanPlace(placement.Work, placement.Position)) {
+    if (!CanPlace(placement.Work.Size, placement.Position)) {
       throw new InvalidOperationException($"Cannot place work of size {placement.Work.Size} at {placement.Position}");
     }
 

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using vmd.ccg.Core.Cards;
@@ -44,7 +43,7 @@ public partial class Match {
       var placementPosition = targetedSection.WallVectorFromLocalPosition(localPosition);
       var cardInstance = PerspectivePlayer.Hand[card.HandIndex];
       if (_lastObservedMatchState is not null && cardInstance.Definition is WorkCardDefinition workCardDefinition
-        && _lastObservedMatchState.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition, placementPosition)) {
+        && _lastObservedMatchState.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition.Size, placementPosition)) {
         canPlace = true;
         var playWorkCardArgs = new PlayWorkCardArgs(targetedSection.WallSectionIndex, placementPosition);
         var playCost = cardInstance.Definition.PlayCost(_lastObservedMatchState, PerspectivePlayer, playWorkCardArgs);
@@ -95,7 +94,7 @@ public partial class Match {
     }
   }
 
-  private readonly Dictionary<CardDefinition, Card> _pendingPlayedCards = [];
+  private (CardInstance CardInstance, Card Card)? _pendingPlayedCard;
 
   private void OnCardPlaced(Card card) {
     if (PerspectivePlayer is not null && card.HandIndex < PerspectivePlayer.Hand.Count
@@ -136,7 +135,7 @@ public partial class Match {
 
     if (card is WorkCard) {
       // other events will handle the rest of the card's lifespan
-      _pendingPlayedCards[context.Event.Card.Definition] = card;
+      _pendingPlayedCard = (context.Event.Card, card);
     }
     else {
       // TODO: make this cooler

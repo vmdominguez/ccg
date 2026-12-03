@@ -19,12 +19,10 @@ public record PlayWorkCardArgs(int WallSectionIndex, WallVector Position) : IPla
     => new(d.Get<int>("wallSectionIndex"), WallVector.FromDictionary(d.Get<IDictionary>("position")));
 }
 
-public record WorkCardDefinition : CardDefinition, IWorkValues {
+public record WorkCardDefinition : CardDefinition, IWork {
   public WallVector Size { get; }
   private readonly int[,] _values;
-  public int this[int x, int y] => _values[x, y];
-  public int this[WallVector position] => this[position.X, position.Y];
-  public int TotalValue => _values.Cast<int>().Sum();
+  public int this[WallVector position] => _values[position.X, position.Y];
 
   public WorkCardDefinition(int id, int baseCost, WallVector size, int[,]? values = null)
     : base(id, baseCost) {
@@ -58,7 +56,7 @@ public record WorkCardDefinition : CardDefinition, IWorkValues {
     var team = match.Teams.SingleOrDefault(t => t.Players.ContainsKey(player.Id))
       ?? throw new InvalidOperationException($"Match doesn't have a team with {nameof(Player)} {player.Id} (id {player.Id})");
 
-    return match.Wall[playWorkCardArgs.WallSectionIndex].CoveredValues(team, this, playWorkCardArgs.Position);
+    return match.Wall[playWorkCardArgs.WallSectionIndex].CoveredValues(team, Size, playWorkCardArgs.Position);
   }
 
   internal override void Play(IResolutionContext context, Player player, CardInstance card, IPlayCardArgs? args = null) {

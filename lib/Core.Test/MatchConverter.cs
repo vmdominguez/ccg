@@ -114,7 +114,7 @@ public static class MatchConverter {
           $"WorkPlacement_{i}",
           p.TeamId,
           p.PlayerId,
-          cardDefinitions.GetId(p.Work),
+          p.Work is CardDefinition cardDefinition ? cardDefinitions.GetId(cardDefinition) : $"Work_${p.Work.Id}",
           p.Position
         ));
 

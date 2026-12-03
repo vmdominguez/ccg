@@ -22,10 +22,10 @@ public partial class Match {
         );
 
   private async void OnWorkPlaced(EventContext<WorkPlacedEvent> context) {
-    if (_pendingPlayedCards.TryGetValue(context.Event.Placement.Work, out var card)) {
+    if (_pendingPlayedCard is { } pendingPlayedCard && context.Event.Placement.Work.Equals(pendingPlayedCard.CardInstance.Definition)) {
       context.Barrier.Add();
-      _pendingPlayedCards.Remove(context.Event.Placement.Work);
-      await Wall[context.Event.WallSectionIndex].AddPlacement(card, ToGodotPlacement(context.Event.Placement));
+      _pendingPlayedCard = null;
+      await Wall[context.Event.WallSectionIndex].AddPlacement(pendingPlayedCard.Card, ToGodotPlacement(context.Event.Placement));
       context.Barrier.Done();
     }
     else {

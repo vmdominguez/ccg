@@ -34,6 +34,14 @@ public record struct WallVector(int X, int Y) {
 
 public interface IWorkValues {
   public WallVector Size { get; }
-  public int this[int x, int y] { get; }
   public int this[WallVector position] { get; }
+  public int this[int x, int y] => this[(x, y)];
+  public int TotalValue => Enumerable.Range(0, Size.X).SelectMany(x => Enumerable.Range(0, Size.Y).Select(y => new WallVector(x, y))).Sum(position => this[position]);
+}
+
+/// <summary>
+/// Describes a work on a wall.
+/// </summary>
+public interface IWork : IWorkValues {
+  int Id { get; }
 }
