@@ -22,7 +22,7 @@ public partial class Match {
         );
 
   private async void OnWorkPlaced(EventContext<WorkPlacedEvent> context) {
-    if (_pendingPlayedCard is { } pendingPlayedCard && context.Event.Placement.Work.Equals(pendingPlayedCard.CardInstance.Definition)) {
+    if (_pendingPlayedCard is { } pendingPlayedCard && context.Event.Placement.Source == pendingPlayedCard.CardInstance) {
       context.Barrier.Add();
       _pendingPlayedCard = null;
       await Wall[context.Event.WallSectionIndex].AddPlacement(pendingPlayedCard.Card, ToGodotPlacement(context.Event.Placement));

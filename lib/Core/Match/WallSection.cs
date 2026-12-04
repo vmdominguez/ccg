@@ -1,6 +1,6 @@
 namespace vmd.ccg.Core.Match;
 
-public record WorkPlacement(int TeamId, int PlayerId, IWork Work, WallVector Position);
+public record WorkPlacement(int TeamId, int PlayerId, IWork Work, WallVector Position, CardInstance? Source = null);
 
 public class WallSection(WallVector size) {
   private readonly WorkPlacement[,] _placements = new WorkPlacement[size.X, size.Y];
@@ -10,7 +10,7 @@ public class WallSection(WallVector size) {
   public IEnumerable<WallVector> Positions
     => Enumerable.Range(0, Size.X).SelectMany(x => Enumerable.Range(0, Size.Y).Select(y => new WallVector(x, y)));
 
-  public WorkPlacement this[WallVector position] => _placements[position.X, position.Y];
+  public WorkPlacement? this[WallVector position] => _placements[position.X, position.Y];
 
   public bool CanPlace(WallVector size, WallVector position)
     => (position + size) <= Size;

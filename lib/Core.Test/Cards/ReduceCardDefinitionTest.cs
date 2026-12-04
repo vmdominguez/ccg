@@ -17,13 +17,13 @@ public class ReduceCardDefinitionTest {
         .WithBaseAP(3)
         .WithHand(
           new ReduceCardDefinition(0, 0, 1),
-          new WorkCardDefinition(1, 0, (1, 1)),
-          new WorkCardDefinition(2, 1, (1, 1))
+          new CoverWorkCardDefinition(1, 0, (1, 1)),
+          new CoverWorkCardDefinition(2, 1, (1, 1))
         )
         .WithDeck(
-          new WorkCardDefinition(3, 2, (1, 1)),
+          new CoverWorkCardDefinition(3, 2, (1, 1)),
           new ReduceCardDefinition(4, 1, 2),
-          new WorkCardDefinition(5, 3, (2, 2))
+          new CoverWorkCardDefinition(5, 3, (2, 2))
         )
       )
       .WithPlayer(p => p.WithId(player2Id))

@@ -42,15 +42,19 @@ public partial class Match {
       var localPosition = globalPosition - targetedSection.GlobalPosition;
       var placementPosition = targetedSection.WallVectorFromLocalPosition(localPosition);
       var cardInstance = PerspectivePlayer.Hand[card.HandIndex];
+      var playWorkCardArgs = new PlayWorkCardArgs(targetedSection.WallSectionIndex, placementPosition);
       if (_lastObservedMatchState is not null && cardInstance.Definition is WorkCardDefinition workCardDefinition
-        && _lastObservedMatchState.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition.Size, placementPosition)) {
+        && _lastObservedMatchState.Wall[targetedSection.WallSectionIndex].CanPlace(workCardDefinition.Size, placementPosition)
+        && workCardDefinition.CanPlay(_lastObservedMatchState, PerspectivePlayer, playWorkCardArgs)
+      ) {
         canPlace = true;
-        var playWorkCardArgs = new PlayWorkCardArgs(targetedSection.WallSectionIndex, placementPosition);
         var playCost = cardInstance.Definition.PlayCost(_lastObservedMatchState, PerspectivePlayer, playWorkCardArgs);
         var effectiveCurrentCost = cardInstance.CurrentCost + playCost;
+        // canPlay indicates whether the card can be played at all; canPlace just indicates if it fits in the space
+        var canPlay = PerspectivePlayer.AP >= effectiveCurrentCost;
 
         if (selected) {
-          if (PerspectivePlayer.AP >= effectiveCurrentCost) {
+          if (canPlay) {
             SubmitCommand(new PlayCardCommand(PerspectivePlayer.Id, card.HandIndex, playWorkCardArgs));
           }
           Hand.ReturnPlacedCard();
@@ -59,9 +63,7 @@ public partial class Match {
           card.CurrentCost = effectiveCurrentCost;
           targetedSection.ShowTargetRect(placementPosition, workCardDefinition.Size);
 
-          if (PerspectivePlayer.AP >= effectiveCurrentCost) {
-            Hand.Arrow.UpdateTarget(true);
-          }
+          Hand.Arrow.UpdateTarget(canPlay);
         }
       }
       else {

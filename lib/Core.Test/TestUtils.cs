@@ -6,10 +6,10 @@ using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Triggers;
 
 public static class TestUtils {
-  public static IEnumerable<WorkCardDefinition> GenerateTestCards(IEnumerable<int> ids)
-    => ids.Select((id, index) => new WorkCardDefinition(id, index + 1, new WallVector(2, 2)));
+  public static IEnumerable<CoverWorkCardDefinition> GenerateTestCards(IEnumerable<int> ids)
+    => ids.Select((id, index) => new CoverWorkCardDefinition(id, index + 1, new WallVector(2, 2)));
 
-  public static IEnumerable<WorkCardDefinition> GenerateTestCards(int count = 5)
+  public static IEnumerable<CoverWorkCardDefinition> GenerateTestCards(int count = 5)
     => GenerateTestCards(Enumerable.Range(1, count));
 
   [FixtureGeneration(FixtureSerializerKind.Json, "match-new.json")]
@@ -63,7 +63,7 @@ public static class TestUtils {
 public class TestCardRepository(IEnumerable<int> ids) :
   Dictionary<int, CardDefinition>(
     ids
-      .Select((id, i) => new WorkCardDefinition(id, i + 1, new WallVector(2, 2)))
+      .Select((id, i) => new CoverWorkCardDefinition(id, i + 1, new WallVector(2, 2)))
       .ToDictionary(c => c.Id, c => (CardDefinition)c)
     ),
   IReadOnlyCardRepository {

@@ -46,7 +46,9 @@ public static class AIMatchController {
       // any wall section position where the work can be placed
       return candidate.MatchState.Wall
         .SelectMany((section, sectionIndex) => section.Positions.Select(position => new PlayWorkCardArgs(sectionIndex, position)))
-        .Where(args => candidate.MatchState.Wall[args.WallSectionIndex].CanPlace(workCardDefinition.Size, args.Position))
+        .Where(args
+          => candidate.MatchState.Wall[args.WallSectionIndex].CanPlace(workCardDefinition.Size, args.Position)
+            && workCardDefinition.CanPlay(candidate.MatchState, candidate.Player, args))
         // randomize order
         .OrderBy(_ => Random.Shared.NextInt64());
     }
