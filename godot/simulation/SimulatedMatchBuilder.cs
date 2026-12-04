@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -15,26 +14,14 @@ public record SimulatedMatch(MatchEngine MatchEngine, int PerspectivePlayerId, E
   public MatchContext AsMatchContext(PackedScene wallScene) => new(PerspectivePlayerId, wallScene, EntityMap);
 }
 
-public class SimulatedMatchBuilder {
-  private readonly MatchBuilder _matchBuilder = new();
-
-  public SimulatedMatchBuilder Started() {
-    _matchBuilder.Started();
-    return this;
-  }
-
-  public SimulatedMatchBuilder WithPlayer(Action<PlayerBuilder> build) {
-    _matchBuilder.WithPlayer(build);
-    return this;
-  }
-
-  public SimulatedMatch Build() {
+public class SimulatedMatchBuilder : MatchBuilder<SimulatedMatchBuilder> {
+  public new SimulatedMatch Build() {
     Dictionary<int, CardData> cards = [];
     Dictionary<int, MatchWork> works = [];
     Dictionary<int, MatchTeam> matchTeams = [];
     Dictionary<int, MatchPlayer> matchPlayers = [];
 
-    var matchEngine = _matchBuilder.Build();
+    var matchEngine = base.Build();
 
     foreach (var team in matchEngine.Teams) {
       matchTeams[team.Id] = new($"Team {team.Id}", TestColors.Next(team.Id));
@@ -48,10 +35,19 @@ public class SimulatedMatchBuilder {
       .Select(instance => instance.Definition)
       .DistinctBy(def => def.Id);
     foreach (var cardDefinition in allCardDefinitions) {
-      var art = GD.Load<Texture2D>("res://art/img/card-art-placeholder-01.png");
-      cards[cardDefinition.Id] = new CardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost);
-      if (cardDefinition is WorkCardDefinition workCardDefinition) {
+      var art = CardArtPlaceholder.Next(cardDefinition.Id);
+      cards[cardDefinition.Id] = cardDefinition switch {
+        WorkCardDefinition workCardDefinition => new WorkCardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost, workCardDefinition.Size.ToGodotI()),
+        _ => new CardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost),
+      };
+      if (cardDefinition is WorkCardDefinition) {
         works[cardDefinition.Id] = new MatchWork($"Card {cardDefinition.Id}", art);
+      }
+    }
+    // make sure all works have MatchWorks mapped
+    foreach (var placement in matchEngine.Wall.SelectMany(section => section.Works)) {
+      if (!works.ContainsKey(placement.Work.Id)) {
+        works[placement.Work.Id] = new MatchWork($"Placed Work ${placement.Work.Id}", TestColors.NextImage(placement.Work.Id, new(1, 1)));
       }
     }
 

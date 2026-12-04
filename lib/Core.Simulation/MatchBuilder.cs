@@ -10,32 +10,33 @@ public record SimulatedWorkPlacement(int PlayerId, WallVector Size, WallVector P
   public SimulatedWork AsWork(int id) => new(id, Size);
 }
 
-public class MatchBuilder {
+public class MatchBuilder<TBuilder> where TBuilder : MatchBuilder<TBuilder> {
+  protected TBuilder Self => (TBuilder)this;
   private List<WallVector> _wallSizes = [(1, 1)];
   private bool _started;
   private readonly List<PlayerBuilder> _players = [];
   private List<SimulatedWorkPlacement> _placements = [];
 
-  public MatchBuilder WithWallSizes(params WallVector[] sizes) {
+  public TBuilder WithWallSizes(params WallVector[] sizes) {
     _wallSizes = [.. sizes];
-    return this;
+    return Self;
   }
 
-  public MatchBuilder Started() {
+  public TBuilder Started() {
     _started = true;
-    return this;
+    return Self;
   }
 
-  public MatchBuilder WithPlayer(Action<PlayerBuilder> buildPlayer) {
+  public TBuilder WithPlayer(Action<PlayerBuilder> buildPlayer) {
     var playerBuilder = new PlayerBuilder();
     _players.Add(playerBuilder);
     buildPlayer(playerBuilder);
-    return this;
+    return Self;
   }
 
-  public MatchBuilder WithPlacements(params SimulatedWorkPlacement[] placements) {
+  public TBuilder WithPlacements(params SimulatedWorkPlacement[] placements) {
     _placements = [.. placements];
-    return this;
+    return Self;
   }
 
   private IEnumerable<Team> BuildTeams() => Enumerable.Range(0, Math.Max(2, _players.Count))
@@ -69,3 +70,5 @@ public class MatchBuilder {
     return matchEngine;
   }
 }
+
+public class MatchBuilder : MatchBuilder<MatchBuilder> { }
