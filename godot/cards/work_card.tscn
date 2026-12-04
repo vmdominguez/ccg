@@ -25,34 +25,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_kdb76")
 [node name="BackgroundSpray" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" parent_id_path=PackedInt32Array(707893947) index="0" unique_id=115269202]
 custom_minimum_size = Vector2(248, 55)
 
-[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" parent_id_path=PackedInt32Array(707893947) index="1" unique_id=176028984]
-theme_override_constants/margin_left = 21
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 21
-theme_override_constants/margin_bottom = 14
-
-[node name="Name" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" index="0" unique_id=1412840258]
+[node name="Name" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" parent_id_path=PackedInt32Array(176028984) index="0" unique_id=1412840258]
 theme_override_font_sizes/font_size = 13
-max_font_size = 18
 
-[node name="DescriptionContainer" parent="CardFacePanel/CardFace/VBoxContainer" parent_id_path=PackedInt32Array(1351726633) index="1" unique_id=938022908]
+[node name="KeywordsLabel" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1633272063) index="0" unique_id=948202934]
 visible = false
 
-[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer" index="0" unique_id=222492756]
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
-
-[node name="MarginContainer" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel" parent_id_path=PackedInt32Array(699447756) index="0" unique_id=2112335279]
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="Description" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer" index="0" unique_id=114778763]
-theme_override_font_sizes/font_size = 18
-text = ""
+[node name="DescriptionLabel" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1633272063) index="1" unique_id=114778763]
+visible = false
 
 [node name="SizeBadge" parent="." index="3" unique_id=2016226393 instance=ExtResource("2_3dgrc")]
 layout_mode = 1

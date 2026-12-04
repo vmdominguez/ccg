@@ -13,6 +13,7 @@ public partial class Card {
       BaseCost = value.BaseCost;
       Art = value.Art;
       Description = value.Description;
+      Keywords = value.Keywords is null ? [] : [.. value.Keywords];
 
       OnCardDataSet(value);
     }

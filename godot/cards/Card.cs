@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using vmd.ccg.Godot.Match;
 
@@ -44,6 +45,16 @@ public partial class Card : Control {
       }
     }
   }
+  [Export]
+  public string[] Keywords {
+    get;
+    set {
+      field = value;
+      if (IsNodeReady()) {
+        CardFace.Set("keywords", new global::Godot.Collections.Array<string>(Keywords.Distinct()));
+      }
+    }
+  } = [];
   [Export]
   public string? Description {
     get;
@@ -121,6 +132,7 @@ public partial class Card : Control {
     CardFace.Set("card_name", CardName ?? "");
     CardFace.Set("art", Art ?? default(Variant));
     CardFace.Set("description", Description ?? "");
+    CardFace.Set("keywords", new global::Godot.Collections.Array<string>(Keywords.Distinct()));
     UpdateCostBadge();
     UpdateGlowEffect();
   }

@@ -5,13 +5,20 @@ extends Control
 @onready var art_rect: TextureRect = $VBoxContainer/AspectRatioContainer/Art
 @onready var name_label: CardNameLabel = $VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer/Name
 @onready var description_container: AspectRatioContainer = $VBoxContainer/DescriptionContainer
-@onready var description_label: Label = $VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/Description
+@onready var keywords_label: Label = $VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer/KeywordsLabel
+@onready var description_label: Label = $VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer/DescriptionLabel
 
 @export var card_name: String:
 	set(value):
 		card_name = value
 		if is_node_ready():
 			name_label.set_and_fit_text(size.x, card_name)
+
+@export var keywords: Array[String]:
+	set(value):
+		keywords = value
+		if is_node_ready():
+			_update_description()
 
 @export var description: String:
 	set(value):
@@ -62,9 +69,16 @@ func _update_description() -> void:
 		description_container.get_node("MarginContainer/Panel/MarginContainer").add_theme_constant_override("margin_%s" % dir, effective_container_margin)
 
 	description_label.add_theme_font_size_override("font_size", description_font_size)
+	description_container.visible = (keywords and !keywords.is_empty()) or (description and !description.is_empty())
+	if keywords and !keywords.is_empty():
+		keywords_label.visible = true
+		keywords_label.text = ", ".join(keywords)
+	else:
+		keywords_label.visible = false
+		keywords_label.text = ""
 	if description and !description.is_empty():
-		description_container.visible = true
+		description_label.visible = true
 		description_label.text = description
 	else:
-		description_container.visible = false
+		description_label.visible = false
 		description_label.text = ""

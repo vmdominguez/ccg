@@ -63,5 +63,9 @@ public class TestCard {
     AssertObject(negativeDiffColor).IsNotEqual(positiveDiffColor);
   }
 
-  public static IEnumerable<object[]> TestCardData => TestCardCollection.Shared.Select(c => new object[] { c.CardData });
+  public static IEnumerable<object[]> TestCardData => TestCardCollection.Shared.Select(c => c.CardData)
+    .Concat([
+      new WorkCardData("Test Added Art", TestColors.NextImage(0, new(1, 1)), 1, new(1, 1), ["Added Art"])
+    ])
+    .Select(o => new object[] { o });
 }

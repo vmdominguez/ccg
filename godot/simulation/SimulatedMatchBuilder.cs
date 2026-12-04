@@ -15,6 +15,8 @@ public record SimulatedMatch(MatchEngine MatchEngine, int PerspectivePlayerId, E
 }
 
 public class SimulatedMatchBuilder : MatchBuilder<SimulatedMatchBuilder> {
+  private static readonly string[] AugmentedCardDefinitionKeywords = ["Added Art"];
+
   public new SimulatedMatch Build() {
     Dictionary<int, CardData> cards = [];
     Dictionary<int, MatchWork> works = [];
@@ -37,7 +39,7 @@ public class SimulatedMatchBuilder : MatchBuilder<SimulatedMatchBuilder> {
     foreach (var cardDefinition in allCardDefinitions) {
       var art = CardArtPlaceholder.Next(cardDefinition.Id);
       cards[cardDefinition.Id] = cardDefinition switch {
-        WorkCardDefinition workCardDefinition => new WorkCardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost, workCardDefinition.Size.ToGodotI()),
+        WorkCardDefinition workCardDefinition => new WorkCardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost, workCardDefinition.Size.ToGodotI(), workCardDefinition is AugmentWorkCardDefinition ? AugmentedCardDefinitionKeywords : null),
         _ => new CardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost),
       };
       if (cardDefinition is WorkCardDefinition) {
