@@ -25,7 +25,7 @@ extends Control
 		if is_node_ready() and is_instance_valid(art_rect):
 			art_rect.texture = art
 			if !art and Engine.is_editor_hint():
-				art_rect.texture = load("res://art/img/card-art-placeholder.png")
+				art_rect.texture = load("res://art/img/card-art-placeholder-01.png")
 
 @export var max_name_font_size: int:
 	set(value):

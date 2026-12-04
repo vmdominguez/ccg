@@ -19,7 +19,7 @@ public partial class TestCard : Resource {
   [Export] public string Name { get; set; } = "Test Card";
   [Export] public CardDefinitionKind Kind { get; set; }
   [Export] public int BaseCost { get; set; }
-  [Export] public Texture2D Art { get; set; } = GD.Load<Texture2D>("res://art/img/card-art-placeholder.png");
+  [Export] public Texture2D Art { get; set; } = CardArtPlaceholder.Next(0);
   [Export] public string? Description { get; set; }
   [Export] public global::Godot.Collections.Dictionary<string, Variant>? Args { get; set; }
   [Export] public global::Godot.Collections.Dictionary<string, Resource>? Resources { get; set; }

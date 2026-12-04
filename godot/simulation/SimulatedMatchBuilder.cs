@@ -48,7 +48,7 @@ public class SimulatedMatchBuilder {
       .Select(instance => instance.Definition)
       .DistinctBy(def => def.Id);
     foreach (var cardDefinition in allCardDefinitions) {
-      var art = GD.Load<Texture2D>("res://art/img/card-art-placeholder.png");
+      var art = GD.Load<Texture2D>("res://art/img/card-art-placeholder-01.png");
       cards[cardDefinition.Id] = new CardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost);
       if (cardDefinition is WorkCardDefinition workCardDefinition) {
         works[cardDefinition.Id] = new MatchWork($"Card {cardDefinition.Id}", art);

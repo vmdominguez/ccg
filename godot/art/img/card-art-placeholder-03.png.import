@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c638f75rhwxsa"
-path="res://.godot/imported/card-art-placeholder.png-58ec65b91cc6a069f1e7a123ded199f8.ctex"
+uid="uid://58ca47rihhww"
+path="res://.godot/imported/card-art-placeholder-03.png-f0053d36eeb19591daa6f8869e2cca03.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/img/card-art-placeholder.png"
-dest_files=["res://.godot/imported/card-art-placeholder.png-58ec65b91cc6a069f1e7a123ded199f8.ctex"]
+source_file="res://art/img/card-art-placeholder-03.png"
+dest_files=["res://.godot/imported/card-art-placeholder-03.png-f0053d36eeb19591daa6f8869e2cca03.ctex"]
 
 [params]
 
