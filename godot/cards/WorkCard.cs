@@ -37,16 +37,16 @@ public partial class WorkCard : Card {
     SizeBadge.Set("background_spray_color", SizeBadgeBackgroundSprayColor);
   }
 
-  protected override void OnCardDataSet(CardData cardData) {
-    if (cardData is WorkCardData workCardData) {
+  protected override void OnCardDataSet(CardViewModel cardData) {
+    if (cardData is WorkCardViewModel workCardData) {
       WorkSize = workCardData.Size;
     }
     else {
-      GD.PushWarning($"{nameof(WorkCard)}.{nameof(CardData)} set with {nameof(Cards.CardData)} of type {typeof(CardData)}");
+      GD.PushWarning($"{nameof(WorkCard)}.{nameof(CardData)} set with {nameof(Cards.CardViewModel)} of type {typeof(CardViewModel)}");
     }
   }
 
-  public static WorkCard From(WorkCardData cardData, Color? sizeBadgeBackgroundSprayColor = null) {
+  public static WorkCard From(WorkCardViewModel cardData, Color? sizeBadgeBackgroundSprayColor = null) {
     var scene = GD.Load<PackedScene>(_workCardScenePath);
     var card = scene.Instantiate<WorkCard>();
 

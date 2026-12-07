@@ -18,10 +18,10 @@ public class SimulatedMatchBuilder : MatchBuilder<SimulatedMatchBuilder> {
   private static readonly string[] AugmentedCardDefinitionKeywords = ["Added Art"];
 
   public new SimulatedMatch Build() {
-    Dictionary<int, CardData> cards = [];
-    Dictionary<int, MatchWork> works = [];
-    Dictionary<int, MatchTeam> matchTeams = [];
-    Dictionary<int, MatchPlayer> matchPlayers = [];
+    Dictionary<int, CardViewModel> cards = [];
+    Dictionary<int, WorkViewModel> works = [];
+    Dictionary<int, TeamViewModel> matchTeams = [];
+    Dictionary<int, PlayerViewModel> matchPlayers = [];
 
     var matchEngine = base.Build();
 
@@ -39,17 +39,17 @@ public class SimulatedMatchBuilder : MatchBuilder<SimulatedMatchBuilder> {
     foreach (var cardDefinition in allCardDefinitions) {
       var art = CardArtPlaceholder.Next(cardDefinition.Id);
       cards[cardDefinition.Id] = cardDefinition switch {
-        WorkCardDefinition workCardDefinition => new WorkCardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost, workCardDefinition.Size.ToGodotI(), workCardDefinition is AugmentWorkCardDefinition ? AugmentedCardDefinitionKeywords : null),
-        _ => new CardData($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost),
+        WorkCardDefinition workCardDefinition => new WorkCardViewModel($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost, workCardDefinition.Size.ToGodotI(), workCardDefinition is AugmentWorkCardDefinition ? AugmentedCardDefinitionKeywords : null),
+        _ => new CardViewModel($"Card {cardDefinition.Id}", art, cardDefinition.BaseCost),
       };
       if (cardDefinition is WorkCardDefinition) {
-        works[cardDefinition.Id] = new MatchWork($"Card {cardDefinition.Id}", art);
+        works[cardDefinition.Id] = new WorkViewModel($"Card {cardDefinition.Id}", art);
       }
     }
     // make sure all works have MatchWorks mapped
     foreach (var placement in matchEngine.Wall.SelectMany(section => section.Works)) {
       if (!works.ContainsKey(placement.Work.Id)) {
-        works[placement.Work.Id] = new MatchWork($"Placed Work ${placement.Work.Id}", TestColors.NextImage(placement.Work.Id, new(1, 1)));
+        works[placement.Work.Id] = new WorkViewModel($"Placed Work ${placement.Work.Id}", TestColors.NextImage(placement.Work.Id, new(1, 1)));
       }
     }
 

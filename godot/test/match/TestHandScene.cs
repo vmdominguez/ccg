@@ -11,7 +11,7 @@ public partial class TestHandScene : Node2D {
 
   private int cardCount = 0;
 
-  private static Card.CardState From(CardData cardData) => new(cardData, cardData.BaseCost, false);
+  private static Card.CardState From(CardViewModel cardData) => new(cardData, cardData.BaseCost, false);
 
   public async void AddCard() {
     var cardIndex = cardCount;

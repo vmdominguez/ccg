@@ -18,7 +18,7 @@ public class TestCard {
 
   [TestCase]
   [DataPoint(nameof(TestCardData))]
-  public async Task WhenRendered_MatchesSnapshot(CardData cardData) {
+  public async Task WhenRendered_MatchesSnapshot(CardViewModel cardData) {
     var root = new Node();
     AddNode(root);
 
@@ -46,7 +46,7 @@ public class TestCard {
 
   [TestCase]
   public static void Costs_AffectBadgeValue() {
-    var cardData = new CardData("some card", new PlaceholderTexture2D(), 1);
+    var cardData = new CardViewModel("some card", new PlaceholderTexture2D(), 1);
     var card = Card.From(new Card.CardState(cardData, 2, false));
     AddNode(card);
 
@@ -65,7 +65,7 @@ public class TestCard {
 
   public static IEnumerable<object[]> TestCardData => TestCardCollection.Shared.Select(c => c.CardData)
     .Concat([
-      new WorkCardData("Test Added Art", TestColors.NextImage(0, new(1, 1)), 1, new(1, 1), ["Added Art"])
+      new WorkCardViewModel("Test Added Art", TestColors.NextImage(0, new(1, 1)), 1, new(1, 1), ["Added Art"])
     ])
     .Select(o => new object[] { o });
 }

@@ -5,7 +5,7 @@ using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot.Simulation;
 
-public record SimulatedMatchPlayer(Player Player, MatchPlayer MatchPlayer);
+public record SimulatedMatchPlayer(Player Player, PlayerViewModel MatchPlayer);
 
 public class MatchPlayerBuilder {
   private readonly PlayerBuilder _playerBuilder = new();

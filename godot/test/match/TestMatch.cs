@@ -21,7 +21,7 @@ namespace vmd.ccg.Godot.Test.Match;
 public class TestMatch {
   public static (MatchEngine MatchEngine, EntityMap EntityMap) CreateMatch(
     IEnumerable<WallVector> wallSizes,
-    IEnumerable<(int Id, TestCard Card)>? player2Cards = null,
+    IEnumerable<(int Id, TestCardData Card)>? player2Cards = null,
     int player1BaseAP = 3,
     int player2BaseAP = 3,
     params InitialTrigger[] triggers
@@ -55,7 +55,7 @@ public class TestMatch {
     var player2Works = additionalCards
       .SelectMany(c => c.Card.MatchWork is { } work
         ? [(c.Id, Work: work)]
-        : Enumerable.Empty<(int Id, MatchWork Work)>())
+        : Enumerable.Empty<(int Id, WorkViewModel Work)>())
       .ToDictionary(pair => pair.Id, pair => pair.Work);
 
     return (
@@ -65,8 +65,8 @@ public class TestMatch {
           .Concat(player2CardData)
           .DistinctBy(pair => pair.Key)
           .ToDictionary(pair => pair.Key, pair => pair.Value),
-        matchEngine.Players.ToDictionary(pair => pair.Key, pair => new MatchPlayer($"player {pair.Key + 1}")),
-        matchEngine.Teams.ToDictionary(t => t.Id, t => new MatchTeam(t.Id == 0 ? "Charolastras" : "GG's", TestColors.Next(t.Id))),
+        matchEngine.Players.ToDictionary(pair => pair.Key, pair => new PlayerViewModel($"player {pair.Key + 1}")),
+        matchEngine.Teams.ToDictionary(t => t.Id, t => new TeamViewModel(t.Id == 0 ? "Charolastras" : "GG's", TestColors.Next(t.Id))),
         testCards.Works
           .Concat(player2Works)
           .DistinctBy(pair => pair.Key)
@@ -148,7 +148,7 @@ public class TestMatch {
   }
 
   private MatchEngine SetupWithPlacements(IEnumerable<Func<MatchEngine, ICommand>>? commands = null) {
-    var p2WorkCard = (TestCard)TestCardCollection.Shared[3].Duplicate();
+    var p2WorkCard = (TestCardData)TestCardCollection.Shared[3].Duplicate();
     p2WorkCard.BaseCost = 0;
     var propsCard = TestCardCollection.Shared
       .Index()

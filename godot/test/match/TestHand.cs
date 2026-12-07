@@ -31,7 +31,7 @@ public class TestHand {
 
   public static IEnumerable<object[]> CardCounts => [[0], [1], [3]];
 
-  private static Card.CardState From(CardData cardData) => new(cardData, cardData.BaseCost, false);
+  private static Card.CardState From(CardViewModel cardData) => new(cardData, cardData.BaseCost, false);
 
   [TestCase]
   [DataPoint(nameof(CardCounts))]

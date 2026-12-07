@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://6ruounao5cvu" path="res://testdata/san-antonio-no-bushi.jpg" id="1_2hpv1"]
 [ext_resource type="Script" uid="uid://c2a5ykhwm33y5" path="res://test/TestCardCollection.cs" id="1_jwk6r"]
-[ext_resource type="Script" uid="uid://0jm6swac2vq" path="res://test/TestCard.cs" id="2_2hpv1"]
+[ext_resource type="Script" uid="uid://0jm6swac2vq" path="res://test/TestCardData.cs" id="2_2hpv1"]
 [ext_resource type="Resource" uid="uid://tr84frmoeksc" path="res://testdata/work_data.san_antonio_no_bushi.tres" id="2_qo6y8"]
 [ext_resource type="Texture2D" uid="uid://bikawmpqe14po" path="res://testdata/i-flowers.jpg" id="3_fd5gc"]
 [ext_resource type="Texture2D" uid="uid://bkrd0wtjw4tx" path="res://testdata/card-art-props.png" id="4_3ydhl"]

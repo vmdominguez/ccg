@@ -9,7 +9,7 @@ namespace vmd.ccg.Godot.Test;
 
 [GlobalClass]
 [Tool]
-public partial class TestCard : Resource {
+public partial class TestCardData : Resource {
   public enum CardDefinitionKind {
     Work,
     Props,
@@ -30,12 +30,12 @@ public partial class TestCard : Resource {
   public T? GetResource<T>(string key) where T : Resource
     => Resources is not null && Resources.TryGetValue(key, out var resource) && resource is T tResource ? tResource : null;
 
-  public CardData CardData => field ??= Kind switch {
-    CardDefinitionKind.Work => new WorkCardData(Name, Art, BaseCost, GetArg<Vector2I>("size")),
-    _ => new CardData(Name, Art, BaseCost, Description),
+  public CardViewModel CardData => field ??= Kind switch {
+    CardDefinitionKind.Work => new WorkCardViewModel(Name, Art, BaseCost, GetArg<Vector2I>("size")),
+    _ => new CardViewModel(Name, Art, BaseCost, Description),
   };
 
-  public MatchWork? MatchWork => field ??= Kind switch {
+  public WorkViewModel? MatchWork => field ??= Kind switch {
     CardDefinitionKind.Work => new(Name, Art, GetResource<WorkData>("work")),
     _ => null,
   };
@@ -44,6 +44,6 @@ public partial class TestCard : Resource {
     CardDefinitionKind.Work => new CoverWorkCardDefinition(id, BaseCost, GetArg<Vector2I>("size").ToWallVector()),
     CardDefinitionKind.Props => new PropsCardDefinition(id, BaseCost, GetArg<int>("score_delta")),
     CardDefinitionKind.Reduce => new ReduceCardDefinition(id, BaseCost, GetArg<int>("reduction")),
-    _ => throw new InvalidOperationException($"Cannot convert a {nameof(TestCard)} with {nameof(Kind)} {Kind} to {nameof(CardDefinition)}"),
+    _ => throw new InvalidOperationException($"Cannot convert a {nameof(TestCardData)} with {nameof(Kind)} {Kind} to {nameof(CardDefinition)}"),
   };
 }

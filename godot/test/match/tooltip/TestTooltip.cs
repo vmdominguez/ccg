@@ -37,7 +37,7 @@ public class TestTooltip {
     var scene = GD.Load<PackedScene>("res://match/tooltip/tooltip.tscn");
     var tooltip = scene.Instantiate<Godot.Match.Tooltip.Tooltip>();
     tooltip.Content = [new WorkArtistsTooltipContent(
-      TestCardCollection.Shared.First(c => c.Kind == TestCard.CardDefinitionKind.Work).GetResource<WorkData>("work")!
+      TestCardCollection.Shared.First(c => c.Kind == TestCardData.CardDefinitionKind.Work).GetResource<WorkData>("work")!
     )];
 
     var subviewport = new SubViewport() {

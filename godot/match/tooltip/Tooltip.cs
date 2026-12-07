@@ -36,7 +36,7 @@ public partial class Tooltip : PanelContainer {
       if (Engine.IsEditorHint()) {
         content = [
           new WorkArtistsTooltipContent(
-            TestCardCollection.Shared.First(c => c.Kind == TestCard.CardDefinitionKind.Work).GetResource<WorkData>("work")!
+            TestCardCollection.Shared.First(c => c.Kind == TestCardData.CardDefinitionKind.Work).GetResource<WorkData>("work")!
           ),
           new Label() { Owner = null, Text = "This is preview content in another section." },
         ];
