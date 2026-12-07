@@ -11,6 +11,24 @@ namespace vmd.ccg.Godot.Test.Match.Tooltip;
 [TestSuite]
 [RequireGodotRuntime]
 public class TestTooltip {
+  [TestCase(1000, 300, 416, 1000 - TooltipLayer.MarginX, TestName = "ShrinksOnRightWhenItHasMoreRoom")]
+  [TestCase(1000, 600, TooltipLayer.MarginX, 584, TestName = "ShrinksOnLeftWhenItHasMoreRoom")]
+  [TestCase(2000, 100, 216, 1016, TestName = "KeepsMaxWidthOnRight")]
+  [TestCase(2000, 1500, 684, 1484, TestName = "KeepsMaxWidthOnLeft")]
+  public static async Task ShowTooltip_FitsBesideTarget(int viewportWidth, float targetX, float expectedStartX, float expectedEndX) {
+    var viewport = AddNode(new SubViewport() { Size = new Vector2I(viewportWidth, 600) });
+    var layer = new TooltipLayer();
+    viewport.AddChild(layer);
+
+    layer.ShowTooltip(new Rect2(targetX, 0, 100, 100), [new CardsKeywordTooltipContent("Added Art")], new Vector2(16, 0));
+    for (var i = 0; i < 3; i++) {
+      await layer.ToSignal(layer.GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    AssertThat(layer.Tooltip.Position.X).IsEqualApprox(expectedStartX, 1);
+    AssertThat(layer.Tooltip.Position.X + layer.Tooltip.Size.X).IsEqualApprox(expectedEndX, 1);
+  }
+
   [TestCase]
   public static async Task MatchesSnapshot() {
     var root = new Node();

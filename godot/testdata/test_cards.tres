@@ -62,7 +62,6 @@ script = ExtResource("2_2hpv1")
 Name = "Prep"
 Kind = 2
 BaseCost = 1
-Art = ExtResource("7_l5ewm")
 Description = "Reduce the cost of the next work card you play by 1."
 Args = Dictionary[String, Variant]({
 "reduction": "1"

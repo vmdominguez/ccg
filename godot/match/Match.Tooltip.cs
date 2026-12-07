@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match;
@@ -13,8 +14,18 @@ public partial class Match {
   private void OnCardHovered(Card card) {
     if (card.HandIndex >= 0 && PerspectivePlayer is not null
       && PerspectivePlayer.Hand[card.HandIndex].Definition is WorkCardDefinition workCardDefinition) {
+      List<Control> content = [];
+
       if (Context?.EntityMap.Works[workCardDefinition.Id].WorkData is { } workData) {
-        TooltipLayer.ShowTooltip(card.GetGlobalRect(), [new WorkArtistsTooltipContent(workData)], TooltipOffset);
+        content.Add(new WorkArtistsTooltipContent(workData));
+      }
+
+      foreach (var keyword in card.Keywords) {
+        content.Add(new CardsKeywordTooltipContent(keyword));
+      }
+
+      if (content.Count != 0) {
+        TooltipLayer.ShowTooltip(card.GetGlobalRect(), content, TooltipOffset);
       }
     }
   }

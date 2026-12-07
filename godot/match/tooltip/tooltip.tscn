@@ -5,6 +5,7 @@
 
 [sub_resource type="SystemFont" id="SystemFont_ygdp1"]
 font_names = PackedStringArray("Sans-Serif")
+subpixel_positioning = 0
 
 [sub_resource type="Theme" id="Theme_sh3tl"]
 default_font = ExtResource("1_1hoiu")
@@ -27,6 +28,9 @@ border_width_bottom = 2
 border_color = Color(0.30980393, 0.30980393, 0.30980393, 1)
 
 [node name="Tooltip" type="PanelContainer" unique_id=413052190]
+custom_maximum_size = Vector2(800, -1)
+size_flags_horizontal = 0
+size_flags_vertical = 0
 mouse_filter = 2
 theme = SubResource("Theme_sh3tl")
 theme_override_styles/panel = SubResource("StyleBoxFlat_sh3tl")
@@ -34,4 +38,6 @@ script = ExtResource("2_b5oao")
 
 [node name="ContentContainer" type="VBoxContainer" parent="." unique_id=892303110]
 layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
 mouse_filter = 2

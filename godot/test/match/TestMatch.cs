@@ -123,7 +123,7 @@ public class TestMatch {
       $"{nameof(TestMatch)}.{nameof(ExecutingCommands_UpdatesCoreStateAndMatchesSnapshot)}.card_hovered");
 
     _match.Hand.DragCard(0);
-    AssertThat(_match.TooltipLayer.Tooltip.Visible).IsFalse();
+    AssertThat(_match.TooltipLayer.GetNodeOrNull("Tooltip")?.IsQueuedForDeletion() ?? false).IsTrue();
     _match.Hand.StopDraggingCard();
 
     // play a card

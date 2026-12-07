@@ -3,11 +3,17 @@
 [ext_resource type="FontFile" uid="uid://b4st0lqgmwqlc" path="res://art/fonts/Timegoing Regular.ttf" id="1_cjfk0"]
 [ext_resource type="FontFile" uid="uid://ceg1mdvccdifq" path="res://art/fonts/DropShade-Regular.ttf" id="1_e1x85"]
 
+[sub_resource type="FontVariation" id="FontVariation_iku73"]
+base_font = ExtResource("1_cjfk0")
+variation_embolden = 0.5
+
 [sub_resource type="SystemFont" id="SystemFont_7wpiw"]
 font_names = PackedStringArray("Sans-Serif")
 
 [resource]
 default_font = ExtResource("1_e1x85")
+KeywordLabel/base_type = &"Label"
+KeywordLabel/fonts/font = SubResource("FontVariation_iku73")
 ReadableLabel/base_type = &"Label"
 ReadableLabel/fonts/font = ExtResource("1_cjfk0")
 TooltipLabel/font_sizes/font_size = 36
@@ -16,3 +22,4 @@ UltraReadableLabel/base_type = &"Label"
 UltraReadableLabel/fonts/font = SubResource("SystemFont_7wpiw")
 game/colors/negative = Color(0.9019608, 0.20392157, 0.13725491, 1)
 game/colors/positive = Color(0.36862746, 0.7411765, 0.20784314, 1)
+game/colors/tooltip_emphasis = Color(0.88, 0.68992, 0.1672, 1)
