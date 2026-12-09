@@ -6,6 +6,7 @@ using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Match.Events;
 using vmd.ccg.Core.Match;
 using vmd.ccg.Core.Match.Triggers;
+using vmd.ccg.Core.Simulation;
 
 public class MatchEngineTest {
   [Fact]
@@ -57,6 +58,27 @@ public class MatchEngineTest {
     Assert.False(player1.Active);
     Assert.False(player2.Active);
     Assert.True(player3.Active);
+  }
+
+  [Fact]
+  public void GivenMatchStarted_WhenPlayerStartAPHasReachedMaxStartAP_ThenStartAPAndAPDoNotExceedMaxStartAP() {
+    var player1 = new Player(1, TestUtils.GenerateTestCards(10), baseAP: 1, maxStartAP: 2);
+    var player2 = new Player(2, TestUtils.GenerateTestCards(10), baseAP: 1, maxStartAP: 2);
+    var matchEngine = new MatchEngine(
+      new WallVector(5, 5),
+      [new Team(1, player1), new Team(2, player2)]
+    );
+    matchEngine.ExecuteCommand(new StartMatchCommand());
+
+    matchEngine.EndCurrentTeamTurn();
+    matchEngine.EndCurrentTeamTurn();
+    player1.StartAP.Should().Be(player1.MaxStartAP);
+    player1.AP.Should().Be(player1.MaxStartAP);
+
+    matchEngine.EndCurrentTeamTurn();
+    matchEngine.EndCurrentTeamTurn();
+    player1.StartAP.Should().BeLessThanOrEqualTo(player1.MaxStartAP);
+    player1.AP.Should().BeLessThanOrEqualTo(player1.MaxStartAP);
   }
 
   [Fact]

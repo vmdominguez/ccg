@@ -17,7 +17,7 @@ public partial class Match {
 
   private static string EventToString(EntityMap entityMap, IEvent @event) => @event switch {
     TurnStartedEvent e => $"{entityMap.Teams[e.Team.Id].Name} started their turn",
-    PlayerAPChangedEvent e => $"{entityMap.Players[e.Player.Id].Name} AP set to {e.AP} ({(e.Delta > 0 ? "+" : "")}{e.Delta})",
+    PlayerAPChangedEvent e => $"{entityMap.Players[e.Player.Id].Name} AP set to {e.AP}{(e.StartAP is null ? "" : $", start AP set to {e.StartAP}")})",
     CardsDrawnEvent e => $"{entityMap.Players[e.Player.Id].Name} drew [{string.Join(", ", e.Cards.Select(card => entityMap.Cards[card.Definition.Id].Name))}]",
     CardPlayedEvent e => $"{entityMap.Players[e.Player.Id].Name} played {entityMap.Cards[e.Card.Definition.Id].Name} ({e.Cost} AP)",
     WorkPlacedEvent e => $"{entityMap.Players[e.Player.Id].Name} placed work {entityMap.Works[e.Placement.Work.Id].Name} at {e.Placement.Position} in wall section {e.WallSectionIndex}",

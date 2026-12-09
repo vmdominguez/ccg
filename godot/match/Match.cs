@@ -49,7 +49,11 @@ public partial class Match : Node2D {
   public override void _Ready() {
     if (Context == null) {
       if (Debug) {
-        var testMatch = TestMatch.CreateMatch([new WallVector(6, 2)], triggers: [new MatchPointWinCondition(50)]);
+        var testMatch = TestMatch.CreateMatch(
+          [new WallVector(6, 2)],
+          player1BaseAP: 1, player2BaseAP: 1,
+          triggers: [new MatchPointWinCondition(20)]
+        );
         var matchEngine = testMatch.MatchEngine;
         Context = new(
           matchEngine.Teams[0].Players.First().Key,

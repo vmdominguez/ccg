@@ -11,7 +11,15 @@ internal sealed record StartTurnAction : IAction {
       if (context.MatchEngine.Turn != 0 || context.MatchEngine.CurrentTeamIndex != 0) {
         context.EnqueueAction(new DrawCardsAction(player, 1));
       }
-      context.EnqueueAction(new SetPlayerAPAction(player, player.BaseAP));
+
+      int ap = player.StartAP;
+      int? startAP = null;
+      if (context.MatchEngine.Turn != 0 && player.StartAP < player.MaxStartAP) {
+        ap = player.StartAP + 1;
+        startAP = ap;
+      }
+
+      context.EnqueueAction(new SetPlayerAPAction(player, ap, startAP));
     }
   }
 }

@@ -155,7 +155,7 @@ public class TestMatch {
       .First(p => p.Item.CardDefinition(p.Index) is PropsCardDefinition);
     var testMatch = CreateMatch(
       WallSizes,
-      player1BaseAP: 5,
+      player1BaseAP: 4,
       player2Cards: [..
         Enumerable.Range(0, 9).Select(_ => propsCard),
         (9, p2WorkCard)

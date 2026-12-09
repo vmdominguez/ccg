@@ -19,11 +19,11 @@ public static class TestUtils {
       [
         new Team(
           1,
-          new Player(0, GenerateTestCards([0, 1, 0]), 4)
+          new Player(0, GenerateTestCards([0, 1, 0]), baseAP: 4)
         ),
         new Team(
           2,
-          new Player(1, GenerateTestCards([0, 1, 2]))
+          new Player(1, GenerateTestCards([0, 1, 2]), baseAP: 3)
         ),
       ],
       new MatchPointWinCondition(5)
@@ -42,11 +42,11 @@ public static class TestUtils {
       [
         new Team(
           1,
-          new Player(99, GenerateTestCards(Enumerable.Range(0, 5)))
+          new Player(99, GenerateTestCards(Enumerable.Range(0, 5)), baseAP: 3)
         ),
         new Team(
           2,
-          new Player(34, GenerateTestCards(Enumerable.Range(5, 5)), 5)
+          new Player(34, GenerateTestCards(Enumerable.Range(5, 5)), baseAP: 5)
         ),
       ],
       new MatchPointWinCondition(matchPoint)

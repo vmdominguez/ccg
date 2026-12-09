@@ -232,10 +232,13 @@
         {
           Type: PlayerAPChangedEvent,
           Args: {
-            AP: 3,
-            Delta: 3,
+            AP: {
+              Value: 3,
+              Delta: 3
+            },
             Description: Player 99 AP set to 3 (+3),
-            Player: Player_1
+            Player: Player_1,
+            StartAP: null
           }
         },
         {
@@ -253,10 +256,13 @@
         {
           Type: PlayerAPChangedEvent,
           Args: {
-            AP: 5,
-            Delta: 5,
+            AP: {
+              Value: 5,
+              Delta: 5
+            },
             Description: Player 34 AP set to 5 (+5),
-            Player: Player_2
+            Player: Player_2,
+            StartAP: null
           }
         },
         {
@@ -305,10 +311,13 @@
         {
           Type: PlayerAPChangedEvent,
           Args: {
-            AP: 0,
-            Delta: -3,
+            AP: {
+              Value: 0,
+              Delta: -3
+            },
             Description: Player 99 AP set to 0 (-3),
-            Player: Player_1
+            Player: Player_1,
+            StartAP: null
           }
         }
       ]

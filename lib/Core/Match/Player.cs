@@ -5,13 +5,17 @@ namespace vmd.ccg.Core.Match;
 /// <summary>
 /// Represents the state of a player within a single match.
 /// </summary>
-public class Player(int id, IEnumerable<CardDefinition> initialCards, int baseAP = 3) {
+public class Player(int id, IEnumerable<CardDefinition> initialCards, int baseAP = 1, int maxStartAP = 6) {
   public int Id => id;
   internal int BaseAP { get; } = baseAP;
   /// <summary>
   /// The amount of AP this player starts with each turn.
   /// </summary>
   public int StartAP { get; internal set; } = baseAP;
+  /// <summary>
+  /// The maximum AP that this player can start their turn with.
+  /// </summary>
+  public int MaxStartAP { get; } = maxStartAP;
   /// <summary>
   /// Indicates whether this player's team is the match's current team and the player has NOT ended their turn.
   /// </summary>

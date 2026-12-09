@@ -15,7 +15,7 @@ public partial class Match {
       UpdateAPBadge();
 
       foreach (var card in Hand.GetCards()) {
-        card.Glow = context.Event.AP >= card.CurrentCost;
+        card.Glow = context.Event.AP.Value >= card.CurrentCost;
       }
     }
   }
