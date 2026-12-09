@@ -22,4 +22,4 @@ UltraReadableLabel/base_type = &"Label"
 UltraReadableLabel/fonts/font = SubResource("SystemFont_7wpiw")
 game/colors/negative = Color(0.9019608, 0.20392157, 0.13725491, 1)
 game/colors/positive = Color(0.36862746, 0.7411765, 0.20784314, 1)
-game/colors/tooltip_emphasis = Color(0.88, 0.68992, 0.1672, 1)
+game/colors/tooltip_emphasis = Color(0.8784314, 0.6901961, 0.16862746, 1)

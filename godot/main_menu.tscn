@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://c0fd6g3auyjrc"]
+
+[ext_resource type="Texture2D" uid="uid://hjvfmk5dk671" path="res://art/img/hi-how-are-you-original.jpeg" id="1_06t4h"]
+[ext_resource type="Script" uid="uid://ctij18v7whsj8" path="res://MainMenu.cs" id="1_7vrkn"]
+[ext_resource type="AudioStream" uid="uid://dy7j4ytpivrt4" path="res://art/audio/punk-behavior-v1.7.wav" id="3_fu7sn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_06t4h"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7vrkn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fu7sn"]
+
+[sub_resource type="Theme" id="Theme_06t4h"]
+default_font_size = 48
+Button/colors/font_hover_color = Color(0.88, 0.7392, 0.35199997, 1)
+Button/colors/font_pressed_color = Color(0.8784314, 0.6901961, 0.16862746, 1)
+Button/styles/hover = SubResource("StyleBoxEmpty_06t4h")
+Button/styles/hover_pressed = null
+Button/styles/normal = SubResource("StyleBoxEmpty_7vrkn")
+Button/styles/pressed = SubResource("StyleBoxEmpty_fu7sn")
+
+[node name="MainMenu" type="Control" unique_id=209261193]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_06t4h")
+script = ExtResource("1_7vrkn")
+
+[node name="Background" type="TextureRect" parent="." unique_id=191108761]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.0581679, 1.0581679)
+offset_transform_enabled = true
+offset_transform_pivot_ratio = Vector2(0.39, 0.5)
+mouse_filter = 2
+texture = ExtResource("1_06t4h")
+stretch_mode = 6
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1464639555]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="MenuItems" type="VBoxContainer" parent="MarginContainer" unique_id=950282949]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+
+[node name="NewMatchButton" type="Button" parent="MarginContainer/MenuItems" unique_id=1568499468]
+layout_mode = 2
+text = "New Match"
+alignment = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1267458902]
+stream = ExtResource("3_fu7sn")
+volume_db = -30.0
+autoplay = true
