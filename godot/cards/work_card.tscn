@@ -22,28 +22,16 @@ SizeBadgeBackgroundSprayColor = Color(0, 0, 0, 1)
 [node name="GlowPanel" parent="." index="0" unique_id=172763375]
 theme_override_styles/panel = SubResource("StyleBoxFlat_kdb76")
 
-[node name="BackgroundSpray" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer" parent_id_path=PackedInt32Array(707893947) index="0" unique_id=115269202]
-custom_minimum_size = Vector2(248, 55)
-
-[node name="Name" parent="CardFacePanel/CardFace/VBoxContainer/AspectRatioContainer/Art/NamePlate/CenterContainer/MarginContainer" parent_id_path=PackedInt32Array(176028984) index="0" unique_id=1412840258]
-theme_override_font_sizes/font_size = 13
-
-[node name="KeywordsLabel" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1633272063) index="0" unique_id=948202934]
-visible = false
-
-[node name="DescriptionLabel" parent="CardFacePanel/CardFace/VBoxContainer/DescriptionContainer/MarginContainer/Panel/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1633272063) index="1" unique_id=114778763]
-visible = false
-
 [node name="SizeBadge" parent="." index="3" unique_id=2016226393 instance=ExtResource("2_3dgrc")]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -12.0
-offset_top = -38.0
-offset_right = 35.5
-offset_bottom = 12.0
-grow_vertical = 0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -35.5
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 38.0
+grow_horizontal = 0
 background_spray_color = Color(0, 0, 0, 1)
 icon_texture = ExtResource("3_kdb76")
 value = Vector2i(0, 0)
