@@ -3,6 +3,7 @@
     <Project Path="godot/ccg.csproj">
       <BuildType Project="Debug" />
     </Project>
+    <Project Path="godot/ModelDb.Generator/ModelDb.Generator.csproj" />
   </Folder>
   <Folder Name="/lib/">
     <Project Path="lib/Core.Serialization.Json/Core.Serialization.Json.csproj" />

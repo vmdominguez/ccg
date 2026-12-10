@@ -10,17 +10,17 @@ namespace vmd.ccg.Godot.Match;
 
 // this logic will live in multiple other places once decks, players, etc are customizable...
 public static class NewMatch {
-  private record CardCount(string Slug, int Count) {
-    public static implicit operator CardCount((string Slug, int Count) tuple) => new(tuple.Slug, tuple.Count);
+  private record CardCount(CardModel Card, int Count) {
+    public static implicit operator CardCount((CardModel Card, int Count) tuple) => new(tuple.Card, tuple.Count);
   }
 
   private static readonly IReadOnlyList<CardCount> _player1Cards = [
-    ("props", 3),
-    ("essex-samurai", 1),
+    (ModelDb.Cards.Props, 3),
+    (ModelDb.Cards.EssexSamurai, 1),
   ];
   private static readonly IReadOnlyList<CardCount> _player2Cards = [
-    ("props", 3),
-    ("essex-samurai", 1),
+    (ModelDb.Cards.Props, 3),
+    (ModelDb.Cards.EssexSamurai, 1),
   ];
   private static readonly IReadOnlyList<IEnumerable<CardCount>> _allCards = [
     _player1Cards,
@@ -35,7 +35,7 @@ public static class NewMatch {
     );
 
     var allCardModels = _allCards
-      .SelectMany(cards => cards.Select(c => ModelDb.Cards[c.Slug]))
+      .SelectMany(cards => cards.Select(c => c.Card))
       .DistinctBy(c => c.Definition.Id);
     var entityMap = new EntityMap(
       allCardModels.ToDictionary(c => c.Definition.Id, ModelDb.GetCardViewModel),
@@ -57,5 +57,5 @@ public static class NewMatch {
 
 
   private static IEnumerable<CardDefinition> GetDefinitions(IEnumerable<CardCount> cards)
-    => cards.SelectMany(c => Enumerable.Repeat(ModelDb.Cards[c.Slug].Definition, c.Count));
+    => cards.SelectMany(c => Enumerable.Repeat(c.Card.Definition, c.Count));
 }

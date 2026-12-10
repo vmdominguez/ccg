@@ -10,11 +10,10 @@ namespace vmd.ccg.Godot.Test;
 public class TestModelDb {
   [TestCase]
   public async Task MatchesSnapshot() {
-    var converted = ModelDb.Cards
-      .ToDictionary(
-        pair => pair.Key,
-        pair => new { DefinitionType = pair.Value.Definition.GetType(), Card = pair.Value }
-      );
+    var converted = ModelDb.Cards.All.ToDictionary(
+      card => card.Name,
+      card => new { DefinitionType = card.Definition.GetType(), Card = card }
+    );
 
     await TestSnapshots.VerifyObject(
       converted,
@@ -22,7 +21,19 @@ public class TestModelDb {
       $"{nameof(TestModelDb)}.{nameof(MatchesSnapshot)}");
   }
 
-  private static IEnumerable<object[]> Cards => ModelDb.Cards.Select(c => new object[] { c.Value });
+  private static IEnumerable<object[]> Cards => ModelDb.Cards.All.Select(card => new object[] { card });
+
+  [TestCase]
+  public static void GeneratedPropertiesReferenceRegisteredCards() {
+    Assertions.AssertThat(ReferenceEquals(
+      ModelDb.Cards.Props,
+      ModelDb.Cards.All.Single(card => card.Name == "Props")
+    )).IsTrue();
+    Assertions.AssertThat(ReferenceEquals(
+      ModelDb.Cards.EssexSamurai,
+      ModelDb.Cards.All.Single(card => card.Name == "Essex Samurai")
+    )).IsTrue();
+  }
 
   [TestCase]
   [RequireGodotRuntime]

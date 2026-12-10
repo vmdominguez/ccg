@@ -2,6 +2,10 @@
   <ItemGroup>
     <ProjectReference Include="..\lib\Core\Core.csproj" />
     <ProjectReference Include="..\lib\Core.Simulation\Core.Simulation.csproj" />
+    <ProjectReference Include="ModelDb.Generator\ModelDb.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="ModelDb.Generator/**/*.cs" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

@@ -80,7 +80,7 @@ public class TestMatch {
   private Godot.Match.Match _match = null!;
   private Viewport _viewport = null!;
 
-  private void Setup(MatchEngine matchEngine, EntityMap entityMap, bool connectCommandSubmitted = true) {
+  private void Setup(MatchEngine matchEngine, EntityMap entityMap, bool connectCommandSubmitted = true, bool enableAI = true) {
     _context = new MatchContext(
       matchEngine.Teams[0].Players.First().Key,
       GD.Load<PackedScene>("res://test/match/test_match_wall.tscn"),
@@ -90,6 +90,7 @@ public class TestMatch {
     var scene = GD.Load<PackedScene>("res://match/match.tscn");
     _match = scene.Instantiate<Godot.Match.Match>();
     _match.Hand.EnableMouseInput = false;
+    _match.EnableAI = enableAI;
     _match.Context = _context;
     _match.SetMatchState(matchEngine);
     matchEngine.CommandExecuted += _match.OnCommandExecuted;
@@ -270,7 +271,7 @@ public class TestMatch {
   public async Task CommandsSubmittedByNonPerspectivePlayer_UpdateMatchState() {
     var testMatch = CreateMatch(WallSizes);
     var matchEngine = testMatch.MatchEngine;
-    Setup(matchEngine, testMatch.EntityMap);
+    Setup(matchEngine, testMatch.EntityMap, enableAI: false);
     matchEngine.ExecuteCommand(new StartMatchCommand());
     await _match.ToSignal(_match, Godot.Match.Match.SignalName.MatchLogEntryProcessed);
     // end the first player's turn

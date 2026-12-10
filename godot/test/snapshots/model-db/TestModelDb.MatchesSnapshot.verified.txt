@@ -1,5 +1,5 @@
 ﻿{
-  essex-samurai: {
+  Essex Samurai: {
     DefinitionType: CoverWorkCardDefinition,
     Card: {
       Name: Essex Samurai,
@@ -10,11 +10,10 @@
         },
         Id: 1,
         BaseCost: 4
-      },
-      Slug: essex-samurai
+      }
     }
   },
-  props: {
+  Props: {
     DefinitionType: PropsCardDefinition,
     Card: {
       Name: Props,
@@ -22,8 +21,7 @@
         ScoreDelta: 1,
         BaseCost: 1
       },
-      Description: Add 1 to your team's score,
-      Slug: props
+      Description: Add 1 to your team's score
     }
   }
 }

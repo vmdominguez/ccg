@@ -39,6 +39,8 @@ public partial class Match : Node2D {
   [Export]
   public bool Debug { get; set; } = false;
 
+  public bool EnableAI { get; set; } = true;
+
   public void SetMatchState(IMatchState matchState) {
     _lastObservedMatchState = matchState;
     if (IsNodeReady()) {
@@ -70,13 +72,15 @@ public partial class Match : Node2D {
     ResetMatchVisuals();
 
     // wire up AI commands when the perspective player is not active
-    MatchLogEntryProcessed += async (_) => {
-      if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
-        // add a random delay for the AI to appear to "think"
-        await ToSignal(GetTree().CreateTimer(Random.Shared.NextDouble() * 2), Timer.SignalName.Timeout);
-        SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
-      }
-    };
+    if (EnableAI) {
+      MatchLogEntryProcessed += async (_) => {
+        if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
+          // add a random delay for the AI to appear to "think"
+          await ToSignal(GetTree().CreateTimer(Random.Shared.NextDouble() * 2), Timer.SignalName.Timeout);
+          SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
+        }
+      };
+    }
   }
 
   private void ResetMatchVisuals() {
@@ -121,7 +125,7 @@ public partial class Match : Node2D {
     var timer = GetTree().CreateTimer(1);
     timer.Connect(Timer.SignalName.Timeout, Callable.From(() => {
       if (_lastObservedMatchState.Started) {
-        if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
+        if (EnableAI && PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
           SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
         }
       }
