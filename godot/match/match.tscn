@@ -5,17 +5,27 @@
 [ext_resource type="PackedScene" uid="uid://cqmi8nny4rf4x" path="res://badge.tscn" id="3_bv6ra"]
 [ext_resource type="Texture2D" uid="uid://ct50krns7306s" path="res://art/icons/icon-arrow-left.svg" id="3_is1rr"]
 [ext_resource type="Shader" uid="uid://c42rggqmrgrmk" path="res://shaders/drop_shadow.gdshader" id="3_o01mu"]
+[ext_resource type="Texture2D" uid="uid://c3xputoc7ocdw" path="res://art/icons/icon-durability.svg" id="4_bv6ra"]
 [ext_resource type="Script" uid="uid://cimt6iij6j05k" path="res://DropShadowButton.cs" id="4_fy4bm"]
 [ext_resource type="Script" uid="uid://g24pakoyjq1" path="res://match/center_message.gd" id="4_k8j4r"]
 [ext_resource type="Texture2D" uid="uid://bucd24ogqc3ut" path="res://art/img/badge-bg.png" id="4_m6kq4"]
 [ext_resource type="Texture2D" uid="uid://dx0yd3bri364w" path="res://art/icons/icon-cost.svg" id="5_bv6ra"]
 [ext_resource type="Script" uid="uid://ob6dolt7swbn" path="res://match/tooltip/TooltipLayer.cs" id="5_k8j4r"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8s50u"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m6kq4"]
 shader = ExtResource("3_o01mu")
 shader_parameter/shadow_color = Color(1, 1, 1, 1)
 shader_parameter/shadow_offset = Vector2(0, 0)
 shader_parameter/shadow_softness = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qom87"]
+shader = ExtResource("3_o01mu")
+shader_parameter/shadow_color = Color(1, 1, 1, 1)
+shader_parameter/shadow_offset = Vector2(0, 0)
+shader_parameter/shadow_softness = 0.0
+
+[sub_resource type="Theme" id="Theme_m6kq4"]
+default_font_size = 28
 
 [node name="Match" type="Node2D" unique_id=1647729154]
 script = ExtResource("1_bfv77")
@@ -70,17 +80,32 @@ theme_override_constants/margin_bottom = 42
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TopSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer" unique_id=617777546]
-layout_mode = 2
-mouse_filter = 2
-alignment = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="UILayer/UI/HUD/VBoxContainer/TopSection" unique_id=655960632]
+[node name="TopSection" type="MarginContainer" parent="UILayer/UI/HUD/VBoxContainer" unique_id=655960632]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_right = 24
 
-[node name="TeamScores" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer/TopSection/MarginContainer" unique_id=486053055]
+[node name="TopLeftSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer/TopSection" unique_id=26534264]
+layout_mode = 2
+
+[node name="ExitButton" type="TextureButton" parent="UILayer/UI/HUD/VBoxContainer/TopSection/TopLeftSection" unique_id=475467960]
+material = SubResource("ShaderMaterial_m6kq4")
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+tooltip_text = "Exit to Main Menu"
+texture_normal = ExtResource("4_bv6ra")
+ignore_texture_size = true
+stretch_mode = 0
+flip_h = true
+script = ExtResource("4_fy4bm")
+metadata/_custom_type_script = "uid://cimt6iij6j05k"
+
+[node name="TopRightSection" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer/TopSection" unique_id=617777546]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="TeamScores" type="HBoxContainer" parent="UILayer/UI/HUD/VBoxContainer/TopSection/TopRightSection" unique_id=486053055]
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -104,13 +129,13 @@ icon_texture = ExtResource("5_bv6ra")
 icon_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
 icon_drop_shadow = true
 icon_drop_shadow_color = Color(0.18039216, 0.07450981, 0.2509804, 1)
-value = Vector2i(3, 3)
+value = Vector2i(1, 1)
 vector_separator = "/"
 margin = 10
 font_size = 36
 
 [node name="EndTurnButton" type="TextureButton" parent="UILayer/UI/HUD/VBoxContainer/BottomSection" unique_id=355703249]
-material = SubResource("ShaderMaterial_8s50u")
+material = SubResource("ShaderMaterial_qom87")
 custom_minimum_size = Vector2(150, 100)
 layout_mode = 2
 tooltip_text = "End turn"
@@ -141,10 +166,19 @@ script = ExtResource("4_k8j4r")
 layer = 2
 script = ExtResource("5_k8j4r")
 
+[node name="ExitConfirmationDialog" type="ConfirmationDialog" parent="." unique_id=1689474571]
+oversampling_override = 1.0
+title = "Exit?"
+size = Vector2i(426, 150)
+theme = SubResource("Theme_m6kq4")
+dialog_text = "Exit to Main Menu?"
+
 [connection signal="CardDragStopped" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardDragStopped"]
 [connection signal="CardHovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardHovered"]
 [connection signal="CardPlaced" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardPlaced"]
 [connection signal="CardTargetAcquired" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardTargetAcquired"]
 [connection signal="CardTargetSelected" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardTargetSelected"]
 [connection signal="CardUnhovered" from="UILayer/UI/MarginContainer/Hand" to="." method="OnCardUnhovered"]
+[connection signal="pressed" from="UILayer/UI/HUD/VBoxContainer/TopSection/TopLeftSection/ExitButton" to="." method="ShowExitConfirmationDialog"]
 [connection signal="pressed" from="UILayer/UI/HUD/VBoxContainer/BottomSection/EndTurnButton" to="." method="EndTurn"]
+[connection signal="confirmed" from="ExitConfirmationDialog" to="." method="ExitToMainMenu"]

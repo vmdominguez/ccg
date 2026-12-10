@@ -10,7 +10,8 @@ public partial class Match {
   private Control UI => GetNode<Control>("UILayer/UI");
   private Label CenterMessage => UI.GetNode<Label>("CenterContainer/CenterMessage");
   private Control HUD => UI.GetNode<Control>("HUD");
-  private HBoxContainer TeamScores => HUD.GetNode<HBoxContainer>("VBoxContainer/TopSection/MarginContainer/TeamScores");
+  private MarginContainer TopSection => HUD.GetNode<MarginContainer>("VBoxContainer/TopSection");
+  private HBoxContainer TeamScores => TopSection.GetNode<HBoxContainer>("TopRightSection/TeamScores");
   public TeamScore GetTeamScore(IMatchState matchState, int teamId)
     => TeamScores.GetChild<TeamScore>(matchState.Teams.Index().First(t => t.Item.Id == teamId).Index);
   private Control APBadge => HUD.GetNode<Control>("VBoxContainer/BottomSection/APBadge");
@@ -22,6 +23,10 @@ public partial class Match {
 
     SubmitCommand(new EndTurnCommand(Context.PerspectivePlayerId));
   }
+
+  public void ShowExitConfirmationDialog() => GetNode<ConfirmationDialog>("ExitConfirmationDialog").PopupCenteredClamped();
+
+  public void ExitToMainMenu() => GetTree().ChangeSceneToFile("res://main_menu.tscn");
 
   private void OnMatchStarted(EventContext<MatchStartedEvent> context) {
     CenterMessage.Call("enqueue_message", "Match Start", context.Barrier);
@@ -52,7 +57,7 @@ public partial class Match {
 
   private void ToggleHUD(bool enabled, Node? root = null) {
     root ??= HUD;
-    foreach (var child in root.GetChildren()) {
+    foreach (var child in root.GetChildren().Where(c => c.Name != "TopLeftSection")) {
       if (child is BaseButton baseButton) {
         if (baseButton is DropShadowButton dropShadowButton) {
           if (enabled) {
