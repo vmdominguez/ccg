@@ -1,0 +1,29 @@
+﻿{
+  essex-samurai: {
+    DefinitionType: CoverWorkCardDefinition,
+    Card: {
+      Name: Essex Samurai,
+      Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
+        Id: 1,
+        BaseCost: 4
+      },
+      Slug: essex-samurai
+    }
+  },
+  props: {
+    DefinitionType: PropsCardDefinition,
+    Card: {
+      Name: Props,
+      Definition: {
+        ScoreDelta: 1,
+        BaseCost: 1
+      },
+      Description: Add 1 to your team's score,
+      Slug: props
+    }
+  }
+}

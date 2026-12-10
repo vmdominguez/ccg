@@ -80,6 +80,13 @@
         "lib/Core.Serialization.Json/**"
       ],
       "suites": ["vmd.ccg.Godot.Test.Match.TestMatch"]
+    },
+    {
+      "patterns": [
+        "godot/ModelDb.cs",
+        "godot/data/**"
+      ],
+      "suites": ["vmd.ccg.Godot.Test.TestModelDb"]
     }
   ]
 }

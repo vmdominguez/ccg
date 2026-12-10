@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Godot;
+using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot;
 
@@ -30,6 +31,11 @@ public partial class MainMenu : Control {
   public override void _ExitTree() {
     _rng.Dispose();
     CancelBackgroundEffect();
+  }
+
+  public void StartNewMatch() {
+    var match = NewMatch.Create();
+    GetTree().ChangeSceneToNode(match);
   }
 
   private CancellationTokenSource? _backgroundEffectCancellation;

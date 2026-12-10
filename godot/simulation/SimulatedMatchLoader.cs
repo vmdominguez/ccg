@@ -5,7 +5,6 @@ using Godot;
 using vmd.ccg.Core;
 using vmd.ccg.Core.Cards;
 using vmd.ccg.Core.Simulation;
-using vmd.ccg.Godot.Match;
 
 namespace vmd.ccg.Godot.Simulation;
 
@@ -42,18 +41,7 @@ public partial class SimulatedMatchLoader : Control {
     var matchScene = GD.Load<PackedScene>("res://match/match.tscn");
     var match = matchScene.Instantiate<Match.Match>();
     match.Context = simulatedMatch.AsMatchContext(simulatedMatch.WallScene);
-    match.SetMatchState(simulatedMatch.MatchEngine);
-    simulatedMatch.MatchEngine.CommandExecuted += match.OnCommandExecuted;
-    match.CommandSubmitted += (sender, submission) => {
-      try {
-        simulatedMatch.MatchEngine.ExecuteCommand(submission.Command);
-      }
-      catch (Exception e) {
-        sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, e.Message));
-        return;
-      }
-      sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Accepted));
-    };
+    match.ConnectMatchEngine(simulatedMatch.MatchEngine);
 
     GetTree().ChangeSceneToNode(match);
   }

@@ -30,10 +30,7 @@ public partial class TestCardData : Resource {
   public T? GetResource<T>(string key) where T : Resource
     => Resources is not null && Resources.TryGetValue(key, out var resource) && resource is T tResource ? tResource : null;
 
-  public CardViewModel CardData => field ??= Kind switch {
-    CardDefinitionKind.Work => new WorkCardViewModel(Name, Art, BaseCost, GetArg<Vector2I>("size")),
-    _ => new CardViewModel(Name, Art, BaseCost, Description),
-  };
+  public CardViewModel CardData => field ??= CardDefinition(0).ToViewModel(Name, Art, Description);
 
   public WorkViewModel? MatchWork => field ??= Kind switch {
     CardDefinitionKind.Work => new(Name, Art, GetResource<WorkData>("work")),

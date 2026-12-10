@@ -16,6 +16,17 @@ public static class VerifyInitialization {
 }
 
 public static class TestSnapshots {
+  public static async Task VerifyObject(
+    object value,
+    string snapshotGroup,
+    string snapshotName,
+    [CallerFilePath] string sourceFile = "") {
+    var snapshotDirectory = Path.GetFullPath(
+      Path.Combine(Path.GetDirectoryName(sourceFile) ?? "", "snapshots", snapshotGroup));
+    using var verifier = new InnerVerifier(snapshotDirectory, snapshotName);
+    await verifier.Verify(value);
+  }
+
   public static async Task VerifyViewport(
     Viewport viewport,
     string snapshotGroup,

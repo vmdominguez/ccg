@@ -69,3 +69,5 @@ alignment = 2
 stream = ExtResource("3_fu7sn")
 volume_db = -30.0
 autoplay = true
+
+[connection signal="pressed" from="MarginContainer/MenuItems/NewMatchButton" to="." method="StartNewMatch"]

@@ -60,38 +60,7 @@ public partial class Match : Node2D {
           GD.Load<PackedScene>("res://match/walls/braga/braga.tscn"),
           testMatch.EntityMap
         );
-        matchEngine.CommandExecuted += OnCommandExecuted;
-        // wire up AI commands when the perspective player is not active
-        MatchLogEntryProcessed += async (_) => {
-          if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
-            // add a random delay for the AI to appear to "think"
-            await ToSignal(GetTree().CreateTimer(Random.Shared.NextDouble() * 2), Timer.SignalName.Timeout);
-            SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
-          }
-        };
-        CommandSubmitted += (sender, submission) => {
-          try {
-            matchEngine.ExecuteCommand(submission.Command);
-          }
-          catch (Exception e) {
-            sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Rejected, e.Message));
-            return;
-          }
-          sender.OnCommandResponse(new CommandSubmissionResponse(submission.Id, CommandResult.Accepted));
-        };
-        SetMatchState(matchEngine);
-
-        Connect(Node.SignalName.Ready, Callable.From(async void () => {
-          await ToSignal(GetTree().CreateTimer(1), Timer.SignalName.Timeout);
-          if (matchEngine.Started) {
-            if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
-              SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
-            }
-          }
-          else {
-            SubmitCommand(new StartMatchCommand());
-          }
-        }), (uint)ConnectFlags.OneShot);
+        ConnectMatchEngine(matchEngine);
       }
       else {
         throw new InvalidOperationException($"{nameof(Match)} requires {nameof(Match)} to be assigned.");
@@ -99,6 +68,15 @@ public partial class Match : Node2D {
     }
 
     ResetMatchVisuals();
+
+    // wire up AI commands when the perspective player is not active
+    MatchLogEntryProcessed += async (_) => {
+      if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
+        // add a random delay for the AI to appear to "think"
+        await ToSignal(GetTree().CreateTimer(Random.Shared.NextDouble() * 2), Timer.SignalName.Timeout);
+        SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
+      }
+    };
   }
 
   private void ResetMatchVisuals() {
@@ -138,5 +116,18 @@ public partial class Match : Node2D {
       Hand.SetCards(PerspectivePlayer.Hand.Select(ToCardState));
       Hand.EnablePlay = PerspectivePlayer.Active;
     }
+
+    // start/resume the match after a short delay
+    var timer = GetTree().CreateTimer(1);
+    timer.Connect(Timer.SignalName.Timeout, Callable.From(() => {
+      if (_lastObservedMatchState.Started) {
+        if (PerspectivePlayer is not null && !PerspectivePlayer.Active && _lastObservedMatchState is not null) {
+          SubmitCommand(AIMatchController.GetCommand(_lastObservedMatchState));
+        }
+      }
+      else {
+        SubmitCommand(new StartMatchCommand());
+      }
+    }), (uint)ConnectFlags.OneShot);
   }
 }
