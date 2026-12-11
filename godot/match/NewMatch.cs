@@ -20,7 +20,7 @@ public static class NewMatch {
   ];
   private static readonly IReadOnlyList<CardCount> _player2Cards = [
     (ModelDb.Cards.Props, 3),
-    (ModelDb.Cards.EssexSamurai, 1),
+    (ModelDb.Cards.EssexWildflowers, 1),
   ];
   private static readonly IReadOnlyList<IEnumerable<CardCount>> _allCards = [
     _player1Cards,

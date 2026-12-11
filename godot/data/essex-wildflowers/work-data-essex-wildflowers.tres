@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorkData" format=3 uid="uid://duv64wcieebqr"]
+
+[ext_resource type="Script" uid="uid://lln8fe1n1sw0" path="res://works/WorkData.cs" id="1_ppnji"]
+[ext_resource type="Script" uid="uid://c7vf87ddt3rba" path="res://works/ArtistHandle.cs" id="1_yaqwg"]
+[ext_resource type="Script" uid="uid://n2fxsp5feu0w" path="res://works/Artist.cs" id="2_imrr1"]
+
+[sub_resource type="Resource" id="Resource_yaqwg"]
+script = ExtResource("1_yaqwg")
+Handle = "iam.cooper"
+metadata/_custom_type_script = "uid://c7vf87ddt3rba"
+
+[sub_resource type="Resource" id="Resource_qac3w"]
+script = ExtResource("2_imrr1")
+Name = "Cooper"
+Handles = [SubResource("Resource_yaqwg")]
+metadata/_custom_type_script = "uid://n2fxsp5feu0w"
+
+[resource]
+script = ExtResource("1_ppnji")
+Artists = [SubResource("Resource_qac3w")]
+Year = 2019
+Location = "San Antonio, TX"
+Links = PackedStringArray("https://www.instagram.com/p/BxVMLjElZMj/")
+metadata/_custom_type_script = "uid://lln8fe1n1sw0"

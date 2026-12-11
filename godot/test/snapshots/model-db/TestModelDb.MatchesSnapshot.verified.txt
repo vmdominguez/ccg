@@ -13,6 +13,20 @@
       }
     }
   },
+  Essex Wildflowers: {
+    DefinitionType: CoverWorkCardDefinition,
+    Card: {
+      Name: Essex Wildflowers,
+      Definition: {
+        Size: {
+          X: 2,
+          Y: 2
+        },
+        Id: 2,
+        BaseCost: 4
+      }
+    }
+  },
   Props: {
     DefinitionType: PropsCardDefinition,
     Card: {

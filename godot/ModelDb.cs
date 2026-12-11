@@ -14,6 +14,8 @@ public static partial class ModelDb {
   private static readonly CardModel PropsModel = ("Props", new PropsCardDefinition(0, 1, 1), "Add 1 to your team's score");
   [ModelDbCard("EssexSamurai")]
   private static readonly CardModel EssexSamuraiModel = ("Essex Samurai", new CoverWorkCardDefinition(1, 4, (2, 2)));
+  [ModelDbCard("EssexWildflowers")]
+  private static readonly CardModel EssexWildflowers = ("Essex Wildflowers", new CoverWorkCardDefinition(2, 4, (2, 2)));
 
   public static partial class Cards { }
 
