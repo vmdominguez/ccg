@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfl0skr1tmn3b"
 path.s3tc="res://.godot/imported/whitewashed_brick_ao_4k.png-4ae0600925b654444235c7f9a332c5e1.s3tc.ctex"
+path.etc2="res://.godot/imported/whitewashed_brick_ao_4k.png-4ae0600925b654444235c7f9a332c5e1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/img/whitewashed_brick_ao_4k.png"
-dest_files=["res://.godot/imported/whitewashed_brick_ao_4k.png-4ae0600925b654444235c7f9a332c5e1.s3tc.ctex"]
+dest_files=["res://.godot/imported/whitewashed_brick_ao_4k.png-4ae0600925b654444235c7f9a332c5e1.s3tc.ctex", "res://.godot/imported/whitewashed_brick_ao_4k.png-4ae0600925b654444235c7f9a332c5e1.etc2.ctex"]
 
 [params]
 

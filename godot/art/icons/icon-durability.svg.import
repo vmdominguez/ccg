@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3xputoc7ocdw"
 path.s3tc="res://.godot/imported/icon-durability.svg-7996b29d6b36003b06c31cfb2116ec29.s3tc.ctex"
+path.etc2="res://.godot/imported/icon-durability.svg-7996b29d6b36003b06c31cfb2116ec29.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/icons/icon-durability.svg"
-dest_files=["res://.godot/imported/icon-durability.svg-7996b29d6b36003b06c31cfb2116ec29.s3tc.ctex"]
+dest_files=["res://.godot/imported/icon-durability.svg-7996b29d6b36003b06c31cfb2116ec29.s3tc.ctex", "res://.godot/imported/icon-durability.svg-7996b29d6b36003b06c31cfb2116ec29.etc2.ctex"]
 
 [params]
 
