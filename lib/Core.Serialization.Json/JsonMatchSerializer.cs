@@ -7,7 +7,7 @@ public sealed class JsonMatchSerializer(Encoding? encoding = null) {
   public Encoding Encoding => encoding ?? Encoding.UTF8;
   private readonly JsonMatchSnapshotCodec codec = new(encoding);
 
-  public string ToJson(Match.MatchEngine match) {
+  public string ToJson(Match.IMatchState match) {
     var dto = MatchSnapshotConverter.ToSnapshot(match);
     var bytes = codec.Serialize(dto);
     return Encoding.GetString(bytes);
@@ -20,7 +20,7 @@ public sealed class JsonMatchSerializer(Encoding? encoding = null) {
     return MatchSnapshotConverter.FromSnapshot(dto, repo, ct);
   }
 
-  public static string ToJson(Match.MatchEngine match, Encoding? encoding = null)
+  public static string ToJson(Match.IMatchState match, Encoding? encoding = null)
     => new JsonMatchSerializer(encoding).ToJson(match);
 
   public static Task<Match.MatchEngine> FromJson(string json, IReadOnlyCardRepository repo, Encoding? encoding = null, CancellationToken ct = default)

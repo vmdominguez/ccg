@@ -6,7 +6,7 @@ using vmd.ccg.Core.Match.Commands;
 using vmd.ccg.Core.Match.Triggers;
 
 /// <summary>
-/// Converts between <see cref="MatchEngine"/> and <see cref="MatchSnapshot"/>.
+/// Converts between <see cref="IMatchState"/> and <see cref="MatchSnapshot"/>.
 /// </summary>
 public static class MatchSnapshotConverter {
   private static readonly Dictionary<string, FromDictionary<ICommand>> _commandRegistry = new() {
@@ -20,7 +20,7 @@ public static class MatchSnapshotConverter {
   internal static IReadOnlyDictionary<string, FromDictionary<ICommand>> CommandRegistry => _commandRegistry;
   internal static IReadOnlyDictionary<string, FromDictionary<InitialTrigger>> InitialTriggerRegistry => _initialTriggerRegistry;
 
-  public static MatchSnapshot ToSnapshot(MatchEngine match) => new(
+  public static MatchSnapshot ToSnapshot(IMatchState match) => new(
     1,
     match.Wall.Select(section => section.Size),
     match.Teams.Select(ToSnapshot),
@@ -42,8 +42,10 @@ public static class MatchSnapshotConverter {
   public static TriggerSnapshot ToSnapshot(InitialTrigger trigger)
     => new(trigger.Id, trigger.ToDictionary());
 
-  public static CommandSnapshot ToSnapshot(MatchLogEntry entry)
-    => new(entry.Command.Id, entry.Command.ToDictionary());
+  public static CommandSnapshot ToSnapshot(MatchLogEntry entry) => ToSnapshot(entry.Command);
+
+  public static CommandSnapshot ToSnapshot(ICommand command)
+    => new(command.Id, command.ToDictionary());
 
   public static async Task<MatchEngine> FromSnapshot(
     MatchSnapshot matchSnapshot,

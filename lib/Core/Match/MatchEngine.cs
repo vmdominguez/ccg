@@ -14,6 +14,7 @@ public interface IMatchState {
   public IReadOnlyDictionary<Player, Team> PlayerTeams { get; }
   public IReadOnlyList<WallSection> Wall { get; }
   public IEnumerable<WinCondition> WinConditions { get; }
+  internal IReadOnlyList<InitialTrigger> InitialTriggers { get; }
   public bool Started { get; }
   public bool Completed { get; }
   public int Turn { get; }
@@ -35,6 +36,7 @@ public class MatchEngine : IMatchState {
   internal List<ITrigger> Triggers { get; }
   public IEnumerable<WinCondition> WinConditions => Triggers.OfType<WinCondition>();
   internal IReadOnlyList<InitialTrigger> InitialTriggers;
+  IReadOnlyList<InitialTrigger> IMatchState.InitialTriggers => InitialTriggers;
   /// <summary>
   /// Indicates whether the match has started.
   /// </summary>

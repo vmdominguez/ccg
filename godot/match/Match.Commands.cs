@@ -7,16 +7,8 @@ using vmd.ccg.Core.Match.Commands;
 
 namespace vmd.ccg.Godot.Match;
 
-public record CommandSubmission(Guid Id, ICommand Command);
-public enum CommandResult {
-  Accepted,
-  Rejected,
-  Deferred,
-}
-public record CommandSubmissionResponse(Guid Id, CommandResult Result, string? Reason = null);
-
-public partial class Match {
-  public event EventHandler<Match, CommandSubmission>? CommandSubmitted;
+public partial class Match : IMatch {
+  public event EventHandler<IMatch, CommandSubmission>? CommandSubmitted;
 
   private readonly Queue<MatchLogEntry> _matchLogEntries = new();
   private bool _processingMatchLogEntries = false;

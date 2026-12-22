@@ -79,7 +79,10 @@
         "lib/Core/**",
         "lib/Core.Serialization.Json/**"
       ],
-      "suites": ["vmd.ccg.Godot.Test.Match.TestMatch"]
+      "suites": [
+        "vmd.ccg.Godot.Test.Match.TestMatch",
+        "vmd.ccg.Godot.Test.Match.TestMultiplayerMatch"
+      ]
     },
     {
       "patterns": [
